@@ -111,11 +111,13 @@ model Card {
 
 // A voice pack is a named set of recordings in one language.
 model VoicePack {
-  id       String      @id @default(cuid())
-  key      String      @unique
-  language String // "en" | "ms"
-  name     String
-  clips    AudioClip[]
+  id             String      @id @default(cuid())
+  key            String      @unique
+  language       String // "en" | "ms"
+  name           String
+  promptTemplate String      @default("Find the {label}") // text for TTS fallback prompts
+  phraseTexts    String      @default("{}") // JSON: { try_again: "Let's try again", ... }
+  clips          AudioClip[]
 }
 
 // One recording. A card with no clip for the child's language falls back to

@@ -14,7 +14,10 @@
 export const STARS_PER_ANSWER = 1;
 export const SESSION_COMPLETE_BONUS = 1;
 
-export function computeSessionStars(answered: number, questionCount: number): number {
-  const completed = questionCount > 0 && answered >= questionCount;
+/**
+ * @param answered  questions answered in the session
+ * @param completed true when the child reached the "All done" screen
+ */
+export function computeSessionStars(answered: number, completed: boolean): number {
   return answered * STARS_PER_ANSWER + (completed ? SESSION_COMPLETE_BONUS : 0);
 }

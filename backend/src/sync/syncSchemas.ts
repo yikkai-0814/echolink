@@ -1,0 +1,39 @@
+/**
+ * Shape of the records a tablet uploads to POST /api/sync.
+ *
+ * Every record carries an `id` generated on the tablet (UUID). Uploading the
+ * same record again simply overwrites the same row, so retries after a lost
+ * connection never create duplicates (idempotent sync).
+ */
+import { z } from 'zod';
+
+const isoDate = z.string().datetime({ offset: true });
+
+export const sessionPayload = z.object({
+  unitId: z.string().min(1),
+  activityId: z.string().min(1).max(64),
+  startedAt: isoDate,
+  endedAt: isoDate.nullable().optional(),
+  questionCount: z.number().int().min(1).max(50),
+  scriptedPlanId: z.string().nullable().optional(),
+});
+
+export const attemptPayload = z.object({
+  sessionId: z.string().min(1),
+  targetCardId: z.string().min(1),
+  firstSelectedCardId: z.string().min(1),
+  wrongTaps: z.number().int().min(0).max(2),
+  responseMs: z.number().int().min(0).max(10 * 60 * 1000),
+  createdAt: isoDate,
+});
+
+export const syncRecord = z.discriminatedUnion('type', [
+  z.object({ id: z.string().min(8).max(64), type: z.literal('session'), payload: sessionPayload }),
+  z.object({ id: z.string().min(8).max(64), type: z.literal('attempt'), payload: attemptPayload }),
+]);
+
+export const syncBody = z.object({
+  records: z.array(syncRecord).max(500),
+});
+
+export type SyncRecord = z.infer<typeof syncRecord>;

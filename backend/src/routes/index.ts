@@ -9,21 +9,27 @@
  * | Path prefix   | Roles allowed     |
  * |---------------|-------------------|
  * | /auth         | public (+ /me)    |
+ * | /me           | CHILD (own data)  |
+ * | /sync         | CHILD (own data)  |
  * | /students     | TEACHER, ADMIN    |
  * | /admin        | ADMIN             |
- * (later phases add /me, /sync = CHILD; /mastery, /content = TEACHER, ADMIN)
+ * (later phases add /mastery, /content = TEACHER, ADMIN)
  */
 import { Router } from 'express';
 import { authenticate } from '../middleware/authenticate';
 import { requireRole } from '../middleware/requireRole';
 import { HttpError } from '../middleware/errorHandler';
 import { authRoutes } from './authRoutes';
+import { meRoutes } from './meRoutes';
 import { studentRoutes } from './studentRoutes';
 import { adminRoutes } from './adminRoutes';
+import { syncRoutes } from '../sync/syncRoutes';
 
 export const apiRouter = Router();
 
 apiRouter.use('/auth', authRoutes);
+apiRouter.use('/me', authenticate, requireRole('CHILD'), meRoutes);
+apiRouter.use('/sync', authenticate, requireRole('CHILD'), syncRoutes);
 apiRouter.use('/students', authenticate, requireRole('TEACHER', 'ADMIN'), studentRoutes);
 apiRouter.use('/admin', authenticate, requireRole('ADMIN'), adminRoutes);
 

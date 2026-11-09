@@ -27,6 +27,12 @@ const TEACHER_ENDPOINTS: Array<[method: 'get' | 'post' | 'patch' | 'put', path: 
 /** Endpoints only admins may call. */
 const ADMIN_ENDPOINTS: Array<[method: 'get' | 'post' | 'patch' | 'put', path: string]> = [['get', '/api/admin/teachers']];
 
+/** Child-only endpoints (the child's own data, identified by the token). */
+const CHILD_ENDPOINTS: Array<[method: 'get' | 'post' | 'patch' | 'put', path: string]> = [
+  ['get', '/api/me/bundle'],
+  ['post', '/api/sync'],
+];
+
 const call = (method: string, path: string) =>
   (request(app) as unknown as Record<string, (p: string) => request.Test>)[method](path.replace(':id', adamId));
 
@@ -79,6 +85,29 @@ describe.each(ADMIN_ENDPOINTS)('admin-only %s %s', (method, path) => {
 
   it('allows an admin', async () => {
     expect((await call(method, path).set(bearer(admin))).status).toBe(200);
+  });
+});
+
+describe.each(CHILD_ENDPOINTS)('child-only %s %s', (method, path) => {
+  it('returns 401 without a token', async () => {
+    expect((await call(method, path)).status).toBe(401);
+  });
+
+  it('returns 403 for a teacher token', async () => {
+    expect((await call(method, path).set(bearer(teacher))).status).toBe(403);
+  });
+
+  it('returns 403 for an admin token', async () => {
+    expect((await call(method, path).set(bearer(admin))).status).toBe(403);
+  });
+});
+
+describe('child bundle', () => {
+  it("returns only the logged-in child's own data", async () => {
+    const res = await request(app).get('/api/me/bundle').set(bearer(child));
+    expect(res.status).toBe(200);
+    expect(res.body.student.id).toBe(adamId);
+    expect(res.body.units.map((u: { key: string }) => u.key)).toEqual(['fruit']);
   });
 });
 

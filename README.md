@@ -3,10 +3,29 @@
 A calm vocabulary learning and picture communication (AAC) prototype for children with ASD at PPDK USM.
 Source of truth: `../EchoLink_Final_Proposal.md`.
 
-> **Status:** phase (a) done (project setup, authentication, seed data).
-> Phases (b) learning engine, (c) mastery + AAC board, (d) dashboard + content builder + admin and
-> (e) offline + sync + PWA follow. The full demo walkthrough and the quality-attribute evidence table are
-> added in phase (e).
+> **Status:** phases (a) setup + auth + seed data and (b) learning engine + activity plug-ins are done.
+> Phases (c) mastery + AAC board, (d) dashboard + content builder + admin and (e) offline + sync + PWA follow.
+> The full demo walkthrough and the quality-attribute evidence table are added in phase (e).
+
+## Try the learning engine (Proposal Section 5, steps 2–3)
+
+1. `npm run dev`, open http://localhost:5173 and tap **Adam**, then **Learn**.
+2. Adam's next Fruit session is scripted (`DEMO_MODE=true`):
+   - Q1: *"Find the banana"* with orange, banana, grape. Tap **orange** first: it sways gently, "Let's try again"
+     plays, then the prompt repeats. Tap **banana**: soft chime, and a star joins the tray.
+   - Q2 grape, Q3 **apple**, Q4 orange, Q5 papaya: tap the right card each time.
+   - "All done!" with Echo and 6 stars (5 answers + 1 for finishing).
+3. A second wrong tap on the same question fades the other cards and makes the correct one glow (try it in a
+   later, random session, or with Siti).
+4. Log in as the teacher afterwards: Adam's star total went from 12 to 18.
+
+The scripted plan is used once. To repeat the demo from the start, run `npm run db:seed -w backend` (it rebuilds the
+seed data) or `npm run db:reset`.
+
+**Tap-to-feedback timing:** in `npm run dev` the browser console prints a line for every card tap, e.g.
+`[perf] match: correct: tap→audio 0.8 ms, tap→paint 9.8 ms`. `__echolinkTimings.summary()` prints p50/p95. To measure
+on a tablet with the production build, run `localStorage.setItem('echolink.perf', '1')` in its console first.
+Measured in headless Edge on the development laptop: tap→audio 0.5–3.6 ms, tap→paint 9–11 ms (target < 100 ms).
 
 ## Requirements
 
@@ -42,9 +61,22 @@ Fruit unit assigned, and two earlier 5-question Fruit sessions in which he got "
 npm test
 ```
 
-- `backend/tests/roleChecks.test.ts`: RBAC. A child token gets 403 on teacher/admin endpoints, a missing or bad
-  token gets 401, a teacher gets 404 for another teacher's student, and a deactivated account is locked out at once.
+- `backend/tests/roleChecks.test.ts`: RBAC. A child token gets 403 on teacher/admin endpoints, staff tokens get
+  403 on child endpoints, a missing or bad token gets 401, a teacher gets 404 for another teacher's student, and a
+  deactivated account is locked out at once.
+- `backend/tests/sync.test.ts`: the sync endpoint.
+  - re-sending a batch stores it once (idempotent)
+  - an answer that arrives before its session is retried later
+  - "first-try correct" and stars are decided by the server
+  - a child can't write into another child's session
+  - a scripted demo plan is used once
+- `frontend/src/features/learning/errorless.test.ts`: the errorless protocol (sway, then fade + glow, always ends in
+  success).
+- `frontend/src/features/learning/activities/pictureMatching/pictureMatching.test.ts`: question planning
+  (2/3/4 choices, no repeats in a row, scripted plan) and first-try scoring.
 - `frontend/src/components/useCalmTap.test.ts`: the 300 ms repeat-tap guard.
+
+To add a new learning activity, see [docs/ADDING_AN_ACTIVITY.md](docs/ADDING_AN_ACTIVITY.md).
 
 The backend tests use their own throwaway database (`backend/prisma/test.db`), which is rebuilt from the migrations
 on every run. They never touch the development data.
@@ -62,10 +94,11 @@ backend/
     services/        business rules
     models/          roles, request schemas
 frontend/src/
-  app/               router, route guard (RequireRole), AuthProvider, child home
-  features/          one folder per proposal module (auth, learning, aac, mastery, ...)
-  services/          apiClient, authStorage (later: audio, offline store, sync manager)
-  components/        calm shared UI: CalmButton, useCalmTap, HoldButton, theme.css
+  app/               router, route guard (RequireRole), AuthProvider, ProfileProvider (sensory settings), child home
+  features/          one folder per proposal module (auth, learning, aac, mastery, rewards, ...)
+    learning/        LearningEngine + activity plug-in contract + registry + activities/<plug-in>/
+  services/          apiClient, audioService, recordWriter, perfLog, childBundle (later: offline store, sync manager)
+  components/        calm shared UI: CardTile, CalmButton, useCalmTap, HoldButton, Mascot, theme.css
 ```
 
 ## Symbols, licence and attribution

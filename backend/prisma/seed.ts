@@ -134,11 +134,15 @@ export async function seedDatabase(prisma: PrismaClient, options: { demoMode: bo
   // 4. Voice packs: register every recording found on disk.
   const voiceFile = readJson<{
     packs: Array<{ key: string; language: string; name: string }>;
+    promptTemplate: Record<string, string>;
     phrases: Record<string, Record<string, string>>;
   }>('voicePacks.json');
   let clipCount = 0;
   for (const pack of voiceFile.packs) {
-    const vp = await prisma.voicePack.create({ data: pack });
+    const phraseTexts = Object.fromEntries(Object.entries(voiceFile.phrases).map(([k, byLang]) => [k, byLang[pack.language]]));
+    const vp = await prisma.voicePack.create({
+      data: { ...pack, promptTemplate: voiceFile.promptTemplate[pack.language], phraseTexts: JSON.stringify(phraseTexts) },
+    });
     for (const c of allCards) {
       for (const kind of ['word', 'prompt'] as const) {
         const url = findAudioFile(pack.key, `${kind}-${c.key}`);
@@ -214,7 +218,7 @@ export async function seedDatabase(prisma: PrismaClient, options: { demoMode: bo
         endedAt: new Date(startedAt.getTime() + 3 * 60 * 1000),
         questionCount: s.attempts.length,
         firstTryCorrect,
-        starsEarned: computeSessionStars(s.attempts.length, s.attempts.length),
+        starsEarned: computeSessionStars(s.attempts.length, true),
         attempts: {
           create: s.attempts.map((a, i) => ({
             id: `${s.id.slice(0, -2)}${String(10 + i)}`,

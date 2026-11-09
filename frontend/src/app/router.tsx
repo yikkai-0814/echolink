@@ -1,17 +1,25 @@
 /**
  * All screens and which roles may open them.
  *
- *   /                 picture login (children)        public
- *   /staff/login      password login (staff)          public
- *   /child/*          child interface                 CHILD
- *   /teacher/*        teacher portal                  TEACHER, ADMIN
- *   /admin/*          user management                 ADMIN
+ *   /                      picture login (children)        public
+ *   /staff/login           password login (staff)          public
+ *   /child                 child home                      CHILD
+ *   /child/learn           unit choice -> learning session CHILD
+ *   /child/learn/:unitId   Receptive Learning Engine       CHILD
+ *   /teacher/*             teacher portal                  TEACHER, ADMIN
+ *   /admin/*               user management                 ADMIN
+ *
+ * Every /child screen sits inside ProfileProvider, which loads the child's
+ * bundle once and applies the sensory settings.
  */
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { RequireRole } from './RequireRole';
+import { ProfileProvider } from './ProfileProvider';
 import { ChildHome } from './ChildHome';
 import { PictureLogin } from '../features/auth/PictureLogin';
 import { StaffLogin } from '../features/auth/StaffLogin';
+import { UnitPicker } from '../features/learning/UnitPicker';
+import { LearningEngine } from '../features/learning/LearningEngine';
 import { TeacherDashboard } from '../features/progress/TeacherDashboard';
 import { AdminHome } from '../features/admin/AdminHome';
 
@@ -22,9 +30,14 @@ export const router = createBrowserRouter([
     path: '/child',
     element: (
       <RequireRole roles={['CHILD']}>
-        <ChildHome />
+        <ProfileProvider />
       </RequireRole>
     ),
+    children: [
+      { index: true, element: <ChildHome /> },
+      { path: 'learn', element: <UnitPicker /> },
+      { path: 'learn/:unitId', element: <LearningEngine /> },
+    ],
   },
   {
     path: '/teacher',

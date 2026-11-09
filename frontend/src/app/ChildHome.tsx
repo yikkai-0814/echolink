@@ -12,6 +12,7 @@ import { useCalmTap } from '../components/useCalmTap';
 import { HoldButton } from '../components/HoldButton';
 import { Mascot } from '../components/Mascot';
 import { LearnIllustration, TalkIllustration } from '../components/illustrations';
+import { audioService } from '../services/audioService';
 
 function BigChoice({ label, art, tone, onTap, disabled }: { label: string; art: ReactNode; tone: string; onTap: () => void; disabled?: boolean }) {
   const tap = useCalmTap(() => !disabled && onTap());
@@ -53,7 +54,15 @@ export function ChildHome() {
         </HoldButton>
       </header>
       <main className="flex flex-1 flex-wrap items-center justify-center gap-10 px-6 pb-10">
-        <BigChoice label="Learn" art={<LearnIllustration />} tone="bg-calm-mint" onTap={() => navigate('/child/learn')} />
+        <BigChoice
+          label="Learn"
+          art={<LearnIllustration />}
+          tone="bg-calm-mint"
+          onTap={() => {
+            audioService.unlock(); // browsers only allow sound after a tap
+            navigate('/child/learn');
+          }}
+        />
         {/* Talk is wired up in phase (c). */}
         <BigChoice label="Talk" art={<TalkIllustration />} tone="bg-calm-sky" onTap={() => navigate('/child/talk')} disabled />
       </main>
