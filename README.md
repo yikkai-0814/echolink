@@ -1,0 +1,92 @@
+# EchoLink
+
+A calm vocabulary learning and picture communication (AAC) prototype for children with ASD at PPDK USM.
+Source of truth: `../EchoLink_Final_Proposal.md`.
+
+> **Status:** phase (a) done (project setup, authentication, seed data).
+> Phases (b) learning engine, (c) mastery + AAC board, (d) dashboard + content builder + admin and
+> (e) offline + sync + PWA follow. The full demo walkthrough and the quality-attribute evidence table are
+> added in phase (e).
+
+## Requirements
+
+- Node.js 20 or newer (tested with Node 24) and npm 10+
+- Windows only for regenerating placeholder audio (the generated files are committed)
+
+## Setup
+
+```bash
+npm install
+npm run setup      # creates backend/.env, builds the SQLite database, loads the seed data
+npm run dev        # API on http://localhost:4000, app on http://localhost:5173
+```
+
+Open **http://localhost:5173**.
+
+`npm run db:reset` wipes the database and re-seeds it, for example to repeat the demo from the start.
+
+## Accounts (seed data)
+
+| Role | Login |
+|---|---|
+| Child | tap **Adam** or **Siti** on the picture login screen |
+| Teacher | `teacher@echolink.test` / `teacher123` (Cikgu Aina, teaches Adam and Siti) |
+| Admin | `admin@echolink.test` / `admin123` |
+
+Adam's seeded profile is the one in Proposal Section 5: low volume, 3 matching choices, 2×2 board, labels on,
+Fruit unit assigned, and two earlier 5-question Fruit sessions in which he got "Apple" right on the first try.
+
+## Tests
+
+```bash
+npm test
+```
+
+- `backend/tests/roleChecks.test.ts`: RBAC. A child token gets 403 on teacher/admin endpoints, a missing or bad
+  token gets 401, a teacher gets 404 for another teacher's student, and a deactivated account is locked out at once.
+- `frontend/src/components/useCalmTap.test.ts`: the 300 ms repeat-tap guard.
+
+The backend tests use their own throwaway database (`backend/prisma/test.db`), which is rebuilt from the migrations
+on every run. They never touch the development data.
+
+## Project layout (Development View)
+
+```
+backend/
+  prisma/            schema.prisma, migrations, seed.ts, seed-data/*.json  (content is data, not code)
+  media/             images/, avatars/, audio/<voice pack>/, uploads/
+  src/
+    routes/          URL -> middleware chain -> controller  (routes/index.ts = access-control map)
+    middleware/      authenticate -> requireRole -> ownsStudent, errorHandler
+    controllers/     validate input (zod), call a service, send JSON
+    services/        business rules
+    models/          roles, request schemas
+frontend/src/
+  app/               router, route guard (RequireRole), AuthProvider, child home
+  features/          one folder per proposal module (auth, learning, aac, mastery, ...)
+  services/          apiClient, authStorage (later: audio, offline store, sync manager)
+  components/        calm shared UI: CalmButton, useCalmTap, HoldButton, theme.css
+```
+
+## Placeholder content: where to put real pictures and recordings
+
+- **Pictures:** `backend/media/images/`. Set `"image": "apple.jpg"` on the card in
+  `backend/prisma/seed-data/cards.json`. The placeholders come from `npm run assets:images -w backend`.
+- **English audio:** `backend/media/audio/en-default/`. The placeholders are Windows text-to-speech WAVs
+  (`npm run assets:audio -w backend`). Drop a real recording next to one with the same name and an `.mp3`
+  extension (e.g. `word-apple.mp3`, `prompt-apple.mp3`) and it takes priority.
+- **Bahasa Melayu audio:** `backend/media/audio/ms-default/`. **This is a group to-do:** no Malay TTS voice was
+  available, so the BM core row uses the browser's Web Speech fallback until someone records the five clips.
+  The folder's `README.txt` lists the exact file names.
+
+After adding files, run `npm run db:reset` so the seed registers them.
+
+## Notes for teammates
+
+- **Rollup uses its WebAssembly build** (`overrides` in the root `package.json`). On the development laptop,
+  Windows Application Control blocked Rollup's native `.node` binary, which Vite and Vitest need. The WASM
+  build works on every OS and only makes builds slightly slower.
+- **npm install scripts:** npm 11 only runs the install scripts listed under `allowScripts` in the root
+  `package.json` (Prisma's engine download and esbuild's binary).
+- **Known audit warnings (dev tools only):** Vitest 3 and the Prisma 6 CLI have advisories that are fixed only
+  in their next major versions. They are used only for development and testing and never ship to the tablet.

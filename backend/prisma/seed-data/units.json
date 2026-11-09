@@ -1,0 +1,4 @@
+[
+  { "key": "fruit", "nameEn": "Fruit", "nameMs": "Buah-buahan", "sortOrder": 1 },
+  { "key": "drinks", "nameEn": "Drinks", "nameMs": "Minuman", "sortOrder": 2 }
+]

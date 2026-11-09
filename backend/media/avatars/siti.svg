@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <title>Siti</title>
+  <rect width="240" height="240" rx="120" fill="#E6E0EE"/>
+  <circle cx="120" cy="96" r="44" fill="#A88BB8"/>
+  <path d="M44 210c8-44 40-68 76-68s68 24 76 68" fill="#A88BB8"/>
+  <text x="120" y="102" font-size="40" text-anchor="middle" dominant-baseline="middle" fill="#FFFFFF" font-family="system-ui,sans-serif">S</text>
+</svg>

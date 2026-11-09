@@ -1,0 +1,74 @@
+/*
+ * EchoLink calm theme (Usability & Low Sensory Load).
+ *
+ * - Muted, low-saturation colours only. No bright reds: nothing in the UI
+ *   signals "error" to the child.
+ * - --spacing-touch = 64px: the minimum touch target (Tailwind classes
+ *   min-h-touch / min-w-touch / h-touch / w-touch).
+ * - The ProfileProvider sets data-animations="off" on <html> when the child's
+ *   profile turns animations off; the rule at the bottom then removes every
+ *   transition and animation.
+ */
+@import 'tailwindcss';
+
+@theme {
+  --color-calm-bg: #f6f4ef;
+  --color-calm-surface: #ffffff;
+  --color-calm-ink: #3e4a52;
+  --color-calm-muted: #6e7a82;
+  --color-calm-line: #e2ded6;
+  --color-calm-sage: #7fa27c;
+  --color-calm-sage-soft: #e3eddf;
+  --color-calm-sky: #6f8fb5;
+  --color-calm-sky-soft: #dce6f0;
+  --color-calm-sand: #f1e9da;
+  --color-calm-lilac-soft: #e6e0ee;
+  --color-calm-star: #d4b257;
+  --color-calm-glow: #b9d8b0;
+
+  --spacing-touch: 4rem;
+
+  --font-sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--color-calm-bg);
+    color: var(--color-calm-ink);
+    font-family: var(--font-sans);
+    /* Touch: no 300 ms double-tap-zoom delay, no grey tap flash, no text
+       selection or callout menu from a long press. */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    overscroll-behavior: none;
+  }
+
+  input,
+  textarea,
+  select {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-calm-sky);
+    outline-offset: 2px;
+  }
+}
+
+/* Profile setting: animations off. */
+[data-animations='off'] *,
+[data-animations='off'] *::before,
+[data-animations='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+}

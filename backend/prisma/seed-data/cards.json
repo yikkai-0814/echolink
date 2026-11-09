@@ -1,0 +1,33 @@
+{
+  "_comment": "Cards are data. `emoji` is only used by scripts/generate-placeholder-images.ts to draw placeholder pictures. To use a real photo, put it in backend/media/images/ and set `image` to its file name (e.g. \"apple.jpg\").",
+  "core": [
+    { "key": "core-i-want", "labelEn": "I want", "labelMs": "Saya mahu", "coreOrder": 1, "emoji": "🤲" },
+    { "key": "core-help", "labelEn": "Help", "labelMs": "Tolong", "coreOrder": 2, "emoji": "🙋" },
+    { "key": "core-toilet", "labelEn": "Toilet", "labelMs": "Tandas", "coreOrder": 3, "emoji": "🚽" },
+    { "key": "core-more", "labelEn": "More", "labelMs": "Lagi", "coreOrder": 4, "emoji": "➕" },
+    { "key": "core-stop", "labelEn": "Stop", "labelMs": "Berhenti", "coreOrder": 5, "emoji": "✋" }
+  ],
+  "units": {
+    "fruit": [
+      { "key": "apple", "labelEn": "apple", "labelMs": "epal", "folder": "food-drinks", "emoji": "🍎" },
+      { "key": "banana", "labelEn": "banana", "labelMs": "pisang", "folder": "food-drinks", "emoji": "🍌" },
+      { "key": "orange", "labelEn": "orange", "labelMs": "oren", "folder": "food-drinks", "emoji": "🍊" },
+      { "key": "grape", "labelEn": "grape", "labelMs": "anggur", "folder": "food-drinks", "emoji": "🍇" },
+      { "key": "mango", "labelEn": "mango", "labelMs": "mangga", "folder": "food-drinks", "emoji": "🥭" },
+      { "key": "pear", "labelEn": "pear", "labelMs": "pear", "folder": "food-drinks", "emoji": "🍐" },
+      { "key": "watermelon", "labelEn": "watermelon", "labelMs": "tembikai", "folder": "food-drinks", "emoji": "🍉" },
+      { "key": "pineapple", "labelEn": "pineapple", "labelMs": "nanas", "folder": "food-drinks", "emoji": "🍍" },
+      { "key": "papaya", "labelEn": "papaya", "labelMs": "betik", "folder": "food-drinks", "emoji": "" }
+    ],
+    "drinks": [
+      { "key": "water", "labelEn": "water", "labelMs": "air", "folder": "food-drinks", "emoji": "💧" },
+      { "key": "milk", "labelEn": "milk", "labelMs": "susu", "folder": "food-drinks", "emoji": "🥛" },
+      { "key": "orange-juice", "labelEn": "orange juice", "labelMs": "jus oren", "folder": "food-drinks", "emoji": "🧃" },
+      { "key": "tea", "labelEn": "tea", "labelMs": "teh", "folder": "food-drinks", "emoji": "🍵" },
+      { "key": "hot-chocolate", "labelEn": "hot chocolate", "labelMs": "coklat panas", "folder": "food-drinks", "emoji": "☕" },
+      { "key": "coconut-water", "labelEn": "coconut water", "labelMs": "air kelapa", "folder": "food-drinks", "emoji": "🥥" },
+      { "key": "lime-juice", "labelEn": "lime juice", "labelMs": "air limau", "folder": "food-drinks", "emoji": "🍋" },
+      { "key": "soy-milk", "labelEn": "soy milk", "labelMs": "susu soya", "folder": "food-drinks", "emoji": "🥤" }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "_comment": "Adam's two earlier 5-question Fruit sessions (Proposal Section 5, Step 1 note). Apple is correct on the first try in both. No other card is set up to reach 3 of 3 after the scripted demo session, so the demo produces exactly one mastery suggestion: Apple.",
+  "sessions": [
+    {
+      "id": "8f1c2b9e-0001-4a6e-9c1d-5e0a7b3c2d01",
+      "student": "adam",
+      "unit": "fruit",
+      "daysAgo": 2,
+      "attempts": [
+        { "target": "apple", "firstSelected": "apple", "wrongTaps": 0, "responseMs": 2100 },
+        { "target": "banana", "firstSelected": "grape", "wrongTaps": 1, "responseMs": 3400 },
+        { "target": "grape", "firstSelected": "grape", "wrongTaps": 0, "responseMs": 2500 },
+        { "target": "mango", "firstSelected": "mango", "wrongTaps": 0, "responseMs": 2900 },
+        { "target": "pear", "firstSelected": "pear", "wrongTaps": 0, "responseMs": 2700 }
+      ]
+    },
+    {
+      "id": "8f1c2b9e-0002-4a6e-9c1d-5e0a7b3c2d02",
+      "student": "adam",
+      "unit": "fruit",
+      "daysAgo": 1,
+      "attempts": [
+        { "target": "apple", "firstSelected": "apple", "wrongTaps": 0, "responseMs": 1800 },
+        { "target": "orange", "firstSelected": "orange", "wrongTaps": 0, "responseMs": 2300 },
+        { "target": "watermelon", "firstSelected": "watermelon", "wrongTaps": 0, "responseMs": 2600 },
+        { "target": "banana", "firstSelected": "banana", "wrongTaps": 0, "responseMs": 2400 },
+        { "target": "pineapple", "firstSelected": "mango", "wrongTaps": 2, "responseMs": 4100 }
+      ]
+    }
+  ]
+}

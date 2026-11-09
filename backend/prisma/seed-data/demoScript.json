@@ -1,0 +1,16 @@
+{
+  "_comment": "Only seeded when DEMO_MODE=true. Fixes the question order (and card positions, left to right) of Adam's next Fruit session so Section 5, Step 3 is repeatable. Used once: after that session syncs, sessions are planned randomly again.",
+  "plans": [
+    {
+      "student": "adam",
+      "unit": "fruit",
+      "questions": [
+        { "targetKey": "banana", "choiceKeys": ["orange", "banana", "grape"] },
+        { "targetKey": "grape", "choiceKeys": ["pear", "apple", "grape"] },
+        { "targetKey": "apple", "choiceKeys": ["apple", "mango", "watermelon"] },
+        { "targetKey": "orange", "choiceKeys": ["pineapple", "orange", "pear"] },
+        { "targetKey": "papaya", "choiceKeys": ["mango", "grape", "papaya"] }
+      ]
+    }
+  ]
+}

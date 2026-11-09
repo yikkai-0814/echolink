@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dev-dist/
+*.log
+.env
+coverage/
+
+# Local SQLite databases (recreated by `npm run setup`)
+backend/prisma/*.db
+backend/prisma/*.db-journal
+
+# Files uploaded through the Content Builder at runtime
+backend/media/uploads/*
+!backend/media/uploads/.gitkeep

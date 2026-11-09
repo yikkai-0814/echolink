@@ -1,0 +1,6 @@
+[
+  { "key": "food-drinks", "nameEn": "Food & Drinks", "nameMs": "Makanan & Minuman", "sortOrder": 1 },
+  { "key": "school", "nameEn": "School Activities", "nameMs": "Aktiviti Sekolah", "sortOrder": 2 },
+  { "key": "emotions", "nameEn": "Emotions", "nameMs": "Emosi", "sortOrder": 3 },
+  { "key": "objects", "nameEn": "Common Objects", "nameMs": "Objek Biasa", "sortOrder": 4 }
+]

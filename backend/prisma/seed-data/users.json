@@ -1,0 +1,47 @@
+{
+  "_comment": "Demo accounts. Passwords are for local development only.",
+  "admins": [
+    { "name": "EchoLink Admin", "email": "admin@echolink.test", "password": "admin123" }
+  ],
+  "teachers": [
+    { "name": "Cikgu Aina", "email": "teacher@echolink.test", "password": "teacher123" }
+  ],
+  "students": [
+    {
+      "key": "adam",
+      "name": "Adam",
+      "avatar": "adam.svg",
+      "teacherEmail": "teacher@echolink.test",
+      "settings": {
+        "volume": 0.3,
+        "maxVolume": 0.6,
+        "animationsOn": true,
+        "matchingChoices": 3,
+        "boardGrid": "2x2",
+        "labelsOn": true,
+        "language": "en",
+        "masteryThreshold": 0.8
+      },
+      "units": ["fruit"],
+      "boardCards": ["water", "milk"]
+    },
+    {
+      "key": "siti",
+      "name": "Siti",
+      "avatar": "siti.svg",
+      "teacherEmail": "teacher@echolink.test",
+      "settings": {
+        "volume": 0.5,
+        "maxVolume": 0.8,
+        "animationsOn": false,
+        "matchingChoices": 2,
+        "boardGrid": "2x3",
+        "labelsOn": true,
+        "language": "ms",
+        "masteryThreshold": 0.8
+      },
+      "units": ["drinks"],
+      "boardCards": ["water", "orange-juice"]
+    }
+  ]
+}
