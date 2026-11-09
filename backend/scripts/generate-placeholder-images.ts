@@ -20,11 +20,13 @@ const avatarsDir = join(here, '..', 'media', 'avatars');
 mkdirSync(imagesDir, { recursive: true });
 mkdirSync(avatarsDir, { recursive: true });
 
-// Muted background colours (same family as the app palette).
-const BG = { core: '#DCE6F0', fruit: '#E3EDDF', drinks: '#F1E9DA', avatar: '#E6E0EE' };
-const INK = '#4A5A63';
+// Warm pastel backgrounds (same family as the app palette in theme.css).
+const BG = { core: '#DCEBF8', fruit: '#DDF1E4', drinks: '#FFF2CC', avatar: '#ECE5F6' };
+const INK = '#3B3747';
 
-type Card = { key: string; labelEn: string; emoji?: string };
+// Cards with an open-licensed symbol (see fetch-symbols.ts) or their own
+// photo don't need a placeholder.
+type Card = { key: string; labelEn: string; emoji?: string; image?: string; symbol?: unknown };
 const cards = JSON.parse(readFileSync(join(seedDir, 'cards.json'), 'utf8')) as {
   core: Card[];
   units: Record<string, Card[]>;
@@ -57,13 +59,14 @@ function avatarSvg(name: string, colour: string): string {
 }
 
 let count = 0;
-for (const c of cards.core) {
+const needsPlaceholder = (c: Card) => !c.image && !c.symbol;
+for (const c of cards.core.filter(needsPlaceholder)) {
   writeFileSync(join(imagesDir, `${c.key}.svg`), cardSvg(c, BG.core));
   count++;
 }
 for (const [unit, list] of Object.entries(cards.units)) {
   const bg = unit === 'fruit' ? BG.fruit : BG.drinks;
-  for (const c of list) {
+  for (const c of list.filter(needsPlaceholder)) {
     writeFileSync(join(imagesDir, `${c.key}.svg`), cardSvg(c, bg));
     count++;
   }
@@ -72,7 +75,8 @@ for (const [unit, list] of Object.entries(cards.units)) {
 const users = JSON.parse(readFileSync(join(seedDir, 'users.json'), 'utf8')) as {
   students: Array<{ name: string; avatar: string }>;
 };
-const avatarColours = ['#7A9CC6', '#A88BB8', '#8BA888', '#C49A6C'];
+// Mid-tone pastels: dark enough for the white initial to stay readable.
+const avatarColours = ['#6F93BC', '#9A7FB8', '#5E9A72', '#C08552'];
 users.students.forEach((s, i) => {
   writeFileSync(join(avatarsDir, s.avatar), avatarSvg(s.name, avatarColours[i % avatarColours.length]));
   count++;

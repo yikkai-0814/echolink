@@ -33,7 +33,7 @@ export function HoldButton({ onHold, children, holdMs = 1200 }: { onHold: () => 
       {children}
       <span
         aria-hidden
-        className="absolute bottom-0 left-0 h-1 bg-calm-sky"
+        className="absolute bottom-0 left-0 h-1 rounded-full bg-calm-accent"
         style={{ width: holding ? '100%' : '0%', transition: holding ? `width ${holdMs}ms linear` : 'none' }}
       />
     </button>

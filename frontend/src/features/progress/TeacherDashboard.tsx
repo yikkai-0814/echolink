@@ -32,13 +32,13 @@ export function TeacherDashboard() {
       {students && students.length === 0 && <p className="text-calm-muted">No students are assigned to you yet.</p>}
       <ul className="grid gap-4 sm:grid-cols-2">
         {students?.map((s) => (
-          <li key={s.id} className="flex items-center gap-4 rounded-2xl bg-calm-surface p-4 ring-1 ring-calm-line">
+          <li key={s.id} className="flex items-center gap-4 rounded-tile bg-calm-surface p-4 shadow-soft">
             <img src={s.avatarUrl ?? ''} alt="" className="h-16 w-16 rounded-full" />
             <div className="flex-1">
               <p className="text-lg font-medium">{s.name}</p>
               <p className="text-sm text-calm-muted">Teacher: {s.teacher?.name ?? 'not assigned'}</p>
             </div>
-            <div className="flex items-center gap-1 text-calm-star" title="Stars earned in all sessions">
+            <div className="flex items-center gap-1 rounded-full bg-calm-butter px-3 py-1 text-calm-star" title="Stars earned in all sessions">
               <StarIcon />
               <span className="text-lg font-medium text-calm-ink">{s.starTotal}</span>
             </div>

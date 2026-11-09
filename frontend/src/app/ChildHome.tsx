@@ -1,26 +1,28 @@
 /**
- * The child's home screen: two big, always-in-the-same-place choices.
- *   Learn -> Receptive Learning Engine (phase b)
+ * The child's home screen: Echo the mascot says hello, and two big choices
+ * that are always in the same place.
+ *   Learn -> Receptive Learning Engine
  *   Talk  -> Communication board / AAC Engine (phase c)
  * The adult-only "Log out" needs a long press so it can't be hit by accident.
  */
+import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthProvider';
 import { useCalmTap } from '../components/useCalmTap';
 import { HoldButton } from '../components/HoldButton';
-import { BookIcon, SpeechIcon } from '../components/icons';
-import type { ReactNode } from 'react';
+import { Mascot } from '../components/Mascot';
+import { LearnIllustration, TalkIllustration } from '../components/illustrations';
 
-function BigChoice({ label, icon, tone, onTap, disabled }: { label: string; icon: ReactNode; tone: string; onTap: () => void; disabled?: boolean }) {
+function BigChoice({ label, art, tone, onTap, disabled }: { label: string; art: ReactNode; tone: string; onTap: () => void; disabled?: boolean }) {
   const tap = useCalmTap(() => !disabled && onTap());
   return (
     <button
       type="button"
       {...tap}
       aria-disabled={disabled}
-      className={`flex h-64 w-64 flex-col items-center justify-center gap-4 rounded-[2rem] text-3xl font-medium text-calm-ink shadow-sm ring-1 ring-calm-line ${tone} ${disabled ? 'opacity-50' : ''}`}
+      className={`flex h-72 w-72 flex-col items-center justify-center gap-4 rounded-big text-3xl font-bold text-calm-ink shadow-soft active:shadow-none ${tone} ${disabled ? 'opacity-45' : ''}`}
     >
-      {icon}
+      {art}
       {label}
     </button>
   );
@@ -32,8 +34,15 @@ export function ChildHome() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="flex items-center justify-between px-6 py-4">
-        <span className="text-2xl font-medium">Hi {user?.name}</span>
+      <header className="flex items-start justify-between px-6 pt-4">
+        <div className="flex items-end gap-3">
+          <Mascot size={112} />
+          {/* speech bubble from Echo */}
+          <div className="relative mb-10 rounded-tile bg-calm-surface px-5 py-3 text-2xl font-semibold shadow-soft">
+            Hi {user?.name}!
+            <span aria-hidden className="absolute -left-2 bottom-3 h-4 w-4 rotate-45 bg-calm-surface" />
+          </div>
+        </div>
         <HoldButton
           onHold={() => {
             logout();
@@ -44,9 +53,9 @@ export function ChildHome() {
         </HoldButton>
       </header>
       <main className="flex flex-1 flex-wrap items-center justify-center gap-10 px-6 pb-10">
-        {/* Learn and Talk are wired up in phases (b) and (c). */}
-        <BigChoice label="Learn" icon={<BookIcon />} tone="bg-calm-sage-soft" onTap={() => navigate('/child/learn')} disabled />
-        <BigChoice label="Talk" icon={<SpeechIcon />} tone="bg-calm-sky-soft" onTap={() => navigate('/child/talk')} disabled />
+        <BigChoice label="Learn" art={<LearnIllustration />} tone="bg-calm-mint" onTap={() => navigate('/child/learn')} />
+        {/* Talk is wired up in phase (c). */}
+        <BigChoice label="Talk" art={<TalkIllustration />} tone="bg-calm-sky" onTap={() => navigate('/child/talk')} disabled />
       </main>
     </div>
   );

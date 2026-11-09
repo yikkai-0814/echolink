@@ -1,24 +1,12 @@
 /**
- * Simple inline icons (no icon font, so nothing extra to download or cache).
+ * Small line icons (no icon font, so nothing extra to download or cache).
+ * The bigger illustrated icons live in illustrations.tsx.
  */
 type IconProps = { className?: string };
 
 export const StarIcon = ({ className = 'h-6 w-6' }: IconProps) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden fill="currentColor">
+  <svg viewBox="0 0 24 24" className={className} aria-hidden fill="currentColor" stroke="#c9952a" strokeWidth="1.2" strokeLinejoin="round">
     <path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
-  </svg>
-);
-
-export const BookIcon = ({ className = 'h-16 w-16' }: IconProps) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 5.5c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5V19c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5z" />
-    <path d="M12 6v13.5" />
-  </svg>
-);
-
-export const SpeechIcon = ({ className = 'h-16 w-16' }: IconProps) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 5h16v10H9l-5 4z" />
   </svg>
 );
 

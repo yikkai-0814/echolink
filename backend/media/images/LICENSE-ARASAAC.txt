@@ -1,0 +1,20 @@
+Pictograms in this folder (*.png)
+
+The pictographic symbols used are the property of the Government of Aragón
+and have been created by Sergio Palao for ARASAAC (https://arasaac.org),
+which distributes them under a Creative Commons licence:
+Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Autor pictogramas: Sergio Palao. Origen: ARASAAC (https://arasaac.org).
+Licencia: CC (BY-NC-SA). Propiedad: Gobierno de Aragón (España).
+
+Files (card key -> ARASAAC pictogram id) are listed in
+backend/prisma/seed-data/cards.json ("symbol" field) and stored per card in
+the database (Card.imageCredit). They are used unmodified.
+
+Non-commercial use only. EchoLink is a university prototype. A commercial
+deployment would need different symbols (e.g. Mulberry Symbols, CC BY-SA)
+or the school's own photos.
+
+soy-milk.svg is an EchoLink placeholder (no matching pictogram), not ARASAAC.

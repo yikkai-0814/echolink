@@ -10,8 +10,8 @@ import { useCalmTap } from './useCalmTap';
 type Variant = 'primary' | 'soft' | 'quiet';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-calm-sky text-white',
-  soft: 'bg-calm-sky-soft text-calm-ink',
+  primary: 'bg-calm-accent text-white shadow-soft',
+  soft: 'bg-calm-sky text-calm-ink shadow-soft',
   quiet: 'bg-transparent text-calm-muted border border-calm-line',
 };
 
@@ -35,7 +35,7 @@ export function CalmButton({ onTap, children, variant = 'primary', disabled, cla
       aria-label={label}
       disabled={disabled}
       {...tap}
-      className={`min-h-touch min-w-touch rounded-2xl px-6 text-lg font-medium transition-colors disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`min-h-touch min-w-touch rounded-tile px-6 text-lg font-semibold transition-colors disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
     >
       {children}
     </button>

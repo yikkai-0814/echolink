@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../app/AuthProvider';
+import { SymbolCredit } from './SymbolCredit';
 
 const NAV = {
   TEACHER: [{ to: '/teacher', label: 'My students' }],
@@ -21,8 +22,8 @@ export function StaffLayout({ title, children }: { title: string; children: Reac
 
   return (
     <div className="min-h-full">
-      <header className="flex flex-wrap items-center gap-4 border-b border-calm-line bg-calm-surface px-6 py-3">
-        <span className="text-xl font-semibold text-calm-sky">EchoLink</span>
+      <header className="flex flex-wrap items-center gap-4 bg-calm-surface px-6 py-3 shadow-soft">
+        <span className="text-xl font-bold text-calm-accent">EchoLink</span>
         <nav className="flex flex-1 flex-wrap gap-1">
           {items.map((item) => (
             <NavLink
@@ -30,7 +31,7 @@ export function StaffLayout({ title, children }: { title: string; children: Reac
               to={item.to}
               end
               className={({ isActive }) =>
-                `rounded-lg px-3 py-2 ${isActive ? 'bg-calm-sky-soft text-calm-ink' : 'text-calm-muted hover:bg-calm-bg'}`
+                `rounded-xl px-3 py-2 ${isActive ? 'bg-calm-sky text-calm-ink' : 'text-calm-muted hover:bg-calm-bg'}`
               }
             >
               {item.label}
@@ -44,7 +45,7 @@ export function StaffLayout({ title, children }: { title: string; children: Reac
             logout();
             navigate('/staff/login');
           }}
-          className="rounded-lg border border-calm-line px-3 py-2 text-sm text-calm-muted"
+          className="rounded-xl border border-calm-line px-3 py-2 text-sm text-calm-muted"
         >
           Log out
         </button>
@@ -52,6 +53,7 @@ export function StaffLayout({ title, children }: { title: string; children: Reac
       <main className="mx-auto max-w-5xl px-6 py-6">
         <h1 className="mb-6 text-2xl font-semibold">{title}</h1>
         {children}
+        <SymbolCredit className="mt-12 text-center" />
       </main>
     </div>
   );

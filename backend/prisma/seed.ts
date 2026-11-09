@@ -21,7 +21,15 @@ const mediaDir = join(here, '..', 'media');
 
 const readJson = <T>(file: string): T => JSON.parse(readFileSync(join(dataDir, file), 'utf8')) as T;
 
-type CardSeed = { key: string; labelEn: string; labelMs?: string; folder?: string; coreOrder?: number; image?: string };
+type CardSeed = {
+  key: string;
+  labelEn: string;
+  labelMs?: string;
+  folder?: string;
+  coreOrder?: number;
+  image?: string;
+  symbol?: { source: string; id: number };
+};
 type StudentSeed = {
   key: string;
   name: string;
@@ -48,6 +56,13 @@ function findAudioFile(packKey: string, baseName: string): string | null {
 
 function imageUrlFor(card: CardSeed): string {
   return `/media/images/${card.image ?? `${card.key}.svg`}`;
+}
+
+/** Attribution stored with each card (licence evidence lives with the data). */
+function imageCreditFor(card: CardSeed): string {
+  if (card.symbol?.source === 'arasaac') return `ARASAAC #${card.symbol.id} (Sergio Palao, Gobierno de Aragón, CC BY-NC-SA 4.0)`;
+  if (card.image) return 'Own photo';
+  return 'EchoLink placeholder';
 }
 
 export async function seedDatabase(prisma: PrismaClient, options: { demoMode: boolean }) {
@@ -85,7 +100,15 @@ export async function seedDatabase(prisma: PrismaClient, options: { demoMode: bo
   const allCards: CardSeed[] = [];
   for (const c of cardsFile.core) {
     const card = await prisma.card.create({
-      data: { key: c.key, labelEn: c.labelEn, labelMs: c.labelMs, imageUrl: imageUrlFor(c), isCore: true, coreOrder: c.coreOrder },
+      data: {
+        key: c.key,
+        labelEn: c.labelEn,
+        labelMs: c.labelMs,
+        imageUrl: imageUrlFor(c),
+        imageCredit: imageCreditFor(c),
+        isCore: true,
+        coreOrder: c.coreOrder,
+      },
     });
     cardIds[c.key] = card.id;
     allCards.push(c);
@@ -98,6 +121,7 @@ export async function seedDatabase(prisma: PrismaClient, options: { demoMode: bo
           labelEn: c.labelEn,
           labelMs: c.labelMs,
           imageUrl: imageUrlFor(c),
+          imageCredit: imageCreditFor(c),
           unitId: unitIds[unitKey],
           folderId: c.folder ? folderIds[c.folder] : null,
         },

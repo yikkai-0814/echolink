@@ -1,32 +1,32 @@
 {
-  "_comment": "Cards are data. `emoji` is only used by scripts/generate-placeholder-images.ts to draw placeholder pictures. To use a real photo, put it in backend/media/images/ and set `image` to its file name (e.g. \"apple.jpg\").",
+  "_comment": "Cards are data. `symbol` pins an open-licensed AAC pictogram (ARASAAC id); `npm run assets:symbols -w backend` downloads it to backend/media/images/<image>. Cards without a symbol use a generated placeholder (`emoji` is only used by that placeholder generator). To use a REAL PHOTO instead, put it in backend/media/images/, set `image` to its file name, remove `symbol`, and re-seed.",
   "core": [
-    { "key": "core-i-want", "labelEn": "I want", "labelMs": "Saya mahu", "coreOrder": 1, "emoji": "🤲" },
-    { "key": "core-help", "labelEn": "Help", "labelMs": "Tolong", "coreOrder": 2, "emoji": "🙋" },
-    { "key": "core-toilet", "labelEn": "Toilet", "labelMs": "Tandas", "coreOrder": 3, "emoji": "🚽" },
-    { "key": "core-more", "labelEn": "More", "labelMs": "Lagi", "coreOrder": 4, "emoji": "➕" },
-    { "key": "core-stop", "labelEn": "Stop", "labelMs": "Berhenti", "coreOrder": 5, "emoji": "✋" }
+    { "key": "core-i-want", "labelEn": "I want", "labelMs": "Saya mahu", "coreOrder": 1, "image": "core-i-want.png", "symbol": { "source": "arasaac", "id": 5441 } },
+    { "key": "core-help", "labelEn": "Help", "labelMs": "Tolong", "coreOrder": 2, "image": "core-help.png", "symbol": { "source": "arasaac", "id": 32648 } },
+    { "key": "core-toilet", "labelEn": "Toilet", "labelMs": "Tandas", "coreOrder": 3, "image": "core-toilet.png", "symbol": { "source": "arasaac", "id": 5921 } },
+    { "key": "core-more", "labelEn": "More", "labelMs": "Lagi", "coreOrder": 4, "image": "core-more.png", "symbol": { "source": "arasaac", "id": 26913 } },
+    { "key": "core-stop", "labelEn": "Stop", "labelMs": "Berhenti", "coreOrder": 5, "image": "core-stop.png", "symbol": { "source": "arasaac", "id": 7196 } }
   ],
   "units": {
     "fruit": [
-      { "key": "apple", "labelEn": "apple", "labelMs": "epal", "folder": "food-drinks", "emoji": "🍎" },
-      { "key": "banana", "labelEn": "banana", "labelMs": "pisang", "folder": "food-drinks", "emoji": "🍌" },
-      { "key": "orange", "labelEn": "orange", "labelMs": "oren", "folder": "food-drinks", "emoji": "🍊" },
-      { "key": "grape", "labelEn": "grape", "labelMs": "anggur", "folder": "food-drinks", "emoji": "🍇" },
-      { "key": "mango", "labelEn": "mango", "labelMs": "mangga", "folder": "food-drinks", "emoji": "🥭" },
-      { "key": "pear", "labelEn": "pear", "labelMs": "pear", "folder": "food-drinks", "emoji": "🍐" },
-      { "key": "watermelon", "labelEn": "watermelon", "labelMs": "tembikai", "folder": "food-drinks", "emoji": "🍉" },
-      { "key": "pineapple", "labelEn": "pineapple", "labelMs": "nanas", "folder": "food-drinks", "emoji": "🍍" },
-      { "key": "papaya", "labelEn": "papaya", "labelMs": "betik", "folder": "food-drinks", "emoji": "" }
+      { "key": "apple", "labelEn": "apple", "labelMs": "epal", "folder": "food-drinks", "image": "apple.png", "symbol": { "source": "arasaac", "id": 2462 } },
+      { "key": "banana", "labelEn": "banana", "labelMs": "pisang", "folder": "food-drinks", "image": "banana.png", "symbol": { "source": "arasaac", "id": 2530 } },
+      { "key": "orange", "labelEn": "orange", "labelMs": "oren", "folder": "food-drinks", "image": "orange.png", "symbol": { "source": "arasaac", "id": 2483 } },
+      { "key": "grape", "labelEn": "grape", "labelMs": "anggur", "folder": "food-drinks", "image": "grape.png", "symbol": { "source": "arasaac", "id": 3247 } },
+      { "key": "mango", "labelEn": "mango", "labelMs": "mangga", "folder": "food-drinks", "image": "mango.png", "symbol": { "source": "arasaac", "id": 16813 } },
+      { "key": "pear", "labelEn": "pear", "labelMs": "pear", "folder": "food-drinks", "image": "pear.png", "symbol": { "source": "arasaac", "id": 2561 } },
+      { "key": "watermelon", "labelEn": "watermelon", "labelMs": "tembikai", "folder": "food-drinks", "image": "watermelon.png", "symbol": { "source": "arasaac", "id": 2557 } },
+      { "key": "pineapple", "labelEn": "pineapple", "labelMs": "nanas", "folder": "food-drinks", "image": "pineapple.png", "symbol": { "source": "arasaac", "id": 2525 } },
+      { "key": "papaya", "labelEn": "papaya", "labelMs": "betik", "folder": "food-drinks", "image": "papaya.png", "symbol": { "source": "arasaac", "id": 16829 } }
     ],
     "drinks": [
-      { "key": "water", "labelEn": "water", "labelMs": "air", "folder": "food-drinks", "emoji": "💧" },
-      { "key": "milk", "labelEn": "milk", "labelMs": "susu", "folder": "food-drinks", "emoji": "🥛" },
-      { "key": "orange-juice", "labelEn": "orange juice", "labelMs": "jus oren", "folder": "food-drinks", "emoji": "🧃" },
-      { "key": "tea", "labelEn": "tea", "labelMs": "teh", "folder": "food-drinks", "emoji": "🍵" },
-      { "key": "hot-chocolate", "labelEn": "hot chocolate", "labelMs": "coklat panas", "folder": "food-drinks", "emoji": "☕" },
-      { "key": "coconut-water", "labelEn": "coconut water", "labelMs": "air kelapa", "folder": "food-drinks", "emoji": "🥥" },
-      { "key": "lime-juice", "labelEn": "lime juice", "labelMs": "air limau", "folder": "food-drinks", "emoji": "🍋" },
+      { "key": "water", "labelEn": "water", "labelMs": "air", "folder": "food-drinks", "image": "water.png", "symbol": { "source": "arasaac", "id": 4768 } },
+      { "key": "milk", "labelEn": "milk", "labelMs": "susu", "folder": "food-drinks", "image": "milk.png", "symbol": { "source": "arasaac", "id": 2445 } },
+      { "key": "orange-juice", "labelEn": "orange juice", "labelMs": "jus oren", "folder": "food-drinks", "image": "orange-juice.png", "symbol": { "source": "arasaac", "id": 2624 } },
+      { "key": "tea", "labelEn": "tea", "labelMs": "teh", "folder": "food-drinks", "image": "tea.png", "symbol": { "source": "arasaac", "id": 29802 } },
+      { "key": "hot-chocolate", "labelEn": "hot chocolate", "labelMs": "coklat panas", "folder": "food-drinks", "image": "hot-chocolate.png", "symbol": { "source": "arasaac", "id": 6448 } },
+      { "key": "coconut-water", "labelEn": "coconut water", "labelMs": "air kelapa", "folder": "food-drinks", "image": "coconut-water.png", "symbol": { "source": "arasaac", "id": 10224 } },
+      { "key": "lime-juice", "labelEn": "lime juice", "labelMs": "air limau", "folder": "food-drinks", "image": "lime-juice.png", "symbol": { "source": "arasaac", "id": 6551 } },
       { "key": "soy-milk", "labelEn": "soy milk", "labelMs": "susu soya", "folder": "food-drinks", "emoji": "🥤" }
     ]
   }

@@ -68,10 +68,36 @@ frontend/src/
   components/        calm shared UI: CalmButton, useCalmTap, HoldButton, theme.css
 ```
 
+## Symbols, licence and attribution
+
+Card pictures are **ARASAAC** pictograms (21 of the 22 seeded cards). They are open-licensed AAC symbols widely
+used in special education.
+
+> The pictographic symbols used are the property of the Government of Aragón and have been created by
+> Sergio Palao for ARASAAC (https://arasaac.org), which distributes them under a Creative Commons licence
+> **BY-NC-SA 4.0** (Attribution, NonCommercial, ShareAlike).
+
+- **Attribution in the app:** a credit line on the picture-login screen and in the staff portal footer
+  (`frontend/src/components/SymbolCredit.tsx`). It's kept off the child's learning and board screens to keep
+  them uncluttered.
+- **Attribution in the data:** every card stores its source in `Card.imageCredit` (e.g.
+  `ARASAAC #2462 (Sergio Palao, Gobierno de Aragón, CC BY-NC-SA 4.0)`). The pictogram ids are pinned in
+  `backend/prisma/seed-data/cards.json` (`symbol` field). `backend/media/images/LICENSE-ARASAAC.txt` holds the
+  full notice.
+- **Licence scope:** the pictograms are used unmodified. **NonCommercial** use only: fine for this university
+  prototype. A commercial deployment would need other symbols, for example **Mulberry Symbols**
+  (CC BY-SA 2.0 UK, https://mulberrysymbols.org), or the school's own photos.
+- **Re-downloading:** `npm run assets:symbols -w backend` downloads the pinned pictograms into a temporary folder,
+  checks each file is a real PNG, and only then copies it into `backend/media/images/`.
+- **Exception:** *soy milk* has no matching pictogram, so it keeps an EchoLink placeholder (`soy-milk.svg`).
+
+The mascot ("Echo"), the Learn/Talk illustrations and all other UI artwork are original SVGs drawn for EchoLink.
+
 ## Placeholder content: where to put real pictures and recordings
 
-- **Pictures:** `backend/media/images/`. Set `"image": "apple.jpg"` on the card in
-  `backend/prisma/seed-data/cards.json`. The placeholders come from `npm run assets:images -w backend`.
+- **Pictures / real photos:** put the file in `backend/media/images/`, set `"image": "my-photo.jpg"` on the card
+  in `backend/prisma/seed-data/cards.json`, and remove its `symbol` field. Placeholders for cards without a picture
+  come from `npm run assets:images -w backend`.
 - **English audio:** `backend/media/audio/en-default/`. The placeholders are Windows text-to-speech WAVs
   (`npm run assets:audio -w backend`). Drop a real recording next to one with the same name and an `.mp3`
   extension (e.g. `word-apple.mp3`, `prompt-apple.mp3`) and it takes priority.

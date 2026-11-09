@@ -93,6 +93,7 @@ model Card {
   labelEn     String
   labelMs     String?
   imageUrl    String
+  imageCredit String? // licence/attribution for the picture, e.g. "ARASAAC #2462"
   unitId      String? // null for core-row cards
   unit        Unit?        @relation(fields: [unitId], references: [id])
   folderId    String? // which board folder the card shows in once unlocked

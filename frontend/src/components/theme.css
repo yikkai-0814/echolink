@@ -1,34 +1,102 @@
 /*
- * EchoLink calm theme (Usability & Low Sensory Load).
+ * EchoLink theme: child-friendly but calm (Usability & Low Sensory Load).
  *
- * - Muted, low-saturation colours only. No bright reds: nothing in the UI
- *   signals "error" to the child.
- * - --spacing-touch = 64px: the minimum touch target (Tailwind classes
- *   min-h-touch / min-w-touch / h-touch / w-touch).
- * - The ProfileProvider sets data-animations="off" on <html> when the child's
- *   profile turns animations off; the rule at the bottom then removes every
- *   transition and animation.
+ * Colour
+ * - Warm pastels for surfaces, one deep ink colour for text. Measured WCAG
+ *   contrast: ink on every pastel >= 9.4:1, muted text >= 5.0:1, white on
+ *   accent 5.2:1 (all pass AA).
+ * - No saturated reds anywhere: nothing on screen signals "error" to the child.
+ *
+ * Shape
+ * - Big rounded corners and soft, low shadows (no hard edges or glare).
+ * - --spacing-touch = 64px is the minimum touch target
+ *   (min-h-touch / min-w-touch / h-touch / w-touch).
+ *
+ * Motion (only these, all short and gentle)
+ * - animate-calm-bounce: one soft bounce on a correct tap (360 ms)
+ * - animate-calm-sway:   a gentle sway on a wrong tap (700 ms), no shaking
+ * - animate-calm-appear: soft fade/rise in for a new screen element (400 ms)
+ * No flashing, spinning, looping or confetti. Every animation and transition
+ * is switched off when the child's profile has animations off
+ * (data-animations="off" on <html>) or the device asks for reduced motion.
  */
 @import 'tailwindcss';
 
 @theme {
-  --color-calm-bg: #f6f4ef;
+  /* Surfaces */
+  --color-calm-bg: #fff8ef; /* warm cream page background */
   --color-calm-surface: #ffffff;
-  --color-calm-ink: #3e4a52;
-  --color-calm-muted: #6e7a82;
-  --color-calm-line: #e2ded6;
-  --color-calm-sage: #7fa27c;
-  --color-calm-sage-soft: #e3eddf;
-  --color-calm-sky: #6f8fb5;
-  --color-calm-sky-soft: #dce6f0;
-  --color-calm-sand: #f1e9da;
-  --color-calm-lilac-soft: #e6e0ee;
-  --color-calm-star: #d4b257;
-  --color-calm-glow: #b9d8b0;
+  --color-calm-line: #eee3d3;
+
+  /* Text */
+  --color-calm-ink: #3b3747;
+  --color-calm-muted: #655e72;
+
+  /* Warm pastels (backgrounds for tiles, cards, folders) */
+  --color-calm-sky: #dcebf8;
+  --color-calm-mint: #ddf1e4;
+  --color-calm-peach: #ffe4d4;
+  --color-calm-lavender: #ece5f6;
+  --color-calm-butter: #fff2cc;
+  --color-calm-rose: #fbe3e8;
+
+  /* Accent for buttons with white text, links and focus rings */
+  --color-calm-accent: #41709f;
+
+  /* Feedback */
+  --color-calm-star: #efbf4f; /* reward star fill */
+  --color-calm-star-edge: #c9952a;
+  --color-calm-glow: #9fd6ae; /* soft green glow around the correct card */
 
   --spacing-touch: 4rem;
 
+  --radius-tile: 1.75rem;
+  --radius-big: 2.5rem;
+
+  --shadow-soft: 0 6px 18px -6px rgb(120 90 60 / 0.18), 0 2px 4px rgb(120 90 60 / 0.05);
+  --shadow-lifted: 0 10px 24px -8px rgb(120 90 60 / 0.25);
+
   --font-sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+  --animate-calm-bounce: calm-bounce 360ms ease-out;
+  --animate-calm-sway: calm-sway 700ms ease-in-out;
+  --animate-calm-appear: calm-appear 400ms ease-out both;
+
+  @keyframes calm-bounce {
+    0% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.06);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes calm-sway {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    25% {
+      transform: rotate(-3deg);
+    }
+    75% {
+      transform: rotate(3deg);
+    }
+  }
+
+  @keyframes calm-appear {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 @layer base {
@@ -42,8 +110,8 @@
     background: var(--color-calm-bg);
     color: var(--color-calm-ink);
     font-family: var(--font-sans);
-    /* Touch: no 300 ms double-tap-zoom delay, no grey tap flash, no text
-       selection or callout menu from a long press. */
+    /* Touch: no double-tap-zoom delay, no grey tap flash, no text selection
+       or callout menu from a long press. */
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     -webkit-user-select: none;
@@ -60,15 +128,28 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-calm-sky);
-    outline-offset: 2px;
+    outline: 3px solid var(--color-calm-accent);
+    outline-offset: 3px;
+  }
+
+  img {
+    -webkit-user-drag: none;
   }
 }
 
-/* Profile setting: animations off. */
+/* Profile setting "animations off" and the OS "reduce motion" setting. */
 [data-animations='off'] *,
 [data-animations='off'] *::before,
 [data-animations='off'] *::after {
   animation: none !important;
   transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

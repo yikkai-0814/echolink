@@ -27,7 +27,7 @@ export function AdminHome() {
     <StaffLayout title="User management">
       {error && <p className="text-calm-muted">{error}</p>}
       <h2 className="mb-3 text-lg font-medium">Teachers</h2>
-      <table className="w-full overflow-hidden rounded-2xl bg-calm-surface text-left ring-1 ring-calm-line">
+      <table className="w-full overflow-hidden rounded-tile bg-calm-surface text-left shadow-soft">
         <thead className="bg-calm-bg text-sm text-calm-muted">
           <tr>
             <th className="px-4 py-3">Name</th>

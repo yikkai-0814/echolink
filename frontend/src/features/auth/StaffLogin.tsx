@@ -35,7 +35,7 @@ export function StaffLogin() {
 
   return (
     <div className="flex min-h-full items-center justify-center px-6">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-3xl bg-calm-surface p-8 shadow-sm ring-1 ring-calm-line">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-big bg-calm-surface p-8 shadow-soft">
         <h1 className="text-2xl font-semibold">Teacher / Admin login</h1>
         <label className="block space-y-1">
           <span className="text-sm text-calm-muted">Email</span>
@@ -56,7 +56,7 @@ export function StaffLogin() {
         <p className="min-h-6 text-sm text-calm-muted" role="alert">
           {error}
         </p>
-        <button type="submit" disabled={busy} className="min-h-touch w-full rounded-2xl bg-calm-sky text-lg font-medium text-white disabled:opacity-60">
+        <button type="submit" disabled={busy} className="min-h-touch w-full rounded-tile bg-calm-accent text-lg font-semibold text-white shadow-soft disabled:opacity-60">
           {busy ? 'Logging in…' : 'Log in'}
         </button>
         <Link to="/" className="block text-center text-sm text-calm-muted">

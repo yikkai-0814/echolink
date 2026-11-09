@@ -8,6 +8,7 @@ import { api } from '../../services/apiClient';
 import { useCalmTap } from '../../components/useCalmTap';
 import { useAuth } from '../../app/AuthProvider';
 import { homeFor } from '../../app/RequireRole';
+import { SymbolCredit } from '../../components/SymbolCredit';
 
 interface Avatar {
   id: string;
@@ -21,10 +22,10 @@ function AvatarTile({ avatar, onChoose }: { avatar: Avatar; onChoose: (a: Avatar
     <button
       type="button"
       {...tap}
-      className="flex w-44 flex-col items-center gap-3 rounded-3xl bg-calm-surface p-5 shadow-sm ring-1 ring-calm-line"
+      className="flex w-44 flex-col items-center gap-3 rounded-big bg-calm-surface p-5 shadow-soft active:shadow-none"
     >
-      <img src={avatar.avatarUrl ?? ''} alt="" className="h-32 w-32 rounded-full" draggable={false} />
-      <span className="text-2xl font-medium">{avatar.firstName}</span>
+      <img src={avatar.avatarUrl ?? ''} alt="" className="h-32 w-32 rounded-full bg-calm-lavender" draggable={false} />
+      <span className="text-2xl font-semibold">{avatar.firstName}</span>
     </button>
   );
 }
@@ -69,6 +70,8 @@ export function PictureLogin() {
         <Link to="/staff/login" className="rounded-lg px-4 py-3 text-sm text-calm-muted underline-offset-4 hover:underline">
           Teacher / Admin login
         </Link>
+        <SymbolCredit />
+
       </div>
     </div>
   );
