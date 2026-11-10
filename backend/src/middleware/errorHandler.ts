@@ -7,6 +7,7 @@
  */
 import type { ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
+import { MulterError } from 'multer';
 
 export class HttpError extends Error {
   constructor(
@@ -20,6 +21,12 @@ export class HttpError extends Error {
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof HttpError) {
     res.status(err.status).json({ error: err.message });
+    return;
+  }
+  if (err instanceof MulterError) {
+    // Upload limits (middleware/upload.ts): too big, too many files, unknown field.
+    const tooBig = err.code === 'LIMIT_FILE_SIZE';
+    res.status(tooBig ? 413 : 400).json({ error: tooBig ? 'That file is too big' : `Upload problem: ${err.message}` });
     return;
   }
   if (err instanceof ZodError) {

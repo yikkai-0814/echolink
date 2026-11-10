@@ -7,13 +7,15 @@
  *   /child/learn           unit choice -> learning session CHILD
  *   /child/learn/:unitId   Receptive Learning Engine       CHILD
  *   /child/talk            communication board (AAC)       CHILD
- *   /teacher/*             teacher portal                  TEACHER, ADMIN
+ *   /teacher               dashboard + approval queue      TEACHER, ADMIN
+ *   /teacher/students/:id  progress, settings, board       TEACHER (own students), ADMIN
+ *   /teacher/content       content builder                 TEACHER, ADMIN
  *   /admin/*               user management                 ADMIN
  *
  * Every /child screen sits inside ProfileProvider, which loads the child's
  * bundle once and applies the sensory settings.
  */
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
 import { RequireRole } from './RequireRole';
 import { ProfileProvider } from './ProfileProvider';
 import { ChildHome } from './ChildHome';
@@ -23,6 +25,8 @@ import { UnitPicker } from '../features/learning/UnitPicker';
 import { LearningEngine } from '../features/learning/LearningEngine';
 import { CommunicationBoard } from '../features/aac/CommunicationBoard';
 import { TeacherDashboard } from '../features/progress/TeacherDashboard';
+import { StudentPage } from '../features/progress/StudentPage';
+import { ContentBuilder } from '../features/content/ContentBuilder';
 import { AdminHome } from '../features/admin/AdminHome';
 
 export const router = createBrowserRouter([
@@ -46,9 +50,14 @@ export const router = createBrowserRouter([
     path: '/teacher',
     element: (
       <RequireRole roles={['TEACHER', 'ADMIN']}>
-        <TeacherDashboard />
+        <Outlet />
       </RequireRole>
     ),
+    children: [
+      { index: true, element: <TeacherDashboard /> },
+      { path: 'students/:id', element: <StudentPage /> },
+      { path: 'content', element: <ContentBuilder /> },
+    ],
   },
   {
     path: '/admin',

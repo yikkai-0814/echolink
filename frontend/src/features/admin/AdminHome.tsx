@@ -1,52 +1,48 @@
 /**
  * Admin: user management (Proposal Module 4).
- * Phase (a) lists teachers; creating/deactivating accounts and enrolling
- * students are added in phase (d).
+ *   - teacher accounts: create, reset password, deactivate / reactivate
+ *   - students: enrol (with a photo for picture login), assign to a teacher,
+ *     deactivate / reactivate
+ * Only reachable with the ADMIN role (router guard here, requireRole on the API).
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../services/apiClient';
 import { StaffLayout } from '../../components/StaffLayout';
-
-interface Teacher {
-  id: string;
-  name: string;
-  email: string;
-  active: boolean;
-  studentCount: number;
-}
+import type { StudentSummary } from '../profile/studentTypes';
+import { TeachersPanel, type Teacher } from './TeachersPanel';
+import { StudentsPanel } from './StudentsPanel';
 
 export function AdminHome() {
   const [teachers, setTeachers] = useState<Teacher[] | null>(null);
+  const [students, setStudents] = useState<StudentSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    api.get<Teacher[]>('/admin/teachers').then(setTeachers).catch((e) => setError(e.message));
+  const reload = useCallback(async () => {
+    try {
+      const [t, s] = await Promise.all([api.get<Teacher[]>('/admin/teachers'), api.get<StudentSummary[]>('/students')]);
+      setTeachers(t);
+      setStudents(s);
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
   }, []);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
 
   return (
     <StaffLayout title="User management">
-      {error && <p className="text-calm-muted">{error}</p>}
-      <h2 className="mb-3 text-lg font-medium">Teachers</h2>
-      <table className="w-full overflow-hidden rounded-tile bg-calm-surface text-left shadow-soft">
-        <thead className="bg-calm-bg text-sm text-calm-muted">
-          <tr>
-            <th className="px-4 py-3">Name</th>
-            <th className="px-4 py-3">Email</th>
-            <th className="px-4 py-3">Students</th>
-            <th className="px-4 py-3">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {teachers?.map((t) => (
-            <tr key={t.id} className="border-t border-calm-line">
-              <td className="px-4 py-3">{t.name}</td>
-              <td className="px-4 py-3 text-calm-muted">{t.email}</td>
-              <td className="px-4 py-3">{t.studentCount}</td>
-              <td className="px-4 py-3">{t.active ? 'Active' : 'Deactivated'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {error && <p className="mb-4 text-calm-muted">{error}</p>}
+      {teachers && students ? (
+        <>
+          <TeachersPanel teachers={teachers} onChanged={reload} />
+          <StudentsPanel students={students} teachers={teachers} onChanged={reload} />
+        </>
+      ) : (
+        !error && <p className="text-calm-muted">Loading…</p>
+      )}
     </StaffLayout>
   );
 }

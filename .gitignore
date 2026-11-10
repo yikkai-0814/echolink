@@ -12,3 +12,4 @@ backend/prisma/*.db-journal
 # Files uploaded through the Content Builder at runtime
 backend/media/uploads/*
 !backend/media/uploads/.gitkeep
+backend/tests/.uploads/

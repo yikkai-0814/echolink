@@ -19,5 +19,6 @@ export const config = {
   childTokenTtl: '30d',
   staffTokenTtl: '8h',
   mediaDir: join(backendRoot, 'media'),
-  uploadsDir: join(backendRoot, 'media', 'uploads'),
+  /** Content Builder uploads. Tests point this at a throwaway folder (UPLOADS_DIR). */
+  uploadsDir: process.env.UPLOADS_DIR ? join(backendRoot, process.env.UPLOADS_DIR) : join(backendRoot, 'media', 'uploads'),
 } as const;

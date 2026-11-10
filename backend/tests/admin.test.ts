@@ -1,0 +1,120 @@
+/**
+ * User management (Proposal Module 4, admin only) through the API.
+ */
+import { beforeAll, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import { app, adminToken, bearer, staffToken } from './helpers';
+import { placeholderAvatarSvg } from '../src/services/adminService';
+
+let admin: string;
+const email = 'new.teacher@echolink.test';
+let newTeacherId: string;
+let studentId: string;
+
+const asAdmin = {
+  post: (p: string, b?: object) => request(app).post(p).set(bearer(admin)).send(b),
+  patch: (p: string, b: object) => request(app).patch(p).set(bearer(admin)).send(b),
+};
+
+beforeAll(async () => {
+  admin = await adminToken();
+});
+
+describe('teacher accounts', () => {
+  it('creates a teacher who can then log in', async () => {
+    const res = await asAdmin.post('/api/admin/teachers', { name: 'Cikgu Baru', email, password: 'baru12345' });
+    expect(res.status).toBe(201);
+    newTeacherId = res.body.id;
+    expect(res.body).not.toHaveProperty('passwordHash');
+    expect(await staffToken(email, 'baru12345')).toBeTruthy();
+  });
+
+  it('refuses a duplicate email (409) and a short password (400)', async () => {
+    expect((await asAdmin.post('/api/admin/teachers', { name: 'X', email, password: 'baru12345' })).status).toBe(409);
+    expect((await asAdmin.post('/api/admin/teachers', { name: 'X', email: 'x@echolink.test', password: 'short' })).status).toBe(400);
+  });
+
+  it('a new teacher starts with no students', async () => {
+    const token = await staffToken(email, 'baru12345');
+    expect((await request(app).get('/api/students').set(bearer(token))).body).toEqual([]);
+  });
+
+  it('deactivating locks the teacher out at once; reactivating lets them back in', async () => {
+    const token = await staffToken(email, 'baru12345');
+    expect((await asAdmin.patch(`/api/admin/teachers/${newTeacherId}`, { active: false })).body.active).toBe(false);
+    expect((await request(app).get('/api/students').set(bearer(token))).status).toBe(401);
+    expect((await request(app).post('/api/auth/login').send({ email, password: 'baru12345' })).status).toBe(401);
+    await asAdmin.patch(`/api/admin/teachers/${newTeacherId}`, { active: true });
+    expect((await request(app).get('/api/students').set(bearer(token))).status).toBe(200);
+  });
+
+  it('resets a password', async () => {
+    await asAdmin.patch(`/api/admin/teachers/${newTeacherId}`, { password: 'another123' });
+    expect((await request(app).post('/api/auth/login').send({ email, password: 'baru12345' })).status).toBe(401);
+    expect(await staffToken(email, 'another123')).toBeTruthy();
+  });
+
+  it('only changes teacher accounts (a student id gives 404)', async () => {
+    const avatars = await request(app).get('/api/auth/avatars');
+    expect((await asAdmin.patch(`/api/admin/teachers/${avatars.body[0].id}`, { active: false })).status).toBe(404);
+  });
+});
+
+describe('students', () => {
+  it('enrols a student for a teacher; they appear on picture login and in that teacher’s list', async () => {
+    const res = await request(app)
+      .post('/api/admin/students')
+      .set(bearer(admin))
+      .field('name', 'Mei Ling')
+      .field('teacherId', newTeacherId)
+      .attach('photo', Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(32)]), 'mei.jpg');
+    expect(res.status).toBe(201);
+    studentId = res.body.id;
+    expect(res.body.avatarUrl).toMatch(/\.jpg$/);
+
+    const avatars = (await request(app).get('/api/auth/avatars')).body;
+    expect(avatars.map((a: { firstName: string }) => a.firstName)).toContain('Mei');
+
+    const token = await staffToken(email, 'another123');
+    const mine = (await request(app).get('/api/students').set(bearer(token))).body;
+    expect(mine.map((s: { id: string }) => s.id)).toEqual([studentId]);
+  });
+
+  it('gives a child without a photo a generated picture, and the profile has default settings', async () => {
+    const res = await asAdmin.post('/api/admin/students', { name: 'Ravi' });
+    expect(res.status).toBe(201);
+    expect(res.body.avatarUrl).toMatch(/\.svg$/);
+    const child = (await request(app).post('/api/auth/child-login').send({ studentId: res.body.id })).body.token;
+    const bundle = (await request(app).get('/api/me/bundle').set(bearer(child))).body;
+    expect(bundle.settings).toMatchObject({ matchingChoices: 3, boardGrid: '2x2', labelsOn: true, masteryThreshold: 0.8 });
+    expect(bundle.units).toEqual([]);
+  });
+
+  it('moves a student to another teacher', async () => {
+    const aina = (await request(app).get('/api/admin/teachers').set(bearer(admin))).body.find((t: { email: string }) => t.email === 'teacher@echolink.test');
+    expect((await asAdmin.patch(`/api/admin/students/${studentId}`, { teacherId: aina.id })).status).toBe(200);
+    const token = await staffToken(email, 'another123');
+    expect((await request(app).get(`/api/students/${studentId}`).set(bearer(token))).status).toBe(404);
+  });
+
+  it('refuses to assign a deactivated or non-teacher account', async () => {
+    await asAdmin.patch(`/api/admin/teachers/${newTeacherId}`, { active: false });
+    expect((await asAdmin.patch(`/api/admin/students/${studentId}`, { teacherId: newTeacherId })).status).toBe(400);
+    expect((await asAdmin.patch(`/api/admin/students/${studentId}`, { teacherId: studentId })).status).toBe(400);
+    await asAdmin.patch(`/api/admin/teachers/${newTeacherId}`, { active: true });
+  });
+
+  it('deactivating a student removes them from picture login and blocks their tablet', async () => {
+    const child = (await request(app).post('/api/auth/child-login').send({ studentId })).body.token;
+    await asAdmin.patch(`/api/admin/students/${studentId}`, { active: false });
+    const avatars = (await request(app).get('/api/auth/avatars')).body;
+    expect(avatars.map((a: { id: string }) => a.id)).not.toContain(studentId);
+    expect((await request(app).get('/api/me/bundle').set(bearer(child))).status).toBe(401);
+  });
+
+  it('builds placeholder pictures from one letter only (no markup from the name)', () => {
+    const svg = placeholderAvatarSvg('<script>alert(1)</script>');
+    expect(svg).not.toContain('<script');
+    expect(svg).toContain('>S</text>');
+  });
+});

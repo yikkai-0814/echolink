@@ -8,10 +8,14 @@ import { useAuth } from '../app/AuthProvider';
 import { SymbolCredit } from './SymbolCredit';
 
 const NAV = {
-  TEACHER: [{ to: '/teacher', label: 'My students' }],
+  TEACHER: [
+    { to: '/teacher', label: 'My students' },
+    { to: '/teacher/content', label: 'Content builder' },
+  ],
   ADMIN: [
     { to: '/admin', label: 'User management' },
     { to: '/teacher', label: 'All students' },
+    { to: '/teacher/content', label: 'Content builder' },
   ],
 };
 

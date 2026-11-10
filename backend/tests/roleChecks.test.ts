@@ -19,19 +19,37 @@ let teacher: string;
 let admin: string;
 
 /** Endpoints only teachers and admins may call. `:id` is replaced with Adam's id. */
-const TEACHER_ENDPOINTS: Array<[method: 'get' | 'post' | 'patch' | 'put', path: string]> = [
+type Method = 'get' | 'post' | 'patch' | 'put' | 'delete';
+
+const TEACHER_ENDPOINTS: Array<[method: Method, path: string]> = [
   ['get', '/api/students'],
   ['get', '/api/students/:id'],
+  ['patch', '/api/students/:id/settings'],
+  ['put', '/api/students/:id/units'],
+  ['get', '/api/students/:id/progress'],
+  ['get', '/api/students/:id/board-cards'],
+  ['post', '/api/students/:id/board-cards'],
+  ['delete', '/api/students/:id/board-cards/x'],
   ['get', '/api/mastery/suggestions'],
   ['post', '/api/mastery/suggestions/:id/approve'],
   ['post', '/api/mastery/suggestions/:id/reject'],
+  ['get', '/api/content/library'],
+  ['post', '/api/content/units'],
+  ['post', '/api/content/cards'],
+  ['put', '/api/content/cards/:id/audio'],
 ];
 
 /** Endpoints only admins may call. */
-const ADMIN_ENDPOINTS: Array<[method: 'get' | 'post' | 'patch' | 'put', path: string]> = [['get', '/api/admin/teachers']];
+const ADMIN_ENDPOINTS: Array<[method: Method, path: string]> = [
+  ['get', '/api/admin/teachers'],
+  ['post', '/api/admin/teachers'],
+  ['patch', '/api/admin/teachers/:id'],
+  ['post', '/api/admin/students'],
+  ['patch', '/api/admin/students/:id'],
+];
 
 /** Child-only endpoints (the child's own data, identified by the token). */
-const CHILD_ENDPOINTS: Array<[method: 'get' | 'post' | 'patch' | 'put', path: string]> = [
+const CHILD_ENDPOINTS: Array<[method: Method, path: string]> = [
   ['get', '/api/me/bundle'],
   ['post', '/api/sync'],
 ];
@@ -86,8 +104,13 @@ describe.each(ADMIN_ENDPOINTS)('admin-only %s %s', (method, path) => {
     expect((await call(method, path).set(bearer(teacher))).status).toBe(403);
   });
 
-  it('allows an admin', async () => {
-    expect((await call(method, path).set(bearer(admin))).status).toBe(200);
+  it('lets an admin past the role check (never 401/403)', async () => {
+    // Writes are sent with an empty body here, so they stop at validation
+    // (400) or lookup (404). That still proves the role check let them in.
+    const status = (await call(method, path).set(bearer(admin))).status;
+    expect(status).not.toBe(401);
+    expect(status).not.toBe(403);
+    if (method === 'get') expect(status).toBe(200);
   });
 });
 
@@ -146,6 +169,20 @@ describe('teachers only see their own students', () => {
     const res = await request(app).get('/api/students').set(bearer(otherTeacher));
     expect(res.status).toBe(200);
     expect(res.body.map((s: { id: string }) => s.id)).not.toContain(adamId);
+  });
+
+  it.each(TEACHER_ENDPOINTS.filter(([, path]) => path.startsWith('/api/students/:id')))(
+    "another teacher gets 404 on %s %s for Adam (can't read or change him)",
+    async (method, path) => {
+      const body = method === 'patch' ? { volume: 0.1 } : method === 'put' ? { unitIds: [] } : {};
+      const res = await call(method, path).set(bearer(otherTeacher)).send(body);
+      expect(res.status).toBe(404);
+    },
+  );
+
+  it("leaves Adam's settings unchanged after another teacher's attempt", async () => {
+    const p = await prisma.studentProfile.findUniqueOrThrow({ where: { userId: adamId } });
+    expect(p.volume).toBe(0.3);
   });
 
   it('lets an admin open any student', async () => {

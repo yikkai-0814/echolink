@@ -1,0 +1,245 @@
+/**
+ * Progress Tracking & Reports (Proposal Module 8) for one child:
+ *   - headline numbers (accuracy, sessions, hints, response time, sentences)
+ *   - accuracy, hints and response time per word, and per unit
+ *   - recent learning sessions
+ *   - AAC usage: most-used cards and the sentence log
+ *
+ * The numbers are computed on the server (progressReport.ts); this screen
+ * only formats them. "–" means no data yet (never shown as 0%).
+ */
+import { useEffect, useState, type ReactNode } from 'react';
+import { api } from '../../services/apiClient';
+import { Panel, Segmented } from '../../components/staffUi';
+import { StarIcon } from '../../components/icons';
+import { Meter } from './Meter';
+import { NO_DATA, dateTime, pct, seconds, sortWords, type WordSort } from './progressFormat';
+import type { ProgressReport as Report } from './progressTypes';
+
+type Period = 7 | 30 | 0; // 0 = all time
+
+export function ProgressReport({ studentId, studentName }: { studentId: string; studentName: string }) {
+  const [period, setPeriod] = useState<Period>(30);
+  const [report, setReport] = useState<Report | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [sort, setSort] = useState<WordSort>('attention');
+
+  useEffect(() => {
+    let current = true;
+    api
+      .get<Report>(`/students/${studentId}/progress${period ? `?days=${period}` : ''}`)
+      .then((r) => current && (setReport(r), setError(null)))
+      .catch((e: Error) => current && setError(e.message));
+    return () => {
+      current = false;
+    };
+  }, [studentId, period]);
+
+  if (error) return <p className="text-calm-muted">{error}</p>;
+  if (!report) return <p className="text-calm-muted">Loading…</p>;
+
+  const s = report.summary;
+  const threshold = report.masteryThreshold;
+  const maxUse = Math.max(1, ...report.aac.topCards.map((c) => c.count));
+
+  return (
+    <div>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <Segmented
+          label="Period"
+          value={period}
+          options={[
+            { value: 7, label: 'Last 7 days' },
+            { value: 30, label: 'Last 30 days' },
+            { value: 0, label: 'All time' },
+          ]}
+          onChange={setPeriod}
+        />
+        <p className="flex items-center gap-1 text-sm text-calm-muted">
+          <StarIcon className="h-5 w-5 text-calm-star" /> {s.stars} stars earned in this period
+        </p>
+      </div>
+
+      {/* Headline numbers */}
+      <ul className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <Tile label="First-try accuracy" value={pct(s.accuracy)} detail={`${s.firstTryCorrect} of ${s.answers} answers`} />
+        <Tile label="Learning sessions" value={String(s.sessions)} detail={`${s.completedSessions} finished`} />
+        <Tile label="Answers needing a hint" value={String(s.hinted)} detail={s.answers ? `${pct(s.hinted / s.answers)} of answers` : 'no answers yet'} />
+        <Tile label="Median response time" value={seconds(s.medianResponseMs)} detail="end of prompt → first tap" />
+        <Tile label="Sentences spoken" value={String(s.sentences)} detail={`${s.multiWordSentences} with 2+ words`} />
+      </ul>
+
+      <Panel
+        title="Accuracy per word"
+        description={
+          <>
+            First-try accuracy: answers right on the first tap (answers after a hint don't count). The dark tick marks {studentName}'s mastery
+            threshold ({pct(threshold)}). Hover a bar for details.
+          </>
+        }
+        actions={
+          <Segmented
+            label="Order"
+            value={sort}
+            options={[
+              { value: 'attention', label: 'Needs practice first' },
+              { value: 'unit', label: 'By unit' },
+            ]}
+            onChange={setSort}
+          />
+        }
+      >
+        {report.words.length === 0 ? (
+          <Empty>No answers in this period yet.</Empty>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[42rem] text-left">
+              <thead className="text-sm text-calm-muted">
+                <tr>
+                  <th className="py-2 pr-3 font-medium">Word</th>
+                  <th className="w-[34%] py-2 pr-3 font-medium">First-try accuracy</th>
+                  <th className="py-2 pr-3 text-right font-medium">Hints</th>
+                  <th className="py-2 pr-3 text-right font-medium">Median response</th>
+                  <th className="py-2 font-medium">Last practised</th>
+                </tr>
+              </thead>
+              <tbody className="tabular-nums">
+                {sortWords(report.words, sort).map((w) => (
+                  <tr key={w.cardId} className="border-t border-calm-line">
+                    <td className="py-2 pr-3">
+                      <div className="flex items-center gap-3">
+                        {w.imageUrl && <img src={w.imageUrl} alt="" className="h-10 w-10 rounded-lg bg-calm-bg object-contain p-0.5" />}
+                        <div>
+                          <p className="font-medium">{w.label}</p>
+                          <p className="text-xs text-calm-muted">
+                            {w.unitName}
+                            {w.onBoard && ' · on board'}
+                            {w.pendingSuggestion && ' · waiting for approval'}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-2 pr-3">
+                      <div className="flex items-center gap-3">
+                        <Meter
+                          value={w.accuracy ?? 0}
+                          target={threshold}
+                          title={`${w.label}: ${w.firstTryCorrect} of ${w.answers} right on the first try (${pct(w.accuracy)})`}
+                        />
+                        <span className="w-24 shrink-0 text-sm">
+                          {pct(w.accuracy)} <span className="text-calm-muted">({w.firstTryCorrect}/{w.answers})</span>
+                        </span>
+                      </div>
+                    </td>
+                    <td className="py-2 pr-3 text-right" title={`${w.strongHints} needed the strong hint (other cards fade, correct card glows)`}>
+                      {w.hinted}
+                    </td>
+                    <td className="py-2 pr-3 text-right">{seconds(w.medianResponseMs)}</td>
+                    <td className="py-2 text-sm text-calm-muted">{dateTime(w.lastPractisedAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
+
+      {report.units.length > 0 && (
+        <Panel title="Accuracy per unit">
+          <ul className="space-y-3">
+            {report.units.map((u) => (
+              <li key={u.unitId} className="grid grid-cols-[minmax(6rem,10rem)_1fr_auto] items-center gap-3">
+                <span className="font-medium">{u.name}</span>
+                <Meter value={u.accuracy ?? 0} target={threshold} title={`${u.name}: ${u.firstTryCorrect} of ${u.answers} right on the first try`} />
+                <span className="w-36 text-sm tabular-nums">
+                  {pct(u.accuracy)} <span className="text-calm-muted">· {u.hinted} hints · {seconds(u.medianResponseMs)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+
+      <Panel title="Recent learning sessions">
+        {report.sessions.length === 0 ? (
+          <Empty>No sessions in this period yet.</Empty>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[32rem] text-left tabular-nums">
+              <thead className="text-sm text-calm-muted">
+                <tr>
+                  <th className="py-2 pr-3 font-medium">When</th>
+                  <th className="py-2 pr-3 font-medium">Unit</th>
+                  <th className="py-2 pr-3 text-right font-medium">Right first try</th>
+                  <th className="py-2 pr-3 text-right font-medium">Stars</th>
+                  <th className="py-2 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.sessions.map((x) => (
+                  <tr key={x.id} className="border-t border-calm-line">
+                    <td className="py-2 pr-3">{dateTime(x.startedAt)}</td>
+                    <td className="py-2 pr-3">{x.unitName}</td>
+                    <td className="py-2 pr-3 text-right">
+                      {x.firstTryCorrect} of {x.questionCount}
+                    </td>
+                    <td className="py-2 pr-3 text-right">{x.stars}</td>
+                    <td className="py-2 text-sm">{x.completed ? 'Finished' : `Stopped after ${x.answered} of ${x.questionCount}`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
+
+      <Panel title="Communication board use" description="Sentences spoken from the sentence strip on the Talk board.">
+        {report.aac.sentences.length === 0 ? (
+          <Empty>No sentences in this period yet.</Empty>
+        ) : (
+          <div className="grid gap-8 lg:grid-cols-2">
+            <div>
+              <h3 className="mb-3 font-semibold">Most-used cards</h3>
+              <ul className="space-y-3">
+                {report.aac.topCards.map((c) => (
+                  <li key={c.cardId} className="grid grid-cols-[2.5rem_minmax(5rem,8rem)_1fr_2.5rem] items-center gap-3">
+                    {c.imageUrl ? <img src={c.imageUrl} alt="" className="h-10 w-10 rounded-lg bg-calm-bg object-contain p-0.5" /> : <span />}
+                    <span className="truncate">{c.label}</span>
+                    <Meter value={c.count} max={maxUse} title={`${c.label}: used in ${c.count} sentences`} />
+                    <span className="text-right tabular-nums">{c.count}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="mb-3 font-semibold">Sentence log</h3>
+              <ul className="max-h-80 divide-y divide-calm-line overflow-y-auto rounded-xl border border-calm-line">
+                {report.aac.sentences.map((x) => (
+                  <li key={x.id} className="flex items-baseline gap-3 px-3 py-2">
+                    <span className="w-36 shrink-0 text-sm text-calm-muted tabular-nums">{dateTime(x.createdAt)}</span>
+                    <span className="flex-1">“{x.text}”</span>
+                    <span className="text-xs text-calm-muted">{x.words === 1 ? '1 word' : `${x.words} words`}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+      </Panel>
+    </div>
+  );
+}
+
+function Tile({ label, value, detail }: { label: string; value: string; detail: string }) {
+  return (
+    <li className="rounded-tile bg-calm-surface p-4 shadow-soft">
+      <p className="text-sm text-calm-muted">{label}</p>
+      <p className={`mt-1 text-3xl font-semibold ${value === NO_DATA ? 'text-calm-muted' : ''}`}>{value}</p>
+      <p className="mt-1 text-xs text-calm-muted">{detail}</p>
+    </li>
+  );
+}
+
+function Empty({ children }: { children: ReactNode }) {
+  return <p className="rounded-xl border border-dashed border-calm-line px-4 py-6 text-calm-muted">{children}</p>;
+}

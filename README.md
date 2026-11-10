@@ -3,8 +3,8 @@
 A calm vocabulary learning and picture communication (AAC) prototype for children with ASD at PPDK USM.
 Source of truth: `../EchoLink_Final_Proposal.md`.
 
-> **Status:** phases (a) setup + auth + seed data, (b) learning engine + activity plug-ins and (c) Mastery Bridge +
-> AAC board are done. Phases (d) dashboard + content builder + admin and (e) offline + sync + PWA follow.
+> **Status:** phases (a) setup + auth + seed data, (b) learning engine + activity plug-ins, (c) Mastery Bridge +
+> AAC board and (d) teacher dashboard + content builder + admin are done. Phase (e) offline + sync + PWA follows.
 > The full demo walkthrough and the quality-attribute evidence table are added in phase (e).
 >
 > ⚠️ Before the final demo, see [Known issues / TODO](#known-issues--todo) (Bahasa Melayu pronunciation).
@@ -76,6 +76,78 @@ Measured in headless Edge on the development laptop: tap→audio 0.5–3.6 ms, t
 The board logs `board: card`, `board: core card` and `board: sentence` the same way (measured 1.5–3.8 ms tap→audio,
 9–11 ms tap→paint), because every board picture and recording is preloaded when the board opens.
 
+## Try the teacher dashboard, content builder and admin (Proposal Section 5 step 1, Modules 4, 5, 6, 8)
+
+**Step 1, configuration (teacher).** Log in as `teacher@echolink.test` / `teacher123` and click **Adam**. His page has
+three tabs:
+
+- **Progress** (Module 8): headline numbers (first-try accuracy, sessions, answers that needed a hint, median
+  response time, sentences spoken), then accuracy per word with the hints and response time, accuracy per unit,
+  recent sessions, and the board usage (most-used cards and the sentence log). Choose the last 7 days, the last 30
+  days or all time. The dark tick on each bar is the child's mastery threshold. "–" means no data yet, not 0%.
+- **Settings & units** (Module 5 and Section 5 step 1): volume and maximum volume, animations, labels, language,
+  matching choices, board grid size, mastery threshold, and which units the child practises. Adam's seed values are
+  already the Section 5 ones, so for the demo change one (e.g. 2×2 → 3×3), save, and show it on the tablet. The
+  tablet picks changes up when it next shows the home screen or opens the board.
+- **Board** (Module 2): the cards on the child's board in board order, a **Remove** button, and **Add a card
+  directly** (for example a photo of the child's own things). New cards always go at the end, so known cards never
+  move. Adding a card that is waiting in the approval queue approves it at the same time.
+
+**Content builder** (Module 6, *Content builder* in the menu):
+
+1. **New card:** choose or take a photo (big camera photos are scaled to 800 px), type the name (English, and
+   Bahasa Melayu if you have it), pick the board folder and, optionally, a unit. Then **Record** the word and the
+   prompt (*"Find the water bottle"*) with the microphone (MediaRecorder, 8 s maximum), listen back, and **Save
+   card**. A card with a unit is practised by every child who has that unit; a "board only" card is added to boards
+   from the student's Board tab.
+2. **New unit:** e.g. *Classroom / Bilik darjah*, then assign it on a student's Settings & units tab.
+3. **Card library:** every card with its recordings (▶ to listen). A card without a recording is read by the
+   tablet's text-to-speech voice. The teacher who made a card, or an admin, can record or replace its voice here.
+   **An admin can record the Bahasa Melayu core row here** (Record voice → Bahasa Melayu): this is the in-app way to
+   fix the [known BM pronunciation issue](#known-issues--todo).
+
+Recording needs the microphone on a secure page: `http://localhost` works, but a tablet opening the laptop's LAN
+address over plain `http://` can't record. There the recorder offers **choose a file** instead. Serving the app over
+HTTPS fixes this. The PWA in phase (e) needs HTTPS on a tablet anyway, so plan it then.
+
+**User management** (Module 4): log in as `admin@echolink.test` / `admin123`.
+
+- **Teachers:** add a teacher (name, email, first password of at least 8 characters), reset a password,
+  deactivate or reactivate. A deactivated teacher is logged out at once.
+- **Students:** enrol a student with a photo for picture login. Without a photo they get a pastel circle with their
+  initial. Assign or move a student to a teacher with the drop-down, and deactivate or reactivate them. A
+  deactivated student disappears from the picture login screen, and their tablet is logged out. Their records are
+  kept.
+- A new teacher sees only the students assigned to them; opening another teacher's student shows "not found".
+
+How it works:
+
+- **API** (all behind `authenticate → requireRole`, and `ownsStudent` on every `/students/:id` route):
+
+  | Endpoint | Roles | What |
+  |---|---|---|
+  | `PATCH /api/students/:id/settings` | teacher (own), admin | change some sensory settings |
+  | `PUT /api/students/:id/units` | teacher (own), admin | the full list of assigned units |
+  | `GET /api/students/:id/progress?days=` | teacher (own), admin | the dashboard report |
+  | `GET/POST /api/students/:id/board-cards`, `DELETE …/:cardId` | teacher (own), admin | the child's board |
+  | `GET /api/content/library` | teacher, admin | units, folders, cards with their recordings |
+  | `POST /api/content/units` | teacher, admin | new unit |
+  | `POST /api/content/cards` (multipart) | teacher, admin | new card: `image`, `wordAudio`, `promptAudio` |
+  | `PUT /api/content/cards/:id/audio` (multipart) | card's maker, admin | record or replace a word / prompt |
+  | `GET/POST /api/admin/teachers`, `PATCH …/:id` | admin | teacher accounts |
+  | `POST /api/admin/students` (multipart), `PATCH …/:id` | admin | enrol, assign, deactivate |
+
+- **Progress numbers** come from one pure function, `backend/src/services/progressReport.ts`, so every definition
+  is unit-tested. Accuracy counts only first-try answers (the same rule as the Mastery Bridge), and response time is
+  the median, so one long pause doesn't distort it.
+- **Uploads are checked by their bytes, not their name** (`backend/src/services/mediaStore.ts`). Only JPG, PNG and
+  WebP pictures and WebM, Ogg, MP4/M4A, WAV and MP3 recordings are accepted, with a 5 MB limit per file. The server
+  picks the file name (a UUID) and extension, so an HTML or SVG file can never be uploaded and served back as a
+  page. A rejected upload leaves no file behind.
+- **New content is data:** a card is a `Card` row plus files in `backend/media/uploads/`, and a recording is an
+  `AudioClip` in the `en-default` / `ms-default` voice pack. The tablet gets both through the normal child bundle,
+  with no code changes (Modifiability).
+
 ## Requirements
 
 - Node.js 20 or newer (tested with Node 24) and npm 10+
@@ -112,7 +184,25 @@ npm test
 
 - `backend/tests/roleChecks.test.ts`: RBAC. A child token gets 403 on teacher/admin endpoints, staff tokens get
   403 on child endpoints, a missing or bad token gets 401, a teacher gets 404 for another teacher's student, and a
-  deactivated account is locked out at once.
+  deactivated account is locked out at once. Every phase (d) endpoint is in these lists, and another teacher gets
+  404 on every `/students/:id/...` route for Adam (they can't read or change him).
+- `backend/tests/teacherTools.test.ts`: settings reach the child's bundle; a partial change keeps the rest; volume can
+  never go above the maximum; invalid values and unknown fields get 400; unit assignment; adding cards to the board
+  (at the end, never moved, core cards refused, pending suggestion approved), removing them; the progress report
+  through the API, including the `?days=` filter.
+- `backend/tests/progressReport.test.ts`: the report rules on their own. Accuracy is first-try only, hints are
+  counted with the strong ones separately, response time is the median, there is accuracy per unit, sessions are
+  newest first, finished sessions only count as completed, AAC most-used cards and multi-word sentences, and "no
+  data" is null, not 0%.
+- `backend/tests/content.test.ts`: the upload type check (HTML/SVG disguised as a picture refused, no file saved;
+  oversized files get 413); a new card with a photo and recordings reaches the child's bundle with the recordings
+  instead of TTS; duplicate names get 409; only the card's maker or an admin can re-record it; a replaced recording's
+  old file is deleted; an admin can add a BM recording to a seeded core card.
+- `backend/tests/admin.test.ts`: create a teacher who can log in; duplicate email 409, short password 400;
+  deactivate/reactivate takes effect at once; password reset; enrolling a student (with or without a photo, default
+  settings) puts them on picture login and in the right teacher's list; moving a student between teachers; a
+  deactivated or non-teacher account can't be assigned; a deactivated student is blocked; placeholder avatars contain
+  no markup from the name.
 - `backend/tests/sync.test.ts`: the sync endpoint.
   - re-sending a batch stores it once (idempotent)
   - an answer that arrives before its session is retried later
@@ -136,11 +226,19 @@ npm test
 - `frontend/src/features/learning/activities/pictureMatching/pictureMatching.test.ts`: question planning
   (2/3/4 choices, no repeats in a row, scripted plan) and first-try scoring.
 - `frontend/src/components/useCalmTap.test.ts`: the 300 ms repeat-tap guard.
+- `frontend/src/components/holdGesture.test.ts`: the press-and-hold adult buttons (Home, Log out): a tap does
+  nothing, a 1.2 s hold fires once, sliding off cancels.
+- `frontend/src/features/profile/profile.test.ts`: the settings form (volume ≤ maximum while sliding, only changed
+  fields are sent).
+- `frontend/src/features/content/content.test.ts`: recording format per browser (WebM, or MP4 on iPad), file
+  extensions, photo scaling to 800 px.
+- `frontend/src/features/progress/progress.test.ts`: "no data" shows as "–", rounding, and "needs practice first"
+  ordering.
 
 To add a new learning activity, see [docs/ADDING_AN_ACTIVITY.md](docs/ADDING_AN_ACTIVITY.md).
 
 The backend tests use their own throwaway database (`backend/prisma/test.db`), which is rebuilt from the migrations
-on every run. They never touch the development data.
+on every run, and their own uploads folder (`backend/tests/.uploads/`). They never touch the development data.
 
 ## Project layout (Development View)
 
@@ -150,20 +248,29 @@ backend/
   media/             images/, avatars/, audio/<voice pack>/, uploads/
   src/
     routes/          URL -> middleware chain -> controller  (routes/index.ts = access-control map)
-    middleware/      authenticate -> requireRole -> ownsStudent, errorHandler
+    middleware/      authenticate -> requireRole -> ownsStudent, errorHandler, upload (multer, in memory)
     controllers/     validate input (zod), call a service, send JSON
-    services/        business rules (masteryRule = the pure rule, masteryService = Mastery Bridge)
+    services/        business rules (masteryRule = the pure rule, masteryService = Mastery Bridge,
+                     progressReport = the pure dashboard rules, progressService, contentService, adminService,
+                     studentService, mediaStore = upload type check + saving)
     sync/            POST /api/sync: sessions, answers and AAC sentences from the tablet
-    models/          roles, request schemas
+    models/          roles, request schemas (auth, student settings, content, admin)
 frontend/src/
   app/               router, route guard (RequireRole), AuthProvider, ProfileProvider (sensory settings), child home
   features/          one folder per proposal module (auth, learning, aac, mastery, rewards, ...)
     learning/        LearningEngine + activity plug-in contract + registry + activities/<plug-in>/
-    aac/             CommunicationBoard, SentenceStrip, boardLayout (positions), sentence (strip logic)
+    aac/             CommunicationBoard, SentenceStrip, boardLayout (positions), sentence (strip logic),
+                     BoardEditor (teacher adds / removes board cards)
     mastery/         ApprovalQueue (Teacher Dashboard), masteryText (suggestion wording)
+    progress/        TeacherDashboard, StudentPage (tabs), ProgressReport, Meter, progressFormat
+    profile/         SettingsForm + settingsRules (sensory settings), UnitAssignment
+    content/         ContentBuilder: CardForm, UnitForm, CardLibrary, VoiceRecorder + useVoiceRecorder
+                     (MediaRecorder), PhotoPicker + photo (resize), recording (formats)
+    admin/           AdminHome: TeachersPanel, StudentsPanel
   services/          apiClient, audioService, recordWriter, perfLog, childBundle, imagePreloader
                      (later: offline store, sync manager)
-  components/        calm shared UI: CardTile, CalmButton, useCalmTap, HoldButton, Mascot, theme.css
+  components/        calm shared UI: CardTile, CalmButton, useCalmTap, HoldButton, Mascot, theme.css;
+                     staffUi (panels, fields, buttons for the teacher/admin portal)
 ```
 
 ## Symbols, licence and attribution
@@ -231,6 +338,11 @@ Fix these before the final demo.
     `backend/media/audio/ms-default/` with the names in that folder's `README.txt`. At minimum the five core-row
     words, plus `word-<cardKey>` for every card on the BM demo board (Siti: `water`, `orange-juice`) and the two
     phrases. Then run `npm run db:reset`.
+  - **Fix in the app (since phase d, no files or reset needed):** log in as the admin → *Content builder* → *Card
+    library* → **Record voice** on each core card (and Siti's board words) → *Bahasa Melayu* → Record → Save. Tablets
+    use the recording the next time they load the card. Recordings made this way live in the database and
+    `backend/media/uploads/` (not in git), so `npm run db:reset` forgets them (the files stay in `uploads/` but are no
+    longer used). For the final demo prefer the files in `ms-default/`, which survive a reset.
   - **Possible extra safety net:** if no `ms` voice exists, prefer an Indonesian (`id`) voice, which is much
     closer to Malay than English, and/or log a warning so the problem is visible during setup.
   - **Check:** log in as Siti → Talk → tap *Saya mahu* + *air* and play the strip. It must sound Malay.

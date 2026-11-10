@@ -23,6 +23,9 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }));
 
   // Images and audio (card pictures, voice packs, teacher uploads).
+  // Uploads get their own mount because tests keep them in a separate folder.
+  // Only files whose type was checked on upload (mediaStore.ts) end up there.
+  app.use('/media/uploads', express.static(config.uploadsDir, { fallthrough: false }));
   app.use('/media', express.static(config.mediaDir, { fallthrough: false }));
 
   app.use('/api', apiRouter);

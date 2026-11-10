@@ -4,10 +4,14 @@
  *   Learn -> Receptive Learning Engine
  *   Talk  -> Communication board / AAC Engine
  * The adult-only "Log out" needs a long press so it can't be hit by accident.
+ *
+ * Coming back here re-loads the child's bundle, so changes the teacher made
+ * meanwhile (sensory settings, units, board cards) apply without logging out.
  */
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthProvider';
+import { useProfile } from './ProfileProvider';
 import { useCalmTap } from '../components/useCalmTap';
 import { HoldButton } from '../components/HoldButton';
 import { Mascot } from '../components/Mascot';
@@ -31,7 +35,12 @@ function BigChoice({ label, art, tone, onTap, disabled }: { label: string; art: 
 
 export function ChildHome() {
   const { user, logout } = useAuth();
+  const { refresh } = useProfile();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   return (
     <div className="flex min-h-full flex-col">

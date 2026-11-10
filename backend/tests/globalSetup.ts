@@ -1,7 +1,8 @@
 /**
  * Runs once before all backend tests: build a fresh, throwaway test database
- * (prisma/test.db, used by nothing else) from the real migrations, then load
- * the same seed data the demo uses.
+ * (prisma/test.db, used by nothing else) from the real migrations, load the
+ * same seed data the demo uses, and empty the test uploads folder
+ * (tests/.uploads, see vitest.config.ts).
  */
 import { execSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
@@ -17,6 +18,7 @@ export default async function setup() {
   const dbFile = join(backendRoot, 'prisma', 'test.db');
   rmSync(dbFile, { force: true });
   rmSync(`${dbFile}-journal`, { force: true });
+  rmSync(join(backendRoot, 'tests', '.uploads'), { recursive: true, force: true });
 
   execSync('npx prisma migrate deploy', {
     cwd: backendRoot,
