@@ -234,12 +234,7 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
   return (
     <div className="flex min-h-full flex-col">
       <header className="grid grid-cols-[auto_1fr_auto] items-center gap-4 px-6 py-4">
-        <HoldButton onHold={goHome}>
-          <span className="flex items-center gap-2">
-            <HomeIcon className="h-7 w-7" />
-            <span className="sr-only">Hold for home</span>
-          </span>
-        </HoldButton>
+        <HoldButton onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-7 w-7" />} />
         <div className="flex justify-center">
           <ProgressBar total={questions.length} done={index} />
         </div>

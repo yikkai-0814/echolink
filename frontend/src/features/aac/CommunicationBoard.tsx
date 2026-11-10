@@ -118,12 +118,7 @@ export function CommunicationBoard() {
   return (
     <div className="flex h-full flex-col gap-4 px-5 py-4">
       <header className="flex items-center gap-3">
-        <HoldButton onHold={goHome}>
-          <span className="flex items-center gap-2">
-            <HomeIcon className="h-7 w-7" />
-            <span className="sr-only">Hold for home</span>
-          </span>
-        </HoldButton>
+        <HoldButton onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-7 w-7" />} />
         <SentenceStrip
           strip={strip}
           showLabels={settings.labelsOn}

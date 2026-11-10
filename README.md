@@ -21,6 +21,10 @@ Source of truth: `../EchoLink_Final_Proposal.md`.
    later, random session, or with Siti).
 4. Log in as the teacher afterwards: Adam's star total went from 12 to 18.
 
+To leave a lesson or the Talk board early, **press and hold** the Home button (top left) until the ring around it
+fills (1.2 s). A tap does nothing on purpose, so a child cannot leave by accident; it only shows a "Hold to go home"
+hint. *Hold to log out* on the child home screen works the same way.
+
 The scripted plan is used once. To repeat the demo from the start, run `npm run db:seed -w backend` (it rebuilds the
 seed data, which also takes Apple off Adam's board again) or `npm run db:reset`.
 

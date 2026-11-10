@@ -45,13 +45,15 @@ export function ChildHome() {
           </div>
         </div>
         <HoldButton
+          label="Hold to log out"
+          hint="Keep holding to log out"
+          showLabel
+          align="end"
           onHold={() => {
             logout();
             navigate('/');
           }}
-        >
-          Hold to log out
-        </HoldButton>
+        />
       </header>
       <main className="flex flex-1 flex-wrap items-center justify-center gap-10 px-6 pb-10">
         <BigChoice
