@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useProfile } from '../../app/ProfileProvider';
 import { audioService } from '../../services/audioService';
+import { preloadImages } from '../../services/imagePreloader';
 import { saveRecord, flushRecords } from '../../services/recordWriter';
 import { uuid } from '../../services/uuid';
 import type { UnitData } from '../../services/childBundle';
@@ -45,20 +46,6 @@ export function LearningEngine() {
 }
 
 type Phase = 'preparing' | 'ready' | 'running' | 'done';
-
-/** Decode images ahead of time so they appear instantly. */
-function preloadImages(urls: string[]): Promise<HTMLImageElement[]> {
-  return Promise.all(
-    [...new Set(urls)].map((src) => {
-      const img = new Image();
-      img.src = src;
-      return img.decode().then(
-        () => img,
-        () => img,
-      );
-    }),
-  );
-}
 
 function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin }) {
   const navigate = useNavigate();

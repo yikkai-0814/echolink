@@ -12,9 +12,12 @@
  *   tablet: an answer is "first-try correct" only if the first card tapped was
  *   the target (an answer reached after a hint never counts), and stars are
  *   recomputed from the stored answers.
+ * - When a learning session is finished, the Mastery Bridge checks the
+ *   mastery rule for every card practised in it (masteryService.ts).
  */
 import { prisma } from '../db';
 import { computeSessionStars } from '../services/starRules';
+import { evaluateMastery } from '../services/masteryService';
 import type { SyncRecord } from './syncSchemas';
 
 export interface SyncResult {
@@ -30,9 +33,15 @@ export async function ingestRecords(studentId: string, records: SyncRecord[]): P
 
   for (const record of records) {
     try {
-      if (record.type === 'session') await storeSession(studentId, record);
-      if (record.type === 'attempt') await storeAttempt(studentId, record);
-      touchedSessions.add(record.type === 'session' ? record.id : record.payload.sessionId);
+      if (record.type === 'session') {
+        await storeSession(studentId, record);
+        touchedSessions.add(record.id);
+      }
+      if (record.type === 'attempt') {
+        await storeAttempt(studentId, record);
+        touchedSessions.add(record.payload.sessionId);
+      }
+      if (record.type === 'aac') await storeAacEvent(studentId, record);
       result.accepted.push(record.id);
     } catch (err) {
       if (!(err instanceof RejectRecord)) throw err;
@@ -40,9 +49,13 @@ export async function ingestRecords(studentId: string, records: SyncRecord[]): P
     }
   }
 
-  for (const sessionId of touchedSessions) await recomputeSession(sessionId);
-  // Phase (c) hooks the Mastery Bridge in here: evaluate the mastery rule for
-  // the cards practised in these sessions.
+  for (const sessionId of touchedSessions) {
+    const practised = await recomputeSession(sessionId);
+    // Mastery Bridge: only finished sessions count, so a suggestion never
+    // appears halfway through a session. Re-sending the same batch is safe:
+    // evaluateMastery() skips cards that already have a suggestion.
+    if (practised) await evaluateMastery(studentId, practised);
+  }
   return result;
 }
 
@@ -96,13 +109,37 @@ async function storeAttempt(studentId: string, record: Extract<SyncRecord, { typ
   await prisma.attempt.upsert({ where: { id: record.id }, create: { id: record.id, ...data }, update: data });
 }
 
-/** Re-derive a session's totals from its stored answers. */
-async function recomputeSession(sessionId: string) {
+async function storeAacEvent(studentId: string, record: Extract<SyncRecord, { type: 'aac' }>) {
+  const p = record.payload;
+  const existing = await prisma.aacEvent.findUnique({ where: { id: record.id }, select: { studentId: true } });
+  if (existing && existing.studentId !== studentId) throw new RejectRecord('sentence belongs to another student');
+
+  // Only real cards. (We deliberately don't require them to be on the board
+  // NOW: a teacher may remove a card while the tablet is offline, and the
+  // sentence the child already said must still be stored.)
+  const known = await prisma.card.count({ where: { id: { in: [...new Set(p.cardIds)] } } });
+  if (known !== new Set(p.cardIds).size) throw new RejectRecord('unknown card');
+
+  const data = {
+    cardIds: JSON.stringify(p.cardIds),
+    sentenceText: p.sentenceText,
+    language: p.language,
+    createdAt: new Date(p.createdAt),
+  };
+  await prisma.aacEvent.upsert({ where: { id: record.id }, create: { id: record.id, studentId, ...data }, update: data });
+}
+
+/**
+ * Re-derive a session's totals from its stored answers.
+ * @returns the target card ids practised, if the session is now complete
+ *          (null otherwise)
+ */
+async function recomputeSession(sessionId: string): Promise<string[] | null> {
   const session = await prisma.learningSession.findUnique({
     where: { id: sessionId },
-    include: { attempts: { select: { firstTryCorrect: true } } },
+    include: { attempts: { select: { firstTryCorrect: true, targetCardId: true } } },
   });
-  if (!session) return;
+  if (!session) return null;
   const answered = session.attempts.length;
   // "Completed" = the tablet reported the end of the session and every
   // question has an answer.
@@ -121,4 +158,5 @@ async function recomputeSession(sessionId: string) {
       data: { consumedAt: new Date() },
     });
   }
+  return completed ? [...new Set(session.attempts.map((a) => a.targetCardId))] : null;
 }

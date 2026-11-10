@@ -12,8 +12,9 @@
  * | /me           | CHILD (own data)  |
  * | /sync         | CHILD (own data)  |
  * | /students     | TEACHER, ADMIN    |
+ * | /mastery      | TEACHER, ADMIN    |
  * | /admin        | ADMIN             |
- * (later phases add /mastery, /content = TEACHER, ADMIN)
+ * (phase d adds /content = TEACHER, ADMIN)
  */
 import { Router } from 'express';
 import { authenticate } from '../middleware/authenticate';
@@ -23,6 +24,7 @@ import { authRoutes } from './authRoutes';
 import { meRoutes } from './meRoutes';
 import { studentRoutes } from './studentRoutes';
 import { adminRoutes } from './adminRoutes';
+import { masteryRoutes } from './masteryRoutes';
 import { syncRoutes } from '../sync/syncRoutes';
 
 export const apiRouter = Router();
@@ -31,6 +33,7 @@ apiRouter.use('/auth', authRoutes);
 apiRouter.use('/me', authenticate, requireRole('CHILD'), meRoutes);
 apiRouter.use('/sync', authenticate, requireRole('CHILD'), syncRoutes);
 apiRouter.use('/students', authenticate, requireRole('TEACHER', 'ADMIN'), studentRoutes);
+apiRouter.use('/mastery', authenticate, requireRole('TEACHER', 'ADMIN'), masteryRoutes);
 apiRouter.use('/admin', authenticate, requireRole('ADMIN'), adminRoutes);
 
 apiRouter.use((_req, _res) => {

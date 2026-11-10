@@ -9,7 +9,8 @@
  */
 import { api } from './apiClient';
 
-export type RecordType = 'session' | 'attempt';
+/** session + attempt: Learning Engine. aac: one spoken sentence from the board. */
+export type RecordType = 'session' | 'attempt' | 'aac';
 
 export interface OutgoingRecord {
   id: string;

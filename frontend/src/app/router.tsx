@@ -6,6 +6,7 @@
  *   /child                 child home                      CHILD
  *   /child/learn           unit choice -> learning session CHILD
  *   /child/learn/:unitId   Receptive Learning Engine       CHILD
+ *   /child/talk            communication board (AAC)       CHILD
  *   /teacher/*             teacher portal                  TEACHER, ADMIN
  *   /admin/*               user management                 ADMIN
  *
@@ -20,6 +21,7 @@ import { PictureLogin } from '../features/auth/PictureLogin';
 import { StaffLogin } from '../features/auth/StaffLogin';
 import { UnitPicker } from '../features/learning/UnitPicker';
 import { LearningEngine } from '../features/learning/LearningEngine';
+import { CommunicationBoard } from '../features/aac/CommunicationBoard';
 import { TeacherDashboard } from '../features/progress/TeacherDashboard';
 import { AdminHome } from '../features/admin/AdminHome';
 
@@ -37,6 +39,7 @@ export const router = createBrowserRouter([
       { index: true, element: <ChildHome /> },
       { path: 'learn', element: <UnitPicker /> },
       { path: 'learn/:unitId', element: <LearningEngine /> },
+      { path: 'talk', element: <CommunicationBoard /> },
     ],
   },
   {

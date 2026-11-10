@@ -22,6 +22,9 @@ let admin: string;
 const TEACHER_ENDPOINTS: Array<[method: 'get' | 'post' | 'patch' | 'put', path: string]> = [
   ['get', '/api/students'],
   ['get', '/api/students/:id'],
+  ['get', '/api/mastery/suggestions'],
+  ['post', '/api/mastery/suggestions/:id/approve'],
+  ['post', '/api/mastery/suggestions/:id/reject'],
 ];
 
 /** Endpoints only admins may call. */

@@ -27,9 +27,18 @@ export const attemptPayload = z.object({
   createdAt: isoDate,
 });
 
+/** One sentence spoken from the AAC sentence strip, e.g. [I want] + [water]. */
+export const aacPayload = z.object({
+  cardIds: z.array(z.string().min(1)).min(1).max(12),
+  sentenceText: z.string().min(1).max(500),
+  language: z.enum(['en', 'ms']),
+  createdAt: isoDate,
+});
+
 export const syncRecord = z.discriminatedUnion('type', [
   z.object({ id: z.string().min(8).max(64), type: z.literal('session'), payload: sessionPayload }),
   z.object({ id: z.string().min(8).max(64), type: z.literal('attempt'), payload: attemptPayload }),
+  z.object({ id: z.string().min(8).max(64), type: z.literal('aac'), payload: aacPayload }),
 ]);
 
 export const syncBody = z.object({

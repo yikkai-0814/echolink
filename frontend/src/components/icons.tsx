@@ -23,3 +23,31 @@ export const HomeIcon = ({ className = 'h-8 w-8' }: IconProps) => (
     <path d="M5 10v10h14V10" />
   </svg>
 );
+
+/** Sentence strip: remove the last card. */
+export const BackspaceIcon = ({ className = 'h-8 w-8' }: IconProps) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 5h11v14H9l-6-7z" />
+    <path d="M12.5 9.5l5 5M17.5 9.5l-5 5" />
+  </svg>
+);
+
+/** Sentence strip: clear all cards. */
+export const ClearIcon = ({ className = 'h-8 w-8' }: IconProps) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M9 9l6 6M15 9l-6 6" />
+  </svg>
+);
+
+export const ChevronLeftIcon = ({ className = 'h-8 w-8' }: IconProps) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+);
+
+export const ChevronRightIcon = ({ className = 'h-8 w-8' }: IconProps) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 5l7 7-7 7" />
+  </svg>
+);

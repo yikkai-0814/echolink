@@ -2,7 +2,7 @@
  * The child's home screen: Echo the mascot says hello, and two big choices
  * that are always in the same place.
  *   Learn -> Receptive Learning Engine
- *   Talk  -> Communication board / AAC Engine (phase c)
+ *   Talk  -> Communication board / AAC Engine
  * The adult-only "Log out" needs a long press so it can't be hit by accident.
  */
 import type { ReactNode } from 'react';
@@ -63,8 +63,15 @@ export function ChildHome() {
             navigate('/child/learn');
           }}
         />
-        {/* Talk is wired up in phase (c). */}
-        <BigChoice label="Talk" art={<TalkIllustration />} tone="bg-calm-sky" onTap={() => navigate('/child/talk')} disabled />
+        <BigChoice
+          label="Talk"
+          art={<TalkIllustration />}
+          tone="bg-calm-sky"
+          onTap={() => {
+            audioService.unlock();
+            navigate('/child/talk');
+          }}
+        />
       </main>
     </div>
   );
