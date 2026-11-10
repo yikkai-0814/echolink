@@ -1,16 +1,21 @@
 /**
  * The ONE place learning and communication records are written.
  *
- * Phase (b): records are uploaded straight to POST /api/sync, one batch after
- * another (a promise chain keeps them in order, so a session always arrives
- * before its answers).
- * Phase (e) replaces the body of saveRecord() with "write to IndexedDB + add
- * to the sync queue". Callers don't change: that is the point of this seam.
+ *   saveRecord()  ->  IndexedDB (offlineStore.ts, at once)  ->  sync queue
+ *                 ->  syncManager.ts uploads it when there is a connection
+ *
+ * Phase (b) sent records straight to the server; phase (e) put the offline
+ * store behind the same two functions, so the Learning Engine and the board
+ * did not change (this seam was planned for that).
+ *
+ * saveRecord() returns immediately: the tap's feedback (sound, animation)
+ * never waits for storage or the network (Performance).
  */
-import { api } from './apiClient';
+import { authStorage } from './authStorage';
+import { queueRecord, type RecordType } from './offlineStore';
+import { syncNow } from './syncManager';
 
-/** session + attempt: Learning Engine. aac: one spoken sentence from the board. */
-export type RecordType = 'session' | 'attempt' | 'aac';
+export type { RecordType };
 
 export interface OutgoingRecord {
   id: string;
@@ -18,15 +23,27 @@ export interface OutgoingRecord {
   payload: Record<string, unknown>;
 }
 
-let chain: Promise<unknown> = Promise.resolve();
+/** Writes happen one after another, so the queue keeps the order things happened in. */
+let writes: Promise<unknown> = Promise.resolve();
 
 export function saveRecord(record: OutgoingRecord): void {
-  chain = chain
-    .then(() => api.post('/sync', { records: [record] }))
-    .catch((err) => console.warn('[records] upload failed (phase e adds offline retry):', err));
+  const user = authStorage.load()?.user;
+  if (user?.role !== 'CHILD') {
+    console.warn('[records] not saved: no child is logged in', record.type);
+    return;
+  }
+  writes = writes
+    .then(() => queueRecord(user.id, record))
+    .then(() => void syncNow())
+    .catch((err) => console.error('[records] could not save on this tablet', err));
 }
 
-/** Resolves when everything saved so far has been sent. */
-export function flushRecords(): Promise<unknown> {
-  return chain;
+/**
+ * Resolves when everything saved so far is stored on the tablet and one
+ * upload attempt has finished (it does not fail when offline: the records
+ * simply stay queued).
+ */
+export async function flushRecords(): Promise<void> {
+  await writes;
+  await syncNow();
 }

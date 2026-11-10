@@ -9,6 +9,7 @@ import { useCalmTap } from '../../components/useCalmTap';
 import { useAuth } from '../../app/AuthProvider';
 import { homeFor } from '../../app/RequireRole';
 import { SymbolCredit } from '../../components/SymbolCredit';
+import { applyUpdateAtSafePoint } from '../../services/pwa';
 
 interface Avatar {
   id: string;
@@ -37,6 +38,7 @@ export function PictureLogin() {
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
+    applyUpdateAtSafePoint(); // nobody is mid-session here: safe moment for an app update
     api
       .get<Avatar[]>('/auth/avatars')
       .then(setAvatars)

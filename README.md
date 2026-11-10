@@ -3,11 +3,28 @@
 A calm vocabulary learning and picture communication (AAC) prototype for children with ASD at PPDK USM.
 Source of truth: `../EchoLink_Final_Proposal.md`.
 
-> **Status:** phases (a) setup + auth + seed data, (b) learning engine + activity plug-ins, (c) Mastery Bridge +
-> AAC board and (d) teacher dashboard + content builder + admin are done. Phase (e) offline + sync + PWA follows.
-> The full demo walkthrough and the quality-attribute evidence table are added in phase (e).
+> **Status:** all five phases are done: (a) setup + auth + seed data, (b) learning engine + activity plug-ins,
+> (c) Mastery Bridge + AAC board, (d) teacher dashboard + content builder + admin, (e) offline storage + sync queue
+> + PWA + HTTPS preview. Start with the [demo walkthrough](#demo-walkthrough-proposal-section-5) and the
+> [quality-attribute evidence](#quality-attributes-where-they-are-implemented).
 >
 > ⚠️ Before the final demo, see [Known issues / TODO](#known-issues--todo) (Bahasa Melayu pronunciation).
+
+## Demo walkthrough (Proposal Section 5)
+
+Use the built app for the demo: `npm run preview` (laptop, http://localhost:4173) or `npm run preview:https`
+(tablet, see [Run it on a tablet](#run-it-on-a-tablet-https-preview)). `npm run dev` works for steps 1–5, but it has
+no service worker, so step 6 needs the built app. Start from fresh data with `npm run db:reset`. Use two windows:
+the tablet (child) and a laptop or private window (teacher).
+
+| Step | What to do | Details |
+|---|---|---|
+| 1. Configuration | Teacher logs in (`teacher@echolink.test` / `teacher123`) → **Adam** → *Settings & units*. Show low volume, 3 matching choices, 2×2 board, labels on, Fruit assigned (Adam's seed values; change one to show it saves). | [Teacher tools](#try-the-teacher-dashboard-content-builder-and-admin-proposal-section-5-step-1-modules-4-5-6-8) |
+| 2. Child login | On the tablet, tap **Adam**. Only Fruit is under Learn, and only his own board is under Talk. | [Learning engine](#try-the-learning-engine-proposal-section-5-steps-23) |
+| 3. Practice | Learn → *"Find the banana"*: tap orange (sways, *"Let's try again"*), then banana (chime + star). Then grape, **apple**, orange, papaya, each first try. | [Learning engine](#try-the-learning-engine-proposal-section-5-steps-23) |
+| 4. Mastery Bridge | *All done* (4 of 5 first try). Teacher dashboard: *"Adam has mastered 'apple' … Add 'apple' to Adam's Food & Drinks board?"* → **Approve**. | [Mastery Bridge](#try-the-mastery-bridge-and-the-communication-board-proposal-section-5-steps-45) |
+| 5. Communicate | Tablet: Home → Talk. Apple is in *Food & Drinks*. Tap **I want** + **apple** and the strip → *"I want apple"*. | [Board](#try-the-mastery-bridge-and-the-communication-board-proposal-section-5-steps-45) |
+| 6. Offline | Tablet into **Airplane Mode**. Tap **I want** + **water** + strip: the recording plays at once; under *Hold to log out* the home screen says *"Offline · 1 saved on this tablet"*. Wi-Fi back on → *"All saved"*, and the teacher's *Progress* tab shows the sentence within 15 s. | [Offline mode](#try-offline-mode-proposal-section-5-step-6) |
 
 ## Try the learning engine (Proposal Section 5, steps 2–3)
 
@@ -148,6 +165,103 @@ How it works:
   `AudioClip` in the `en-default` / `ms-default` voice pack. The tablet gets both through the normal child bundle,
   with no code changes (Modifiability).
 
+## Try offline mode (Proposal Section 5, step 6)
+
+```bash
+npm run preview    # builds the app, then API on :4000 + built app (with service worker) on http://localhost:4173
+```
+
+1. Open **http://localhost:4173** and tap **Adam**. The service worker installs on this first visit and downloads all
+   of Adam's pictures and recordings in the background (a few seconds).
+2. Go offline: Chrome DevTools → *Network* → **Offline** (or Airplane Mode on a tablet, see below).
+3. Reload the page: the app still opens (from the service worker), with Adam's board and units (from IndexedDB).
+4. Talk → **I want** + **water** → tap the strip. The recording plays at once. Back on the home screen, the small line
+   under *Hold to log out* says *"Offline · 1 saved on this tablet, will upload later"*. Reloading or closing the
+   tab loses nothing.
+5. A whole Learn session also works offline. Its answers wait on the tablet like the sentence does.
+6. Go back online. Within a moment the line says **"All saved"**. The teacher's *Progress* tab for Adam
+   (*Communication board use*) shows the sentence within 15 s, without reloading. An offline Learn session also
+   triggers the Mastery Bridge suggestion as soon as it is uploaded.
+
+To see the queue itself: DevTools → *Application* → *IndexedDB* → `echolink` → `records` (`state`: queued / synced
+/ parked). How it works, step by step: [docs/OFFLINE_AND_SYNC.md](docs/OFFLINE_AND_SYNC.md).
+
+How it works, in short:
+
+- `saveRecord()` (`frontend/src/services/recordWriter.ts`) writes every answer and sentence to **IndexedDB**
+  (`offlineStore.ts`, Dexie.js) first. The Learning Engine and the board did not change: the phase (b) seam was made
+  for this.
+- The **sync manager** (`syncManager.ts`) uploads the queue in order with each child's own token, and retries with
+  back-off (5 s → 60 s), at once when the browser comes back online, and when a new record is saved. A record leaves
+  the queue only when the server lists it as accepted. Re-sending is safe because the server upserts by id.
+- The **service worker** (Workbox via vite-plugin-pwa, `frontend/vite.config.ts`) precaches the app and serves
+  `/media/` cache-first. It never caches `/api/`: per-child data (the bundle) is kept in IndexedDB instead, because
+  several children may share a tablet.
+- App updates are applied only on the home or login screen, never in the middle of a session (`services/pwa.ts`).
+
+**Measured in Chrome** (scripted run against the built app, separate database): the app reloaded offline, a
+sentence and a whole 5-question session were kept on the tablet, both uploaded on reconnect (records marked
+synced), the dashboard showed the sentence after 15 s, and the Apple suggestion reached the approval queue 14 s after
+reconnecting. No console errors; recordings played from the offline cache.
+
+## Run it on a tablet (HTTPS preview)
+
+A tablet reaches the laptop over Wi-Fi by its LAN address. Browsers only allow the microphone (Content Builder) and
+service workers (offline mode) on **https** pages, or on `localhost`, so there is an HTTPS preview:
+
+```bash
+npm run preview:https   # builds, then API on :4000 + built app on https://<laptop-LAN-IP>:4443 (printed as "Network")
+```
+
+- **Quick check (no setup):** a self-signed certificate is generated. The tablet's browser warns once (*Advanced →
+  Proceed*). After that the app and the microphone work, but **Chrome will not install the service worker** for an
+  untrusted certificate, so there is no offline mode. The app logs a warning and otherwise works online.
+- **Full PWA with offline mode:** use a certificate the tablet trusts, made with [mkcert](https://github.com/FiloSottile/mkcert):
+
+  ```bash
+  mkcert -install                                   # once per laptop: creates a local certificate authority
+  mkdir frontend/certs
+  mkcert -cert-file frontend/certs/echolink.pem -key-file frontend/certs/echolink-key.pem localhost 127.0.0.1 <laptop-LAN-IP>
+  ```
+
+  Copy `rootCA.pem` from the folder printed by `mkcert -CAROOT` to the tablet and install it as a trusted CA:
+  - **Android:** Settings → Security → Encryption & credentials → Install a certificate → CA certificate.
+  - **iPad:** AirDrop or email it → Settings → *Profile Downloaded* → Install → Settings → General → About →
+    Certificate Trust Settings → turn it on.
+
+  `npm run preview:https` uses `frontend/certs/` automatically when both files are there. The folder is in
+  `.gitignore`, so keys are never committed. Then open the Network URL on the tablet, log in once with Wi-Fi, and
+  (optionally) *Add to Home Screen* to run EchoLink full-screen as an app.
+- Keep the laptop and tablet on the same Wi-Fi, and allow Node.js through the Windows firewall when asked.
+
+## Quality attributes: where they are implemented
+
+The evidence for each quality attribute in Proposal Section 2. Paths are relative to `echolink/`.
+
+| Quality attribute | Mechanism | Where (code) | Evidence (tests / measurements) |
+|---|---|---|---|
+| **Usability & low sensory load** | Calm palette (WCAG AA contrast measured), no red, ≥ 64 px touch targets, gentle motion that switches off with the profile or OS setting | `frontend/src/components/theme.css`, `CalmButton.tsx`, `CardTile.tsx` | Contrast ratios in the `theme.css` header |
+| | First tap acts at once; repeat taps within 300 ms ignored | `frontend/src/components/useCalmTap.ts` | `useCalmTap.test.ts` |
+| | Card positions never move (fixed core row, fixed grid slots, new cards appended) | `frontend/src/features/aac/boardLayout.ts`, `CommunicationBoard.tsx` | `aac.test.ts` |
+| | Errorless learning (sway + repeat, then fade + glow) | `frontend/src/features/learning/errorless.ts`, `useErrorlessPrompt.ts` | `errorless.test.ts` |
+| | Per-child sensory profile, applied app-wide | `frontend/src/app/ProfileProvider.tsx`, `features/profile/SettingsForm.tsx`, `backend/src/models/studentSchemas.ts` | `teacherTools.test.ts`, `profile.test.ts` |
+| | Adult-only actions need a 1.2 s hold, shown by a filling ring | `frontend/src/components/HoldButton.tsx`, `holdGesture.ts` | `holdGesture.test.ts` |
+| **Performance (latency)** | Session/board pictures and recordings preloaded and decoded before use; recordings played with the Web Audio API, TTS only as fallback | `frontend/src/services/audioService.ts`, `imagePreloader.ts`, `features/learning/LearningEngine.tsx` | Dev timing log (`perfLog.ts`): tap→audio 0.5–3.8 ms, tap→paint 9–11 ms (target < 100 ms) |
+| | Records saved without blocking the tap; media served from the device cache | `frontend/src/services/recordWriter.ts`, service worker in `frontend/vite.config.ts` | Offline run above (recordings played offline) |
+| | Uploaded photos scaled to ≤ 800 px | `frontend/src/features/content/photo.ts` | `content.test.ts` (frontend) |
+| **Fault tolerance & availability** | Every record saved to IndexedDB at once; sync queue with ordered, idempotent, retrying upload; nothing dropped on failure | `frontend/src/services/offlineStore.ts`, `syncManager.ts`, `recordWriter.ts` | `frontend/src/services/syncQueue.test.ts` (12 tests) |
+| | App + media cached by a service worker; bundle stored per child | `frontend/vite.config.ts`, `frontend/src/services/pwa.ts`, `childBundle.ts` | Offline run above; [docs/OFFLINE_AND_SYNC.md](docs/OFFLINE_AND_SYNC.md) |
+| | Server side: upsert by tablet id, out-of-order records retried, server-side scoring | `backend/src/sync/syncService.ts` | `backend/tests/sync.test.ts`, `mastery.test.ts` |
+| **Security & privacy** | RBAC chain on every route: `authenticate → requireRole → ownsStudent` | `backend/src/routes/index.ts` (access-control map), `backend/src/middleware/` | `backend/tests/roleChecks.test.ts` (child token 403 on every staff endpoint, 404 for another teacher's student) |
+| | Teachers only see their own students (and 404, not 403) | `backend/src/middleware/ownsStudent.ts`, `services/studentService.ts`, `services/masteryService.ts` | `roleChecks.test.ts`, `mastery.test.ts` |
+| | Passwords bcrypt-hashed; deactivated accounts locked out at once; zod validation on every body | `backend/src/services/authService.ts`, `middleware/authenticate.ts`, `models/*Schemas.ts` | `admin.test.ts`, `roleChecks.test.ts` |
+| | Uploads checked by their bytes, server-chosen names (no stored XSS) | `backend/src/services/mediaStore.ts`, `middleware/upload.ts` | `backend/tests/content.test.ts` |
+| | Child token only grants the child's own data; frontend route guards per role | `backend/src/routes/meRoutes.ts`, `frontend/src/app/RequireRole.tsx` | `roleChecks.test.ts` |
+| **Modifiability & extensibility** | Activity plug-in interface: a new activity is a new folder + one registry line | `frontend/src/features/learning/activityTypes.ts`, `activityRegistry.ts`, `activities/pictureMatching/` | [docs/ADDING_AN_ACTIVITY.md](docs/ADDING_AN_ACTIVITY.md), `pictureMatching.test.ts` |
+| | Cards, units, folders, voice packs and accounts are data | `backend/prisma/seed-data/*.json`, `backend/media/audio/<pack>/`, `backend/prisma/schema.prisma` | Seed loads everything from JSON; no card in code |
+| | Teachers add cards, units and recordings at runtime | `backend/src/services/contentService.ts`, `frontend/src/features/content/` | `backend/tests/content.test.ts` |
+| | Seams for change: one record writer, one API client, SQLite ↔ PostgreSQL by config | `frontend/src/services/recordWriter.ts`, `apiClient.ts`, `backend/prisma/schema.prisma` | Phase (e) added offline storage without touching the Learning Engine or the board |
+
 ## Requirements
 
 - Node.js 20 or newer (tested with Node 24) and npm 10+
@@ -157,11 +271,17 @@ How it works:
 
 ```bash
 npm install
-npm run setup      # creates backend/.env, builds the SQLite database, loads the seed data
-npm run dev        # API on http://localhost:4000, app on http://localhost:5173
+npm run setup          # creates backend/.env, builds the SQLite database, loads the seed data
+npm run dev            # development: API on http://localhost:4000, app on http://localhost:5173 (no offline mode)
+npm run preview        # demo: builds the PWA, API on :4000 + app on http://localhost:4173 (offline mode works)
+npm run preview:https  # tablet: same, on https://<laptop-LAN-IP>:4443 (see "Run it on a tablet")
 ```
 
-Open **http://localhost:5173**.
+Open **http://localhost:5173** for development, or **http://localhost:4173** for the demo.
+
+Only one EchoLink API can use port 4000. If `npm run dev` is already running, stop it before `npm run preview`.
+The API now stops with a clear message instead of starting quietly on a busy port. To run a second one, set `PORT`
+for the backend and `API_PORT` (same number) for the frontend proxy.
 
 `npm run db:reset` wipes the database and re-seeds it, for example to repeat the demo from the start.
 
@@ -232,6 +352,18 @@ npm test
   fields are sent).
 - `frontend/src/features/content/content.test.ts`: recording format per browser (WebM, or MP4 on iPad), file
   extensions, photo scaling to 800 px.
+- `frontend/src/services/syncQueue.test.ts`: the **offline store and sync queue**, against an in-memory IndexedDB and
+  a fake `/api/sync` with the real server's rules.
+  - every record is saved on the tablet at once, even offline
+  - uploaded in order once online, then marked synced
+  - kept through a 500 error and a lost reply (stored once on the server)
+  - an answer that arrives before its session is retried
+  - saving a record again updates it in place
+  - each child's records go up with their own token, even after logout on a shared tablet
+  - a refused token (401) keeps the records until the next login
+  - an invalid record (400) is parked without blocking the others
+  - parked after 20 refusals, never deleted
+  - one upload at a time
 - `frontend/src/features/progress/progress.test.ts`: "no data" shows as "–", rounding, and "needs practice first"
   ordering.
 
@@ -267,8 +399,10 @@ frontend/src/
     content/         ContentBuilder: CardForm, UnitForm, CardLibrary, VoiceRecorder + useVoiceRecorder
                      (MediaRecorder), PhotoPicker + photo (resize), recording (formats)
     admin/           AdminHome: TeachersPanel, StudentsPanel
-  services/          apiClient, audioService, recordWriter, perfLog, childBundle, imagePreloader
-                     (later: offline store, sync manager)
+  services/          apiClient, audioService, recordWriter, perfLog, childBundle, imagePreloader,
+                     offlineStore (IndexedDB/Dexie), syncManager (sync queue), pwa (service worker, updates)
+  public/icons/      PWA icons (generated from favicon.svg)
+docs/                ADDING_AN_ACTIVITY.md, OFFLINE_AND_SYNC.md
   components/        calm shared UI: CardTile, CalmButton, useCalmTap, HoldButton, Mascot, theme.css;
                      staffUi (panels, fields, buttons for the teacher/admin portal)
 ```
@@ -321,7 +455,14 @@ After adding files, run `npm run db:reset` so the seed registers them.
 - **npm install scripts:** npm 11 only runs the install scripts listed under `allowScripts` in the root
   `package.json` (Prisma's engine download and esbuild's binary).
 - **Known audit warnings (dev tools only):** Vitest 3 and the Prisma 6 CLI have advisories that are fixed only
-  in their next major versions. They are used only for development and testing and never ship to the tablet.
+  in their next major versions. vite-plugin-pwa's build tools (Workbox) add a few moderate ones (`glob`,
+  `minimatch`). All of these run only on the laptop during development and builds, and never ship to the tablet.
+- **Media URLs must change when the file changes.** The service worker caches `/media/` cache-first, so replacing a
+  file under the same name (e.g. overwriting `word-apple.wav`) would keep the old sound on tablets that already have
+  it. Uploads always get a new name, and the README's "drop in an `.mp3`" route also changes the URL. If you must
+  replace a file in place, rename it.
+- **Clearing a tablet:** Chrome → Settings → Site settings → the EchoLink address → *Clear data* removes the cached
+  app, media and IndexedDB, **including records not yet uploaded**. Check the home screen says *"All saved"* first.
 
 ## Known issues / TODO
 
@@ -346,3 +487,10 @@ Fix these before the final demo.
   - **Possible extra safety net:** if no `ms` voice exists, prefer an Indonesian (`id`) voice, which is much
     closer to Malay than English, and/or log a warning so the problem is visible during setup.
   - **Check:** log in as Siti → Talk → tap *Saya mahu* + *air* and play the strip. It must sound Malay.
+- [ ] **Picture login needs a connection.** A child who is already logged in keeps working offline (their token is
+  on the tablet). Switching to another child while offline is not possible, because a new login needs the server
+  once. For the offline demo, log Adam in while the Wi-Fi is on. (A possible extension: cache the avatars and allow
+  an offline login for a child who still has a valid token on this tablet.)
+- [ ] **Offline mode on a tablet needs a trusted certificate** (mkcert, see
+  [Run it on a tablet](#run-it-on-a-tablet-https-preview)). With the self-signed certificate the app works online
+  only. On the laptop itself, `npm run preview` (http://localhost) has full offline mode with no setup.

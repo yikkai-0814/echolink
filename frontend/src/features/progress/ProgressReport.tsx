@@ -17,6 +17,8 @@ import { NO_DATA, dateTime, pct, seconds, sortWords, type WordSort } from './pro
 import type { ProgressReport as Report } from './progressTypes';
 
 type Period = 7 | 30 | 0; // 0 = all time
+const POLL_MS = 15_000;
+const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 export function ProgressReport({ studentId, studentName }: { studentId: string; studentName: string }) {
   const [period, setPeriod] = useState<Period>(30);
@@ -24,18 +26,33 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
   const [error, setError] = useState<string | null>(null);
   const [sort, setSort] = useState<WordSort>('attention');
 
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+
+  // Load now, then every 15 s and when the window gets focus: records a
+  // tablet uploads after being offline (Section 5, step 6) appear by themselves.
   useEffect(() => {
     let current = true;
-    api
-      .get<Report>(`/students/${studentId}/progress${period ? `?days=${period}` : ''}`)
-      .then((r) => current && (setReport(r), setError(null)))
-      .catch((e: Error) => current && setError(e.message));
+    const load = () =>
+      api
+        .get<Report>(`/students/${studentId}/progress${period ? `?days=${period}` : ''}`)
+        .then((r) => {
+          if (!current) return;
+          setReport(r);
+          setError(null);
+          setUpdatedAt(new Date());
+        })
+        .catch((e: Error) => current && setError(e.message));
+    void load();
+    const timer = window.setInterval(() => void load(), POLL_MS);
+    window.addEventListener('focus', load);
     return () => {
       current = false;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', load);
     };
   }, [studentId, period]);
 
-  if (error) return <p className="text-calm-muted">{error}</p>;
+  if (error && !report) return <p className="text-calm-muted">{error}</p>;
   if (!report) return <p className="text-calm-muted">Loading…</p>;
 
   const s = report.summary;
@@ -55,9 +72,14 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
           ]}
           onChange={setPeriod}
         />
-        <p className="flex items-center gap-1 text-sm text-calm-muted">
-          <StarIcon className="h-5 w-5 text-calm-star" /> {s.stars} stars earned in this period
-        </p>
+        <div className="text-right text-sm text-calm-muted">
+          <p className="flex items-center justify-end gap-1">
+            <StarIcon className="h-5 w-5 text-calm-star" /> {s.stars} stars earned in this period
+          </p>
+          <p className="text-xs" role="status">
+            {error ? `Could not refresh (${error}); showing the last figures.` : updatedAt && `Updates automatically · last ${timeFmt.format(updatedAt)}`}
+          </p>
+        </div>
       </div>
 
       {/* Headline numbers */}

@@ -2,10 +2,11 @@
  * Page frame for the Teacher / Admin portal: header with navigation and
  * logout. Navigation items depend on the role.
  */
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../app/AuthProvider';
 import { SymbolCredit } from './SymbolCredit';
+import { applyUpdateAtSafePoint, isUpdateWaiting, subscribeUpdate } from '../services/pwa';
 
 const NAV = {
   TEACHER: [
@@ -23,6 +24,7 @@ export function StaffLayout({ title, children }: { title: string; children: Reac
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const items = user?.role === 'ADMIN' ? NAV.ADMIN : NAV.TEACHER;
+  const updateWaiting = useSyncExternalStore(subscribeUpdate, isUpdateWaiting);
 
   return (
     <div className="min-h-full">
@@ -54,6 +56,14 @@ export function StaffLayout({ title, children }: { title: string; children: Reac
           Log out
         </button>
       </header>
+      {updateWaiting && (
+        <p role="status" className="flex flex-wrap items-center justify-center gap-3 bg-calm-butter px-6 py-2 text-sm">
+          A new version of EchoLink is ready.
+          <button type="button" className="rounded-lg bg-calm-surface px-3 py-1 font-medium shadow-soft" onClick={applyUpdateAtSafePoint}>
+            Reload now
+          </button>
+        </p>
+      )}
       <main className="mx-auto max-w-5xl px-6 py-6">
         <h1 className="mb-6 text-2xl font-semibold">{title}</h1>
         {children}

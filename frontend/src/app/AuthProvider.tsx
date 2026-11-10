@@ -4,6 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, AUTH_EXPIRED_EVENT } from '../services/apiClient';
 import { authStorage, type SessionUser, type StoredAuth } from '../services/authStorage';
+import { rememberChildLogin } from '../services/syncManager';
 
 interface AuthContextValue {
   user: SessionUser | null;
@@ -20,6 +21,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const finishLogin = useCallback((auth: StoredAuth) => {
     authStorage.save(auth);
+    // A child's token is also kept with the sync queue, so records they
+    // saved on this tablet can still be uploaded after they log out.
+    if (auth.user.role === 'CHILD') void rememberChildLogin(auth.user.id, auth.token);
     setUser(auth.user);
     return auth.user;
   }, []);
@@ -34,6 +38,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [finishLogin],
   );
 
+  // Logging out never deletes records that are still waiting to upload
+  // (they stay in IndexedDB with the child's token, see syncManager.ts).
   const logout = useCallback(() => {
     authStorage.clear();
     setUser(null);

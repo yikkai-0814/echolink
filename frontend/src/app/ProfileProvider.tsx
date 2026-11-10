@@ -4,11 +4,15 @@
  *   - animations off  -> <html data-animations="off"> (see theme.css)
  *   - volume / max    -> audioService.setVolume()
  * Both engines (learning and AAC) read cards and settings from here.
+ *
+ * Offline: fetchChildBundle() falls back to the copy stored on the tablet,
+ * and a failed refresh keeps the bundle already on screen.
  */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Outlet } from 'react-router-dom';
-import { fetchChildBundle, type ChildBundle } from '../services/childBundle';
+import { bundleMediaUrls, fetchChildBundle, type ChildBundle } from '../services/childBundle';
 import { audioService } from '../services/audioService';
+import { warmMediaCache } from '../services/pwa';
 
 interface ProfileContextValue {
   bundle: ChildBundle;
@@ -44,6 +48,12 @@ export function ProfileProvider({ children }: { children?: ReactNode }) {
     return () => {
       delete document.documentElement.dataset.animations;
     };
+  }, [bundle]);
+
+  // Offline: fetch all of this child's pictures and recordings in the
+  // background, so the service worker has them before the Wi-Fi goes.
+  useEffect(() => {
+    if (bundle) void warmMediaCache(bundleMediaUrls(bundle));
   }, [bundle]);
 
   if (!bundle) {

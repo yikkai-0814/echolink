@@ -13,3 +13,6 @@ backend/prisma/*.db-journal
 backend/media/uploads/*
 !backend/media/uploads/.gitkeep
 backend/tests/.uploads/
+
+# Local HTTPS certificates for the tablet preview (mkcert, see README). Never commit keys.
+frontend/certs/

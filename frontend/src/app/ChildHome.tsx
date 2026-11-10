@@ -7,6 +7,7 @@
  *
  * Coming back here re-loads the child's bundle, so changes the teacher made
  * meanwhile (sensory settings, units, board cards) apply without logging out.
+ * A small line under Log out tells adults whether all records are uploaded.
  */
 import { useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +15,8 @@ import { useAuth } from './AuthProvider';
 import { useProfile } from './ProfileProvider';
 import { useCalmTap } from '../components/useCalmTap';
 import { HoldButton } from '../components/HoldButton';
+import { SyncStatusLine } from '../components/SyncStatusLine';
+import { applyUpdateAtSafePoint } from '../services/pwa';
 import { Mascot } from '../components/Mascot';
 import { LearnIllustration, TalkIllustration } from '../components/illustrations';
 import { audioService } from '../services/audioService';
@@ -40,6 +43,7 @@ export function ChildHome() {
 
   useEffect(() => {
     void refresh();
+    applyUpdateAtSafePoint(); // a waiting app update is installed here, never mid-session
   }, [refresh]);
 
   return (
@@ -53,16 +57,19 @@ export function ChildHome() {
             <span aria-hidden className="absolute -left-2 bottom-3 h-4 w-4 rotate-45 bg-calm-surface" />
           </div>
         </div>
-        <HoldButton
-          label="Hold to log out"
-          hint="Keep holding to log out"
-          showLabel
-          align="end"
-          onHold={() => {
-            logout();
-            navigate('/');
-          }}
-        />
+        <div className="flex flex-col items-end gap-1">
+          <HoldButton
+            label="Hold to log out"
+            hint="Keep holding to log out"
+            showLabel
+            align="end"
+            onHold={() => {
+              logout();
+              navigate('/');
+            }}
+          />
+          <SyncStatusLine />
+        </div>
       </header>
       <main className="flex flex-1 flex-wrap items-center justify-center gap-10 px-6 pb-10">
         <BigChoice
