@@ -1,5 +1,16 @@
 import { createApp } from './app';
-import { config } from './config';
+import { config, productionProblems } from './config';
+import { seedIfEmpty } from './services/autoSeed';
+
+// In production, refuse to start with unsafe or missing settings (e.g. the
+// development JWT secret) rather than run quietly with them.
+const problems = productionProblems();
+if (problems.length) {
+  console.error(`EchoLink API: cannot start in production:\n- ${problems.join('\n- ')}`);
+  process.exit(1);
+}
+
+if (config.autoSeed) await seedIfEmpty();
 
 // Express 5 passes a start-up error (e.g. the port is already taken by
 // another EchoLink API) to this callback instead of throwing. Fail loudly,
@@ -14,5 +25,9 @@ createApp().listen(config.port, (err?: Error) => {
     );
     process.exit(1);
   }
-  console.log(`EchoLink API listening on http://localhost:${config.port} (DEMO_MODE=${config.demoMode})`);
+  console.log(
+    `EchoLink API listening on http://localhost:${config.port} (DEMO_MODE=${config.demoMode}, storage=${config.storage}${
+      config.serveFrontend ? ', serving the app' : ''
+    })`,
+  );
 });

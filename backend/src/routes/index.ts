@@ -8,6 +8,7 @@
  *
  * | Path prefix   | Roles allowed     |
  * |---------------|-------------------|
+ * | /health       | public            |
  * | /auth         | public (+ /me)    |
  * | /me           | CHILD (own data)  |
  * | /sync         | CHILD (own data)  |
@@ -27,8 +28,23 @@ import { adminRoutes } from './adminRoutes';
 import { masteryRoutes } from './masteryRoutes';
 import { contentRoutes } from './contentRoutes';
 import { syncRoutes } from '../sync/syncRoutes';
+import { prisma } from '../db';
 
 export const apiRouter = Router();
+
+/**
+ * Health check for the host (Render): the API is up AND the database
+ * answers. 503 when the database can't be reached, so a broken deploy is not
+ * put live. Public, and says nothing about the data.
+ */
+apiRouter.get('/health', async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ ok: true, database: 'up' });
+  } catch {
+    res.status(503).json({ ok: false, database: 'down' });
+  }
+});
 
 apiRouter.use('/auth', authRoutes);
 apiRouter.use('/me', authenticate, requireRole('CHILD'), meRoutes);

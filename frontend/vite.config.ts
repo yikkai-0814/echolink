@@ -94,6 +94,20 @@ export default defineConfig(({ mode }) => {
                 rangeRequests: true, // <audio> controls in the staff portal ask for byte ranges
               },
             },
+            {
+              // Production: teachers' uploads (pictures, recordings) live in
+              // Cloudinary. Same cache-first rule, so they work offline too.
+              // Only real 200 responses (fetch() runs in CORS mode): an opaque
+              // one could not be decoded by the audio service later.
+              urlPattern: ({ url }) => url.origin === 'https://res.cloudinary.com',
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'echolink-uploads',
+                expiration: { maxEntries: 500, maxAgeSeconds: 60 * 24 * 60 * 60 },
+                cacheableResponse: { statuses: [200] },
+                rangeRequests: true,
+              },
+            },
           ],
         },
         devOptions: { enabled: false }, // `npm run dev` stays a plain dev server

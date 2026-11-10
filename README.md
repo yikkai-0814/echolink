@@ -24,12 +24,15 @@
   <img alt="Node.js 20 or newer" src="https://img.shields.io/badge/Node.js-20%2B-5FA04E?logo=nodedotjs&logoColor=white">
   <img alt="Express 5" src="https://img.shields.io/badge/Express-5-5A6270?logo=express&logoColor=white">
   <img alt="Prisma 6" src="https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma&logoColor=white">
-  <img alt="SQLite 3" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white">
+  <img alt="SQLite 3 (development)" src="https://img.shields.io/badge/SQLite-3_(dev)-003B57?logo=sqlite&logoColor=white">
+  <img alt="PostgreSQL 17 (production, Neon)" src="https://img.shields.io/badge/PostgreSQL-17_(Neon)-4169E1?logo=postgresql&logoColor=white">
+  <img alt="Hosted on Render" src="https://img.shields.io/badge/hosted_on-Render-4351E8?logo=render&logoColor=white">
+  <img alt="Cloudinary (uploads)" src="https://img.shields.io/badge/uploads-Cloudinary-3448C5?logo=cloudinary&logoColor=white">
   <img alt="Zod 4" src="https://img.shields.io/badge/Zod-4-3E67B1?logo=zod&logoColor=white">
   <img alt="JWT (jsonwebtoken 9)" src="https://img.shields.io/badge/JWT-jsonwebtoken_9-D63AFF?logo=jsonwebtokens&logoColor=white">
   <img alt="Vitest 3" src="https://img.shields.io/badge/Vitest-3-6E9F18?logo=vitest&logoColor=white">
   <img alt="Supertest 7" src="https://img.shields.io/badge/Supertest-7-4B5563">
-  <img alt="250 tests passing" src="https://img.shields.io/badge/tests-250_passing-2E6B4A">
+  <img alt="271 tests passing" src="https://img.shields.io/badge/tests-271_passing-2E6B4A">
 </p>
 
 ## Contents
@@ -40,6 +43,7 @@
 - [Architecture](#architecture)
 - [Quality attributes](#quality-attributes)
 - [Getting started](#getting-started)
+- [Deployment](#deployment)
 - [Demo walkthrough](#demo-walkthrough)
 - [Project structure](#project-structure)
 - [Known issues / TODO](#known-issues--todo)
@@ -129,7 +133,8 @@ Captured from the built app with the seeded demo data, at tablet size (1180 × 8
 
 ## Architecture
 
-A React PWA talks to an Express REST API; Prisma stores everything in SQLite (PostgreSQL by configuration). On the
+A React PWA talks to an Express REST API; Prisma stores everything in SQLite on a laptop and in PostgreSQL (Neon) in
+production, where uploaded pictures and recordings go to Cloudinary. On the
 tablet, a service worker caches the app, pictures and recordings, and IndexedDB holds every record until the server
 has it.
 
@@ -148,7 +153,7 @@ flowchart LR
   Q -- "POST /api/sync" --> MW
   UI -- "GET /api/me/bundle" --> MW
   P -- "/api/students · /mastery · /content · /admin" --> MW
-  S --> DB[("Prisma → SQLite")]
+  S --> DB[("Prisma<br/>SQLite (dev) · PostgreSQL (prod)")]
 ```
 
 | Layer | What lives there |
@@ -184,15 +189,17 @@ root; test files are described in [docs/TESTING.md](docs/TESTING.md).
 | **Fault tolerance & availability** | Every record saved to IndexedDB at once; ordered, idempotent, retrying upload; nothing dropped on failure | `frontend/src/services/offlineStore.ts`, `syncManager.ts`, `recordWriter.ts` | `syncQueue.test.ts` (12 tests) |
 | | App + media cached by a service worker; bundle stored per child | `frontend/vite.config.ts`, `frontend/src/services/pwa.ts`, `childBundle.ts` | [docs/OFFLINE_AND_SYNC.md](docs/OFFLINE_AND_SYNC.md); offline demo |
 | | Server: upsert by tablet id, out-of-order records retried, server-side scoring | `backend/src/sync/syncService.ts` | `sync.test.ts`, `mastery.test.ts` |
+| | Production: a deploy goes live only after `/api/health` (incl. the database) answers; migrations run on start; unsafe settings stop the start | `render.yaml`, `backend/src/routes/index.ts`, `backend/src/config.ts` | `deployment.test.ts`; [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | **Security & privacy** | RBAC chain on every route: `authenticate → requireRole → ownsStudent` | `backend/src/routes/index.ts`, `backend/src/middleware/` | `roleChecks.test.ts` (child token 403 on every staff endpoint) |
 | | Teachers only see their own students (404, not 403) | `backend/src/middleware/ownsStudent.ts`, `services/studentService.ts`, `services/masteryService.ts` | `roleChecks.test.ts`, `mastery.test.ts` |
 | | bcrypt passwords; deactivated accounts locked out at once; zod on every body | `backend/src/services/authService.ts`, `middleware/authenticate.ts`, `models/*Schemas.ts` | `admin.test.ts`, `roleChecks.test.ts` |
 | | Uploads checked by their bytes; server-chosen file names (no stored XSS) | `backend/src/services/mediaStore.ts`, `middleware/upload.ts` | `content.test.ts` |
 | | A child token only grants the child's own data; route guards per role | `backend/src/routes/meRoutes.ts`, `frontend/src/app/RequireRole.tsx` | `roleChecks.test.ts` |
+| | Secrets only in Render's settings; production refuses the dev JWT secret; Cloudinary requests signed on the server; HTTPS | `backend/src/config.ts`, `backend/src/services/storage/cloudinaryStorage.ts`, `render.yaml` | `deployment.test.ts` |
 | **Modifiability & extensibility** | Activity plug-in interface: a new activity is a new folder | `frontend/src/features/learning/activityTypes.ts`, `activityRegistry.ts`, `activities/pictureMatching/` | [docs/ADDING_AN_ACTIVITY.md](docs/ADDING_AN_ACTIVITY.md), `pictureMatching.test.ts` |
 | | Cards, units, folders, voice packs and accounts are data | `backend/prisma/seed-data/*.json`, `backend/media/audio/<pack>/`, `backend/prisma/schema.prisma` | No card in code |
 | | Teachers add cards, units and recordings at runtime | `backend/src/services/contentService.ts`, `frontend/src/features/content/` | `content.test.ts` |
-| | Seams for change: one record writer, one API client, SQLite ↔ PostgreSQL by config | `frontend/src/services/recordWriter.ts`, `apiClient.ts`, `backend/prisma/schema.prisma` | Offline storage was added without touching the Learning Engine or the board |
+| | Seams for change: one record writer, one API client, one schema for SQLite and PostgreSQL, one storage interface (disk or Cloudinary) | `frontend/src/services/recordWriter.ts`, `apiClient.ts`, `backend/scripts/postgres-schema.ts`, `backend/src/services/storage/` | Offline storage added without touching the Learning Engine; the same 187 API tests pass on SQLite and PostgreSQL |
 
 ## Getting started
 
@@ -211,15 +218,43 @@ npm run dev            # development: API on http://localhost:4000, app on http:
 | `npm run preview` | the demo: builds the PWA, app on http://localhost:4173 with offline mode |
 | `npm run preview:https` | a real tablet on the same Wi-Fi: `https://<laptop-LAN-IP>:4443`, see [docs/TABLET_SETUP.md](docs/TABLET_SETUP.md) |
 | `npm run db:reset` | wipe and re-seed the database, e.g. to repeat the demo |
-| `npm test` | all 250 tests (backend + frontend) |
+| `npm test` | all 271 tests (backend + frontend) |
 | `npm run typecheck` | TypeScript in both workspaces |
 
 Only one EchoLink API can use port 4000: stop `npm run dev` before `npm run preview`. More commands and team notes:
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
+Nothing else is needed locally: no database server, no cloud account. PostgreSQL and Cloudinary are only used by the
+deployed version.
+
+## Deployment
+
+**Live demo:** _added after the first deploy_
+
+> [!NOTE]
+> The live demo runs on Render's free plan, which **sleeps after 15 minutes without visitors**. The first visit after
+> that can take **up to a minute** while it wakes up; after that it is fast. Open it a minute before a demo.
+
+One Render web service serves the API, the seeded media and the built PWA from a single HTTPS address, so offline
+mode and the microphone work on a tablet without any certificate setup.
+
+| Part | Service | Set by |
+|---|---|---|
+| Web service (Express + built PWA), Singapore | Render, free plan | [`render.yaml`](render.yaml) (Blueprint) |
+| Database | Neon PostgreSQL 17, Singapore | `DATABASE_URL`, `DIRECT_URL` |
+| Uploaded pictures and recordings | Cloudinary | `STORAGE=cloudinary`, `CLOUDINARY_*` |
+
+Every push to `main` builds (`npm run build:prod`), applies new database migrations and restarts. The first start
+on an empty database loads the demo data. Secrets are set in the Render dashboard only, never committed: the full list
+is in [`backend/.env.example`](backend/.env.example).
+
+Setting it up step by step, resetting the demo data, and running the tests on PostgreSQL:
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## Demo walkthrough
 
-Proposal Section 5, end to end. Use the built app (`npm run preview`) and start from fresh data (`npm run db:reset`).
+Proposal Section 5, end to end. Use the built app (`npm run preview`, or the live demo) and start from fresh data
+(`npm run db:reset`; on the live demo see [resetting the production data](docs/DEPLOYMENT.md#resetting-the-production-data)).
 Use two windows: the child's tablet and a teacher window. Step by step with what to look for:
 [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
@@ -232,7 +267,7 @@ Use two windows: the child's tablet and a teacher window. Step by step with what
 | **5. Communicate** | Tablet: Home → Talk. Apple is in *Food & Drinks*. Tap **I want** + **apple** → **Speak** → *"I want apple"*. |
 | **6. Offline** | Tablet into Airplane Mode. **I want** + **water** → **Speak**: the recording plays at once; the home screen says *"Offline · 1 saved on this tablet"*. Wi-Fi back on → *"All saved"*, and the teacher's Progress tab shows the sentence within 15 s. |
 
-**Test accounts** (local development only)
+**Test accounts** (seeded demo data, locally and on the live demo)
 
 | Role | Login |
 |---|---|
@@ -248,13 +283,16 @@ first try. Siti uses Bahasa Melayu, a 2×3 board and animations off.
 ```
 echolink/
 ├── backend/
-│   ├── prisma/          schema, migrations, seed.ts, seed-data/*.json (content is data)
-│   ├── media/           pictures, avatars, voice packs (audio/<pack>/), uploads/
+│   ├── prisma/          schema + migrations (SQLite), postgres/ (generated, production),
+│   │                    seed.ts, seed-data/*.json (content is data)
+│   ├── media/           pictures, avatars, voice packs (audio/<pack>/), uploads/ (dev)
+│   ├── scripts/         PostgreSQL schema generator, PostgreSQL test run, asset scripts
 │   ├── src/
 │   │   ├── routes/      URL → middleware chain → controller (index.ts = access-control map)
 │   │   ├── middleware/  authenticate, requireRole, ownsStudent, upload, errorHandler
 │   │   ├── controllers/ validate input (zod), call a service
-│   │   ├── services/    business rules: mastery, progress, content, admin, bundle, media
+│   │   ├── services/    business rules: mastery, progress, content, admin, bundle, media,
+│   │   │                storage/ (local disk or Cloudinary)
 │   │   └── sync/        POST /api/sync: records from the tablet
 │   └── tests/           API and rule tests (own throwaway database)
 ├── frontend/
@@ -264,7 +302,8 @@ echolink/
 │       │                progress, profile, content, admin
 │       ├── services/    API client, audio, offline store, sync manager, PWA
 │       └── components/  shared UI and the theme (both design modes)
-└── docs/                architecture, guides, assets/ (logo, banner), screenshots/
+├── docs/                architecture, deployment, guides, assets/ (logo, banner), screenshots/
+└── render.yaml          Render Blueprint (production)
 ```
 
 The full layout with every module is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#layers-development-view).
@@ -277,8 +316,15 @@ The full layout with every module is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE
   phrases), or record them in the app as the admin. How: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#bahasa-melayu-recordings).
 - [ ] **Picture login needs a connection.** A child who is already logged in keeps working offline, but switching to
   another child needs the server once. For the offline demo, log Adam in while the Wi-Fi is on.
-- [ ] **Offline mode on a tablet needs a trusted certificate** (mkcert, see [docs/TABLET_SETUP.md](docs/TABLET_SETUP.md)).
-  On the laptop, `npm run preview` has full offline mode with no setup.
+- [ ] **Offline mode on a tablet over the laptop's Wi-Fi needs a trusted certificate** (mkcert, see
+  [docs/TABLET_SETUP.md](docs/TABLET_SETUP.md)). The live demo is HTTPS and needs nothing; on the laptop,
+  `npm run preview` has full offline mode with no setup.
+- [ ] **The live demo uses the public demo accounts.** Anyone with the link can log in as the seeded teacher or admin,
+  so it must only ever hold demo data, never real children's data. Before real use: change every password, set
+  `DEMO_MODE=false` and remove the demo accounts.
+- [ ] **The free hosting sleeps** (first visit after 15 idle minutes takes up to a minute) and a database reset does
+  not delete uploads in Cloudinary (delete them in its Media Library, see
+  [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#resetting-the-production-data)).
 - [ ] **Very short windows scroll.** Below about 600 px of height the Talk board is taller than the screen.
 - [ ] **Class figures are approximate for busy classes.** The dashboard counts at most each child's latest 20 sessions
   and 50 sentences.

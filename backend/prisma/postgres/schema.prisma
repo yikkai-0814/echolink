@@ -1,0 +1,242 @@
+// GENERATED from ../schema.prisma by scripts/postgres-schema.ts. Do not edit:
+// change ../schema.prisma and run `npm run db:schema:postgres -w backend`.
+//
+// Production database: PostgreSQL (Neon). DATABASE_URL is Neon's pooled
+// connection string (used by the app); DIRECT_URL is the direct one (used by
+// migrations, which can't run through the pooler).
+
+// EchoLink data model.
+//
+// Notes for the report:
+// - Two databases, one data model: SQLite here (development and tests) and
+//   PostgreSQL in production (Neon). prisma/postgres/schema.prisma is GENERATED
+//   from this file (npm run db:schema:postgres -w backend); only the
+//   datasource block differs. Each database has its own migrations folder.
+// - "Enum-like" fields (role, status, kind, ...) are stored as String so the
+//   same schema works on both databases. Allowed values are listed in comments
+//   and enforced by zod schemas in src/models/.
+// - JSON-like fields (cardIds, evidence, questions) are stored as String and
+//   parsed in the service layer for the same reason.
+// - Learning records (LearningSession, Attempt, AacEvent) use ids generated on
+//   the tablet (UUIDs). That is what makes offline sync idempotent: uploading
+//   the same record twice just upserts the same row.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------------------------------------------------------------- Users -----
+
+model User {
+  id           String   @id @default(cuid())
+  role         String // "ADMIN" | "TEACHER" | "CHILD"
+  name         String
+  email        String?  @unique // staff only
+  passwordHash String? // staff only (bcrypt)
+  avatarUrl    String? // child picture-login photo
+  active       Boolean  @default(true) // admin can deactivate accounts
+  createdAt    DateTime @default(now())
+
+  studentProfile     StudentProfile?     @relation("ProfileOwner")
+  taughtStudents     StudentProfile[]    @relation("ProfileTeacher")
+  createdCards       Card[]
+  decidedSuggestions MasterySuggestion[] @relation("Decider")
+}
+
+// Per-child Sensory Profile (Proposal Module 5). One row per CHILD user.
+model StudentProfile {
+  userId             String  @id
+  user               User    @relation("ProfileOwner", fields: [userId], references: [id], onDelete: Cascade)
+  teacherId          String?
+  teacher            User?   @relation("ProfileTeacher", fields: [teacherId], references: [id])
+  volume             Float   @default(0.5) // 0..1
+  maxVolume          Float   @default(0.8) // hard cap applied by the audio service
+  animationsOn       Boolean @default(true)
+  matchingChoices    Int     @default(3) // 2 | 3 | 4
+  boardGrid          String  @default("2x2") // "2x2" | "2x3" | "3x3"
+  labelsOn           Boolean @default(true)
+  backgroundPictures Boolean @default(true) // calm hills + clouds on the child home screen
+  language           String  @default("en") // "en" | "ms"
+  masteryThreshold   Float   @default(0.8) // 0..1
+
+  assignments   UnitAssignment[]
+  unlockedCards UnlockedCard[]
+  sessions      LearningSession[]
+  aacEvents     AacEvent[]
+  suggestions   MasterySuggestion[]
+  scriptedPlans ScriptedPlan[]
+}
+
+// -------------------------------------------------------------- Content -----
+
+// AAC category folders (Proposal Module 2): Food & Drinks, School, ...
+model BoardFolder {
+  id        String @id @default(cuid())
+  key       String @unique
+  nameEn    String
+  nameMs    String
+  sortOrder Int    @default(0)
+  cards     Card[]
+}
+
+// Learning units (vocabulary packs) used by the Receptive Learning Engine.
+model Unit {
+  id          String            @id @default(cuid())
+  key         String            @unique
+  nameEn      String
+  nameMs      String
+  sortOrder   Int               @default(0)
+  cards       Card[]
+  assignments UnitAssignment[]
+  sessions    LearningSession[]
+  plans       ScriptedPlan[]
+}
+
+model Card {
+  id          String       @id @default(cuid())
+  key         String       @unique
+  labelEn     String
+  labelMs     String?
+  imageUrl    String
+  imageCredit String? // licence/attribution for the picture, e.g. "ARASAAC #2462"
+  unitId      String? // null for core-row cards
+  unit        Unit?        @relation(fields: [unitId], references: [id])
+  folderId    String? // which board folder the card shows in once unlocked
+  folder      BoardFolder? @relation(fields: [folderId], references: [id])
+  isCore      Boolean      @default(false)
+  coreOrder   Int? // fixed position in the core row (1..5)
+  createdById String?
+  createdBy   User?        @relation(fields: [createdById], references: [id])
+  createdAt   DateTime     @default(now())
+
+  audioClips  AudioClip[]
+  unlockedBy  UnlockedCard[]
+  suggestions MasterySuggestion[]
+}
+
+// A voice pack is a named set of recordings in one language.
+model VoicePack {
+  id             String      @id @default(cuid())
+  key            String      @unique
+  language       String // "en" | "ms"
+  name           String
+  promptTemplate String      @default("Find the {label}") // text for TTS fallback prompts
+  phraseTexts    String      @default("{}") // JSON: { try_again: "Let's try again", ... }
+  clips          AudioClip[]
+}
+
+// One recording. A card with no clip for the child's language falls back to
+// the Web Speech API (see frontend/src/services/audioService.ts).
+model AudioClip {
+  id          String    @id @default(cuid())
+  voicePackId String
+  voicePack   VoicePack @relation(fields: [voicePackId], references: [id], onDelete: Cascade)
+  cardId      String?
+  card        Card?     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  kind        String // "word" (card label) | "prompt" ("Find the apple") | "phrase"
+  phraseKey   String? // for kind = "phrase", e.g. "try_again", "all_done"
+  url         String
+
+  @@index([voicePackId, kind])
+}
+
+// --------------------------------------------------------- Student links ----
+
+model UnitAssignment {
+  studentId  String
+  student    StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  unitId     String
+  unit       Unit           @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  assignedAt DateTime       @default(now())
+
+  @@id([studentId, unitId])
+}
+
+// Cards on the child's AAC board. Only these (plus the core row) are shown.
+model UnlockedCard {
+  studentId  String
+  student    StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  cardId     String
+  card       Card           @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  source     String // "mastery" (approved suggestion) | "teacher" (added directly)
+  unlockedAt DateTime       @default(now())
+
+  @@id([studentId, cardId])
+}
+
+// Demo support: a fixed question order for one upcoming session (DEMO_MODE).
+model ScriptedPlan {
+  id         String         @id @default(cuid())
+  studentId  String
+  student    StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  unitId     String
+  unit       Unit           @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  questions  String // JSON: [{ targetKey, choiceKeys: [...] }]
+  consumedAt DateTime? // set when a session that used this plan is synced
+}
+
+// ------------------------------------------------------ Learning records ----
+
+model LearningSession {
+  id              String         @id // client-generated UUID
+  studentId       String
+  student         StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  unitId          String
+  unit            Unit           @relation(fields: [unitId], references: [id])
+  activityId      String // plug-in id, e.g. "picture-matching"
+  scriptedPlanId  String?
+  startedAt       DateTime
+  endedAt         DateTime?
+  questionCount   Int
+  firstTryCorrect Int            @default(0)
+  starsEarned     Int            @default(0) // Rewards module; recomputed by the server
+  attempts        Attempt[]
+}
+
+// One question in a session.
+model Attempt {
+  id                  String          @id // client-generated UUID
+  sessionId           String
+  session             LearningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  targetCardId        String
+  firstSelectedCardId String
+  firstTryCorrect     Boolean
+  wrongTaps           Int // 0, 1 or 2 (after 2 the correct card glows)
+  hintLevel           Int // 0 none | 1 sway + prompt repeat | 2 fade others + glow
+  responseMs          Int // prompt finished -> first tap
+  createdAt           DateTime
+
+  @@index([sessionId])
+  @@index([targetCardId])
+}
+
+model MasterySuggestion {
+  id          String         @id @default(cuid())
+  studentId   String
+  student     StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  cardId      String
+  card        Card           @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  status      String         @default("PENDING") // "PENDING" | "APPROVED" | "REJECTED"
+  evidence    String // JSON: { firstTryCorrect, sessions, accuracy, threshold }
+  createdAt   DateTime       @default(now())
+  decidedById String?
+  decidedBy   User?          @relation("Decider", fields: [decidedById], references: [id])
+  decidedAt   DateTime?
+}
+
+// One spoken sentence from the AAC sentence strip.
+model AacEvent {
+  id           String         @id // client-generated UUID
+  studentId    String
+  student      StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  cardIds      String // JSON array of card ids in strip order
+  sentenceText String
+  language     String
+  createdAt    DateTime
+}

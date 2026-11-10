@@ -33,6 +33,14 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     res.status(400).json({ error: 'Invalid request', details: err.issues.map((i) => `${i.path.join('.')}: ${i.message}`) });
     return;
   }
+  // Express's own middleware (static files, JSON body parser) marks client
+  // errors with a 4xx `status`: a missing image is a 404, malformed JSON a
+  // 400, not a server failure. Only a generic message is sent back.
+  const status = typeof err?.status === 'number' ? err.status : 0;
+  if (status >= 400 && status < 500) {
+    res.status(status).json({ error: status === 404 ? 'Not found' : 'Bad request' });
+    return;
+  }
   console.error(err);
   res.status(500).json({ error: 'Something went wrong' });
 };

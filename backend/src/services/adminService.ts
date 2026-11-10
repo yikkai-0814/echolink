@@ -13,7 +13,7 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../db';
 import { HttpError } from '../middleware/errorHandler';
-import { saveFile, saveUpload } from './mediaStore';
+import { saveGeneratedSvg, saveUpload } from './mediaStore';
 
 export async function listTeachers() {
   const teachers = await prisma.user.findMany({
@@ -71,7 +71,7 @@ export function placeholderAvatarSvg(name: string): string {
 /** Enrol a student: CHILD account + Sensory Profile with the default settings. */
 export async function createStudent(input: { name: string; teacherId?: string }, photo?: Express.Multer.File) {
   if (input.teacherId) await assertActiveTeacher(input.teacherId);
-  const avatarUrl = photo ? await saveUpload(photo, 'image') : await saveFile(placeholderAvatarSvg(input.name), 'svg');
+  const avatarUrl = photo ? await saveUpload(photo, 'image') : await saveGeneratedSvg(placeholderAvatarSvg(input.name));
   const user = await prisma.user.create({
     data: {
       role: 'CHILD',

@@ -5,10 +5,14 @@ npm test             # backend + frontend (Vitest)
 npm run typecheck    # TypeScript, both workspaces
 ```
 
-250 tests: 166 backend (Vitest + Supertest against the real Express app) and 84 frontend (Vitest; IndexedDB tests use
+271 tests: 187 backend (Vitest + Supertest against the real Express app) and 84 frontend (Vitest; IndexedDB tests use
 fake-indexeddb). The backend tests use their own throwaway database (`backend/prisma/test.db`), rebuilt from the
 migrations on every run, and their own uploads folder (`backend/tests/.uploads/`). They never touch the development
 data.
+
+The same backend tests also run on **PostgreSQL**, the production database: `npm run test:postgres -w backend` with
+`TEST_DATABASE_URL` set to a throwaway database (it is wiped), e.g. a Neon branch. See
+[DEPLOYMENT.md](DEPLOYMENT.md#running-the-tests-on-postgresql).
 
 ## Backend (`backend/tests/`)
 
@@ -37,6 +41,13 @@ data.
 - **`admin.test.ts`**: create a teacher who can log in; duplicate email 409, short password 400; deactivate /
   reactivate at once; password reset; enrolling a student; moving a student between teachers; a deactivated or
   non-teacher account can't be assigned; placeholder avatars contain no markup from the name.
+- **`deployment.test.ts`**: the production setup. `/api/health` is public and checks the database; with
+  `SERVE_FRONTEND` the built app is served for app routes (never cached) while `/api` and `/media` errors stay JSON
+  404s, hashed assets are cached for a year, and the server refuses to start without a built app; malformed JSON gets
+  400; production settings are refused with the development JWT secret, no database URL or missing Cloudinary keys;
+  the PostgreSQL schema matches the SQLite one; both storage providers (local disk, and Cloudinary through a fake HTTP
+  client: request signing, resource type per file kind, never sending the secret, deleting only its own files, a
+  failed upload as a 502).
 
 ## Frontend (`frontend/src/**/*.test.ts`)
 

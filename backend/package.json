@@ -7,7 +7,12 @@
     "start": "tsx src/server.ts",
     "setup": "node scripts/ensure-env.mjs && prisma migrate reset --force",
     "db:reset": "prisma migrate reset --force",
-    "db:seed": "tsx prisma/seed.ts",
+    "db:seed": "tsx prisma/seed-cli.ts",
+    "db:schema:postgres": "tsx scripts/postgres-schema.ts",
+    "build:prod": "tsx scripts/postgres-schema.ts --check && prisma generate --schema prisma/postgres/schema.prisma && esbuild src/server.ts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist/server.mjs",
+    "start:prod": "prisma migrate deploy --schema prisma/postgres/schema.prisma && node dist/server.mjs",
+    "db:reset:prod": "prisma migrate reset --force --skip-seed --skip-generate --schema prisma/postgres/schema.prisma",
+    "test:postgres": "node scripts/test-postgres.mjs",
     "assets:symbols": "tsx scripts/fetch-symbols.ts",
     "assets:images": "tsx scripts/generate-placeholder-images.ts",
     "assets:audio": "powershell -ExecutionPolicy Bypass -File scripts/generate-placeholder-audio.ps1",
@@ -15,7 +20,7 @@
     "test": "vitest run"
   },
   "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed-cli.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
@@ -35,6 +40,7 @@
     "@types/multer": "^1.4.12",
     "@types/node": "^22.10.0",
     "@types/supertest": "^6.0.2",
+    "esbuild": "^0.28.2",
     "prisma": "^6.19.0",
     "supertest": "^7.0.0",
     "tsx": "^4.19.2",

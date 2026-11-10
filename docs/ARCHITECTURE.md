@@ -16,6 +16,10 @@ offline design in detail see [OFFLINE_AND_SYNC.md](OFFLINE_AND_SYNC.md); for add
 
 ## Physical view
 
+In production everything runs as one Render web service, so the tablet and the staff browser talk to a single HTTPS
+address. The database is Neon PostgreSQL; pictures and recordings uploaded by teachers are stored in Cloudinary. How to
+set it up: [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ```mermaid
 flowchart LR
   subgraph Tablet["Child tablet: PWA in the browser"]
@@ -27,37 +31,61 @@ flowchart LR
   subgraph Laptop["Teacher / admin browser"]
     Portal["Dashboard, Students, Reports,<br/>Content library, Admin"]
   end
-  subgraph Server["Node.js server"]
-    MW["authenticate → requireRole → ownsStudent"] --> CT["controllers (zod)"] --> SV["services<br/>mastery, progress, content, sync"]
-    SV --> DB[("Prisma → SQLite")]
-    MEDIA["/media: images, audio, uploads"]
+  subgraph Render["Render web service (Node.js, one HTTPS origin)"]
+    APP["/ : the built PWA"]
+    MW["/api: authenticate → requireRole → ownsStudent"] --> CT["controllers (zod)"] --> SV["services<br/>mastery, progress, content, sync"]
+    MEDIA["/media: seeded pictures and audio"]
+    ST["storage interface"]
+    SV --> ST
   end
+  DB[("Neon PostgreSQL<br/>(Prisma)")]
+  CDN[("Cloudinary<br/>uploaded pictures<br/>and recordings")]
+  SV --> DB
+  ST -- "signed upload / delete" --> CDN
   UI -- "GET /api/me/bundle" --> MW
   SM -- "POST /api/sync" --> MW
   Portal -- "/api/students, /mastery, /content, /admin" --> MW
+  SW -. "precache" .-> APP
   SW -. "cache-first" .-> MEDIA
+  SW -. "cache-first" .-> CDN
 ```
 
-- **Frontend:** React 18 + Vite + Tailwind CSS, delivered as a PWA. In development the Vite server proxies `/api` and
-  `/media` to the backend, so the browser only talks to one origin.
-- **Backend:** Node.js + Express 5 REST API in TypeScript. Prisma with SQLite in development; switching to PostgreSQL
-  means changing the `provider` in `backend/prisma/schema.prisma` and `DATABASE_URL`.
+| Node | Production | Development (laptop) |
+|---|---|---|
+| Web server | Render free web service, Singapore: Express serves `/api`, `/media` and the built PWA (`SERVE_FRONTEND=true`) | Vite serves the app and proxies `/api` and `/media` to Express |
+| Database | Neon PostgreSQL 17, Singapore (`backend/prisma/postgres/schema.prisma`) | SQLite file (`backend/prisma/schema.prisma`) |
+| Uploaded files | Cloudinary (`STORAGE=cloudinary`) | `backend/media/uploads/` (`STORAGE=local`) |
+| Seeded pictures and audio | in the repository, served by Express | the same |
+
+- **Frontend:** React 18 + Vite + Tailwind CSS, delivered as a PWA. The browser only ever talks to one origin for the
+  app and the API: the Render address in production, the Vite server (which proxies) in development.
+- **Backend:** Node.js + Express 5 REST API in TypeScript, bundled with esbuild for production. Prisma with SQLite in
+  development and tests, PostgreSQL in production: the PostgreSQL schema is generated from the SQLite one, so the
+  models can't drift apart (a test and the Render build both check it).
+- **Uploads behind an interface:** `MediaStorage` (`backend/src/services/storage/`) has two implementations, local
+  disk and Cloudinary, chosen by `STORAGE`. Render's disk is wiped on every deploy, so production uploads must live
+  outside the server.
 - **Tablet storage:** IndexedDB (Dexie.js) for records and the per-child bundle; the service worker (Workbox) for the
-  app shell, pictures and recordings.
+  app shell, pictures and recordings, including uploads served by Cloudinary.
+- **Availability:** Render routes traffic to a new version only after `GET /api/health` (which also queries the
+  database) answers 200. The free service sleeps when idle; the tablet keeps working offline until it wakes.
 
 ## Layers (development view)
 
 ```
 backend/
-  prisma/            schema.prisma, migrations, seed.ts, seed-data/*.json  (content is data, not code)
-  media/             images/, avatars/, audio/<voice pack>/, uploads/
+  prisma/            schema.prisma + migrations/ (SQLite), postgres/ (generated PostgreSQL schema + its migrations),
+                     seed.ts, seed-cli.ts, seed-data/*.json  (content is data, not code)
+  scripts/           postgres-schema.ts (generate/check the PostgreSQL schema), test-postgres.mjs, asset scripts
+  media/             images/, avatars/, audio/<voice pack>/, uploads/ (development only)
   src/
     routes/          URL -> middleware chain -> controller  (routes/index.ts = access-control map)
     middleware/      authenticate -> requireRole -> ownsStudent, errorHandler, upload (multer, in memory)
     controllers/     validate input (zod), call a service, send JSON
     services/        business rules: masteryRule (the pure rule), masteryService (Mastery Bridge),
                      progressReport (pure dashboard rules), progressService, contentService, adminService,
-                     studentService, bundleService, mediaStore (upload type check + saving)
+                     studentService, bundleService, mediaStore (upload type check + saving), autoSeed,
+                     storage/ (MediaStorage interface: localStorage, cloudinaryStorage)
     sync/            POST /api/sync: sessions, answers and AAC sentences from the tablet
     models/          roles, request schemas (auth, student settings, content, admin)
   tests/             API and rule tests (Vitest + Supertest, own throwaway database)
@@ -184,7 +212,8 @@ comes from the verified token.
 
 - Cards, units, folders, voice packs and accounts are seeded from `backend/prisma/seed-data/*.json`; no card is in
   code.
-- A teacher's new card is a `Card` row plus files in `backend/media/uploads/`, and a recording is an `AudioClip` in
+- A teacher's new card is a `Card` row plus uploaded files (`backend/media/uploads/` locally, Cloudinary in
+  production), and a recording is an `AudioClip` in
   the `en-default` / `ms-default` voice pack. The tablet gets both through the normal child bundle.
 - **Uploads are checked by their bytes, not their name** (`backend/src/services/mediaStore.ts`): only JPG, PNG and
   WebP pictures and WebM, Ogg, MP4/M4A, WAV and MP3 recordings, 5 MB per file. The server picks the file name (a
@@ -197,6 +226,11 @@ comes from the verified token.
 - Every request body is validated with zod (`backend/src/models/*Schemas.ts`); unknown fields are refused.
 - Frontend route guards (`frontend/src/app/RequireRole.tsx`) keep each role on its own screens; the backend chain is
   the real enforcement.
+- Production secrets (JWT secret, database URLs, Cloudinary keys) live only in Render's environment settings. With
+  `NODE_ENV=production` the server refuses to start with a missing or development JWT secret, no database URL or
+  missing Cloudinary keys (`backend/src/config.ts`).
+- Cloudinary uploads and deletes are signed on the server; the browser never sees the API secret, and the server
+  chooses every file's name. Render serves everything over HTTPS (needed for the service worker and the microphone).
 
 ## Two design modes
 

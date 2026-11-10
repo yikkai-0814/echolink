@@ -1,6 +1,7 @@
 # Development notes
 
-Practical notes for the team: content and media, Bahasa Melayu recordings, ports, and tooling quirks.
+Practical notes for the team: content and media, Bahasa Melayu recordings, the database schema, ports, and tooling
+quirks. Deploying to Render: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Contents
 
@@ -8,6 +9,7 @@ Practical notes for the team: content and media, Bahasa Melayu recordings, ports
 - [Pictures and recordings](#pictures-and-recordings)
 - [Bahasa Melayu recordings](#bahasa-melayu-recordings)
 - [Symbols and licences](#symbols-and-licences)
+- [Changing the database schema](#changing-the-database-schema)
 - [Notes for teammates](#notes-for-teammates)
 
 ## Commands
@@ -20,6 +22,10 @@ Practical notes for the team: content and media, Bahasa Melayu recordings, ports
 | `npm run preview:https` | the same on `https://<laptop-LAN-IP>:4443`, see [TABLET_SETUP.md](TABLET_SETUP.md) |
 | `npm run db:reset` | wipes the database and re-seeds it (repeat the demo from the start) |
 | `npm test`, `npm run typecheck` | all tests, TypeScript, see [TESTING.md](TESTING.md) |
+| `npm run build:prod`, `npm run start:prod` | what Render runs: build everything, then migrate PostgreSQL and start (needs the production variables). Not for the laptop: it switches the Prisma client to PostgreSQL. If you ran it, stop `npm run dev` and run `npx prisma generate` in `backend/` to switch back |
+| `npm run db:schema:postgres -w backend` | regenerates `prisma/postgres/schema.prisma` from `prisma/schema.prisma` |
+| `npm run test:postgres -w backend` | the backend tests on PostgreSQL (`TEST_DATABASE_URL`, wiped), see [DEPLOYMENT.md](DEPLOYMENT.md#running-the-tests-on-postgresql) |
+| `npm run db:reset:prod -w backend` | empties the production database, see [DEPLOYMENT.md](DEPLOYMENT.md#resetting-the-production-data) |
 | `npm run assets:symbols -w backend` | re-downloads the pinned ARASAAC pictograms (PNG checks first) |
 | `npm run assets:images -w backend` | placeholder pictures for cards without one |
 | `npm run assets:audio -w backend` | placeholder English audio (Windows text-to-speech) |
@@ -74,6 +80,37 @@ Government of Aragón and were created by Sergio Palao for ARASAAC (https://aras
 - **Exception:** *soy milk* has no matching pictogram, so it keeps an EchoLink placeholder (`soy-milk.svg`).
 - **The "More" card** uses ARASAAC #5508, the general "more" (a big group next to a small one), instead of the earlier
   spoon-and-bowl picture, which read as "more food".
+
+## Changing the database schema
+
+There are two databases: **SQLite** in development and tests, **PostgreSQL** in production. Prisma fixes the database
+type per schema file, so there are two schema files and two migration folders:
+
+| | SQLite | PostgreSQL |
+|---|---|---|
+| Schema | `backend/prisma/schema.prisma` (**edit this one**) | `backend/prisma/postgres/schema.prisma` (generated, don't edit) |
+| Migrations | `backend/prisma/migrations/` | `backend/prisma/postgres/migrations/` |
+
+The models are identical; only the `datasource` block differs. To change the schema (from `backend/`):
+
+1. Edit `prisma/schema.prisma`.
+2. SQLite migration: `npx prisma migrate dev --name <what-changed>` (stop `npm run dev` first on Windows).
+3. Regenerate the PostgreSQL schema: `npm run db:schema:postgres`.
+4. PostgreSQL migration: compare the previous PostgreSQL schema (from git) with the new one. No database needed:
+
+   ```bash
+   git show HEAD:backend/prisma/postgres/schema.prisma > old-postgres.prisma
+   mkdir prisma/postgres/migrations/<yyyymmddhhmmss>_<what-changed>
+   npx prisma migrate diff --from-schema-datamodel old-postgres.prisma      --to-schema-datamodel prisma/postgres/schema.prisma --script      > prisma/postgres/migrations/<yyyymmddhhmmss>_<what-changed>/migration.sql
+   rm old-postgres.prisma
+   ```
+
+   Read the SQL before committing (a renamed column shows up as drop + add: edit it into a rename, or data is lost).
+5. `npm test` (includes a check that the two schema files match), then commit all of it. Render applies the new
+   PostgreSQL migration on the next deploy (`prisma migrate deploy`), keeping the data.
+
+If step 3 is forgotten, the test suite and the Render build both fail with "prisma/postgres/schema.prisma is out of
+date".
 
 ## Notes for teammates
 

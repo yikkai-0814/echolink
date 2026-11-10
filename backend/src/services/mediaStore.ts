@@ -1,18 +1,18 @@
 /**
- * Saves uploaded pictures and recordings into media/uploads/.
+ * Checks and saves uploaded pictures and recordings. Where they are kept
+ * (local disk or Cloudinary) is decided by the storage provider
+ * (services/storage/mediaStorage.ts); this file only decides WHAT is allowed.
  *
  * Security (Proposal Section 2): the browser's file name and MIME type are
  * NOT trusted. The type is decided from the file's first bytes ("magic
  * numbers"), and only a short list of picture and audio formats is accepted.
  * The server picks the file name (random UUID) and extension itself, so an
  * upload can never be saved as .html/.svg/.js and served back as a page
- * (no stored cross-site scripting through /media).
+ * (no stored cross-site scripting).
  */
 import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { config } from '../config';
 import { HttpError } from '../middleware/errorHandler';
+import { getStorage } from './storage/mediaStorage';
 
 export type MediaKind = 'image' | 'audio';
 
@@ -39,19 +39,26 @@ export function sniffMedia(bytes: Buffer, kind: MediaKind): string | null {
   return null;
 }
 
-/** Checks and saves one upload. Returns its public URL, e.g. /media/uploads/<uuid>.png */
+/**
+ * Checks and saves one upload. Returns its public URL, e.g.
+ * /media/uploads/<uuid>.png (local) or https://res.cloudinary.com/... (cloud).
+ */
 export async function saveUpload(file: Express.Multer.File, kind: MediaKind): Promise<string> {
   const ext = sniffMedia(file.buffer, kind);
   if (!ext) {
     throw new HttpError(400, kind === 'image' ? 'Please choose a JPG, PNG or WebP picture' : 'That recording could not be read');
   }
-  return saveFile(file.buffer, ext);
+  return getStorage().save(file.buffer, randomUUID(), ext, kind);
 }
 
-/** Saves bytes the server made itself (e.g. a generated avatar). */
-export async function saveFile(data: Buffer | string, ext: string): Promise<string> {
-  await mkdir(config.uploadsDir, { recursive: true });
-  const name = `${randomUUID()}.${ext}`;
-  await writeFile(join(config.uploadsDir, name), data);
-  return `/media/uploads/${name}`;
+/** Saves the placeholder avatar the server generates itself (SVG from a fixed template). */
+export async function saveGeneratedSvg(svg: string): Promise<string> {
+  return getStorage().save(Buffer.from(svg, 'utf8'), randomUUID(), 'svg', 'generated-svg');
+}
+
+/** Deletes an uploaded file that is no longer used. Seeded /media files are never touched. */
+export async function removeUpload(url: string | null | undefined): Promise<void> {
+  if (!url) return;
+  const storage = getStorage();
+  if (storage.owns(url)) await storage.remove(url);
 }

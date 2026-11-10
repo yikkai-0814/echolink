@@ -14,15 +14,12 @@
  * Changing the recordings of an EXISTING card is limited to the teacher who
  * created it, or an admin (it would change the card for every child).
  */
-import { unlink } from 'node:fs/promises';
-import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { prisma } from '../db';
-import { config } from '../config';
 import { HttpError } from '../middleware/errorHandler';
 import type { AuthUser } from '../models/roles';
 import type { CreateCard } from '../models/contentSchemas';
-import { saveUpload, sniffMedia } from './mediaStore';
+import { removeUpload, saveUpload, sniffMedia } from './mediaStore';
 
 type Lang = 'en' | 'ms';
 type ClipKind = 'word' | 'prompt';
@@ -105,12 +102,6 @@ async function voicePackFor(language: Lang) {
     (await prisma.voicePack.findUnique({ where: { key } })) ??
     prisma.voicePack.create({ data: { key, language, name: language === 'ms' ? 'Bahasa Melayu' : 'English' } })
   );
-}
-
-/** Delete a file we stored earlier (only ever inside the uploads folder). */
-async function removeUpload(url: string | null | undefined) {
-  if (!url?.startsWith('/media/uploads/')) return; // seeded media is never deleted
-  await unlink(join(config.uploadsDir, url.slice('/media/uploads/'.length))).catch(() => {});
 }
 
 /** Add or replace one recording for a card in the default voice pack of `language`. */

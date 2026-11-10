@@ -1,8 +1,10 @@
 // EchoLink data model.
 //
 // Notes for the report:
-// - SQLite is used in development. Switching to PostgreSQL only needs the
-//   `provider` below changed and DATABASE_URL updated.
+// - Two databases, one data model: SQLite here (development and tests) and
+//   PostgreSQL in production (Neon). prisma/postgres/schema.prisma is GENERATED
+//   from this file (npm run db:schema:postgres -w backend); only the
+//   datasource block differs. Each database has its own migrations folder.
 // - "Enum-like" fields (role, status, kind, ...) are stored as String so the
 //   same schema works on both databases. Allowed values are listed in comments
 //   and enforced by zod schemas in src/models/.

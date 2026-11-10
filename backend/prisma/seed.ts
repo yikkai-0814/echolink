@@ -7,17 +7,16 @@
  * Run with `npm run db:seed` (or automatically by `npm run setup` / `db:reset`).
  * The tests call seedDatabase() directly against a separate test database.
  */
-import 'dotenv/config';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { PrismaClient } from '@prisma/client';
+import { join } from 'node:path';
+import type { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { computeSessionStars } from '../src/services/starRules';
+import { backendRoot } from '../src/config';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const dataDir = join(here, 'seed-data');
-const mediaDir = join(here, '..', 'media');
+// From backendRoot (not this file's folder), so it also works inside the bundled server.
+const dataDir = join(backendRoot, 'prisma', 'seed-data');
+const mediaDir = join(backendRoot, 'media');
 
 const readJson = <T>(file: string): T => JSON.parse(readFileSync(join(dataDir, file), 'utf8')) as T;
 
@@ -246,20 +245,4 @@ export async function seedDatabase(prisma: PrismaClient, options: { demoMode: bo
   }
 
   return { cards: allCards.length, clips: clipCount, students: users.students.length };
-}
-
-// Run directly: `tsx prisma/seed.ts`
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const prisma = new PrismaClient();
-  const demoMode = (process.env.DEMO_MODE ?? 'true') === 'true';
-  seedDatabase(prisma, { demoMode })
-    .then((r) => {
-      console.log(`Seeded ${r.cards} cards, ${r.clips} audio clips, ${r.students} students (DEMO_MODE=${demoMode}).`);
-      if (r.clips === 0) console.log('No audio files found: run `npm run assets:audio -w backend` (Windows) to generate placeholders.');
-    })
-    .catch((err) => {
-      console.error(err);
-      process.exitCode = 1;
-    })
-    .finally(() => prisma.$disconnect());
 }
