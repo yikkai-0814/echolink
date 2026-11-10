@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { api, ApiError } from '../../services/apiClient';
 import { Field, Notice, Panel, buttonClass, inputClass } from '../../components/staffUi';
 import { PhotoPicker } from '../content/PhotoPicker';
+import { ChildAvatar } from '../../components/ChildAvatar';
 import type { StudentSummary } from '../profile/studentTypes';
 import type { Teacher } from './TeachersPanel';
 
@@ -72,7 +73,7 @@ export function StudentsPanel({ students, teachers, onChanged }: { students: Stu
               <tr key={s.id} className="border-t border-calm-line">
                 <td className="py-2 pr-3">
                   <div className="flex items-center gap-3">
-                    <img src={s.avatarUrl ?? ''} alt="" className="h-10 w-10 rounded-full bg-calm-bg" />
+                    <ChildAvatar id={s.id} avatarUrl={s.avatarUrl} className="h-10 w-10" />
                     <Link to={`/teacher/students/${s.id}`} className="font-medium underline-offset-4 hover:underline">
                       {s.name}
                     </Link>

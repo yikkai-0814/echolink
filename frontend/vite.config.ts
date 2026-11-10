@@ -67,6 +67,11 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+          // Only the Latin fonts (English + Bahasa Melayu): the browser never needs the
+          // Cyrillic/Vietnamese/italic files, so the tablet doesn't download them for offline.
+          // The staff charts library is not precached either: the staff portal is online
+          // only, and child tablets should not download it for offline use.
+          globIgnores: ['**/*-cyrillic*', '**/*-vietnamese*', '**/*-greek*', '**/*italic*', '**/charts-*.js'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//, /^\/media\//],
           cleanupOutdatedCaches: true,

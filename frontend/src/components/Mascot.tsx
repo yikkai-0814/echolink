@@ -2,7 +2,7 @@
  * "Echo", EchoLink's mascot: an original, simple, round bird.
  *
  * Design rules (low sensory load):
- * - shown ONLY on the child home screen and the "All done" screen
+ * - shown ONLY on the picture login card and the "All done" screen
  * - static: it never moves, blinks or talks on its own
  * - soft pastel colours, closed smiling eyes (no staring eye contact),
  *   one clear outline colour, no text

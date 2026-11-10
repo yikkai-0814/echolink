@@ -4,7 +4,7 @@
  */
 export function ProgressBar({ total, done }: { total: number; done: number }) {
   return (
-    <div className="flex w-full max-w-md gap-2" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+    <div className="flex w-full min-w-24 max-w-md gap-2" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
       {Array.from({ length: total }, (_, i) => (
         <span
           key={i}

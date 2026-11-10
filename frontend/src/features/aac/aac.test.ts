@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CardData } from '../../services/childBundle';
 import { boardFolders, pageCount, pageSlots, parseGrid } from './boardLayout';
-import { STRIP_SLOTS, addToStrip, removeLast, sentenceText, type StripItem } from './sentence';
+import { STRIP_SLOTS, addToStrip, removeItem, removeLast, sentenceText, type StripItem } from './sentence';
 
 const card = (key: string, folderId: string | null = 'food', label = key): CardData => ({
   id: `id-${key}`,
@@ -93,5 +93,13 @@ describe('sentence strip', () => {
     const strip = removeLast(addToStrip(addToStrip([], iWant), card('water')));
     expect(sentenceText(strip)).toBe('I want');
     expect(removeLast([])).toEqual([]);
+  });
+
+  it('removes one chosen chip (its x button), even when the same card is there twice', () => {
+    let strip = addToStrip(addToStrip(addToStrip([], iWant), card('more')), card('more'));
+    strip = removeItem(strip, strip[1].key);
+    expect(sentenceText(strip)).toBe('I want more');
+    expect(strip).toHaveLength(2);
+    expect(removeItem(strip, -1)).toEqual(strip); // unknown key: nothing changes
   });
 });

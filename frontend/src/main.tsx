@@ -1,6 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
+// Self-hosted fonts (offline, no font CDN): Nunito for child screens, Inter for the staff portal.
+import '@fontsource-variable/nunito';
+import '@fontsource-variable/inter';
 import './components/theme.css';
 import { AuthProvider } from './app/AuthProvider';
 import { router } from './app/router';

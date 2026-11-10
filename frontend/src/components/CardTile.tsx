@@ -58,10 +58,10 @@ export function CardTile({ card, onTap, showLabel = true, state = 'idle', motion
         />
         {showLabel && (
           <span
-            className="text-center text-xl font-semibold leading-tight text-calm-ink"
+            className={`text-center font-extrabold leading-tight text-calm-ink ${fill ? '' : 'text-3xl'}`}
             // fill: the label scales with the tile (cqw = % of the tile's width),
             // so small tiles keep most of their space for the picture.
-            style={fill ? { fontSize: 'clamp(0.875rem, 15cqw, 1.25rem)' } : undefined}
+            style={fill ? { fontSize: 'clamp(1rem, 14cqw, 1.75rem)' } : undefined}
           >
             {card.label}
           </span>

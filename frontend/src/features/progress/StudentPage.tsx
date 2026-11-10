@@ -1,5 +1,6 @@
 /**
- * One student in the teacher portal (/teacher/students/:id), in three tabs:
+ * One student in the teacher portal (/teacher/students/:id): a profile
+ * header (picture, name, teacher, units, stars), then three tabs:
  *   Progress  - Teacher Dashboard report (Module 8)
  *   Settings  - sensory settings + learning units (Modules 5 and 6)
  *   Board     - cards on the communication board (Module 2)
@@ -12,6 +13,8 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../../services/apiClient';
 import { StaffLayout } from '../../components/StaffLayout';
 import { StarIcon } from '../../components/icons';
+import { ChildAvatar } from '../../components/ChildAvatar';
+import { markRefreshed } from '../../services/staffLive';
 import { useLibrary } from '../content/useLibrary';
 import { SettingsForm } from '../profile/SettingsForm';
 import { UnitAssignment } from '../profile/UnitAssignment';
@@ -21,7 +24,7 @@ import { ProgressReport } from './ProgressReport';
 
 const TABS = [
   { id: 'progress', label: 'Progress' },
-  { id: 'settings', label: 'Settings & units' },
+  { id: 'settings', label: 'Settings' },
   { id: 'board', label: 'Board' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
@@ -35,7 +38,7 @@ export function StudentPage() {
   const { library } = useLibrary();
 
   const load = useCallback(() => {
-    api.get<StudentDetail>(`/students/${id}`).then(setStudent, (e) =>
+    api.get<StudentDetail>(`/students/${id}`).then((s) => (setStudent(s), markRefreshed()), (e) =>
       setError(e instanceof ApiError && e.status === 404 ? 'This student was not found, or is not one of your students.' : (e as Error).message),
     );
   }, [id]);
@@ -45,8 +48,8 @@ export function StudentPage() {
     return (
       <StaffLayout title="Student">
         <p className="text-calm-muted">{error}</p>
-        <Link to="/teacher" className="mt-4 inline-block text-calm-accent underline">
-          Back to my students
+        <Link to="/teacher/students" className="mt-4 inline-block text-calm-accent underline">
+          Back to students
         </Link>
       </StaffLayout>
     );
@@ -58,23 +61,51 @@ export function StudentPage() {
     );
 
   return (
-    <StaffLayout title={student.name}>
-      <div className="-mt-3 mb-6 flex flex-wrap items-center gap-4">
-        <img src={student.avatarUrl ?? ''} alt="" className="h-16 w-16 rounded-full bg-calm-bg" />
-        <div className="flex-1 text-sm text-calm-muted">
-          <p>Teacher: {student.teacher?.name ?? 'not assigned'}</p>
-          <p>Units: {student.units.length ? student.units.map((u) => u.nameEn).join(', ') : 'none yet'}</p>
-          {!student.active && <p className="font-medium text-calm-ink">This account is deactivated.</p>}
-        </div>
-        <p className="flex items-center gap-1 rounded-full bg-calm-butter px-3 py-1" title="Stars earned in all sessions">
-          <StarIcon /> <span className="text-lg font-medium">{student.starTotal}</span>
-        </p>
-        <Link to="/teacher" className="text-sm text-calm-accent underline-offset-4 hover:underline">
+    <StaffLayout
+      title={student.name}
+      subtitle={
+        <Link to="/teacher/students" className="hover:underline">
           ← All students
         </Link>
-      </div>
+      }
+    >
+      {/* Profile header */}
+      <section className="mb-6 flex flex-wrap items-center gap-5 rounded-tile border border-calm-line bg-calm-surface p-5 shadow-soft">
+        <ChildAvatar id={student.id} avatarUrl={student.avatarUrl} className="h-20 w-20" />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-2xl font-semibold tracking-tight">{student.name}</h2>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${student.active ? 'bg-ok-soft text-ok' : 'bg-calm-bg text-calm-muted'}`}>
+              {student.active ? 'Active' : 'Deactivated'}
+            </span>
+          </div>
+          <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+            <div className="flex gap-1">
+              <dt className="text-calm-muted">Teacher</dt>
+              <dd className="font-medium">{student.teacher?.name ?? 'Not assigned'}</dd>
+            </div>
+            <div className="flex gap-1">
+              <dt className="text-calm-muted">Units</dt>
+              <dd className="font-medium">{student.units.length ? student.units.map((u) => u.nameEn).join(', ') : 'None yet'}</dd>
+            </div>
+            <div className="flex gap-1">
+              <dt className="text-calm-muted">Language</dt>
+              <dd className="font-medium">{student.settings.language === 'ms' ? 'Bahasa Melayu' : 'English'}</dd>
+            </div>
+            <div className="flex gap-1">
+              <dt className="text-calm-muted">Board</dt>
+              <dd className="font-medium">{student.settings.boardGrid.replace('x', ' × ')}</dd>
+            </div>
+          </dl>
+        </div>
+        <div className="flex items-center gap-2 rounded-lg bg-warn-soft px-4 py-2" title="Stars earned in all sessions">
+          <StarIcon className="h-6 w-6 text-calm-star" />
+          <span className="text-2xl font-semibold tabular-nums">{student.starTotal}</span>
+          <span className="text-sm text-calm-muted">stars</span>
+        </div>
+      </section>
 
-      <div role="tablist" aria-label="Student sections" className="mb-6 inline-flex gap-1 rounded-xl bg-calm-surface p-1 shadow-soft">
+      <div role="tablist" aria-label="Student sections" className="mb-6 flex gap-6 border-b border-calm-line">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -82,7 +113,9 @@ export function StudentPage() {
             type="button"
             aria-selected={tab === t.id}
             onClick={() => setParams({ tab: t.id }, { replace: true })}
-            className={`min-h-11 rounded-lg px-4 ${tab === t.id ? 'bg-calm-accent font-semibold text-white' : 'text-calm-ink'}`}
+            className={`-mb-px min-h-11 border-b-2 px-1 text-sm font-medium ${
+              tab === t.id ? 'border-calm-accent text-accent-strong' : 'border-transparent text-calm-muted hover:text-calm-ink'
+            }`}
           >
             {t.label}
           </button>

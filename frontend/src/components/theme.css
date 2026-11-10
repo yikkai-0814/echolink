@@ -1,5 +1,15 @@
 /*
- * EchoLink theme: child-friendly but calm (Usability & Low Sensory Load).
+ * EchoLink theme, in two design modes for two very different user groups:
+ *
+ * 1. CHILD screens (default): calm, minimal, low-stimulation. Rounded
+ *    friendly font (Nunito), warm pastels, big targets, no hover effects.
+ * 2. STAFF portal (.staff-theme, set by StaffLayout / StaffLogin): a clean
+ *    SaaS dashboard. The SAME token names are re-defined inside .staff-theme
+ *    with a neutral palette, tighter radii and the Inter font, so every staff
+ *    component switches look without touching the child screens.
+ *
+ * Fonts are self-hosted (@fontsource, imported in main.tsx), so they work
+ * offline and no request goes to a font CDN.
  *
  * Colour
  * - Warm pastels for surfaces, one deep ink colour for text. Measured WCAG
@@ -56,7 +66,16 @@
   --shadow-soft: 0 6px 18px -6px rgb(120 90 60 / 0.18), 0 2px 4px rgb(120 90 60 / 0.05);
   --shadow-lifted: 0 10px 24px -8px rgb(120 90 60 / 0.25);
 
-  --font-sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Nunito Variable', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-staff: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Staff portal extras (status colours never appear on child screens). */
+  --color-accent-strong: #335b84;
+  --color-accent-soft: #e9f0f7;
+  --color-ok: #2e6b4a;
+  --color-ok-soft: #e5f4ec;
+  --color-warn: #7a4f00;
+  --color-warn-soft: #fff4d9;
 
   --animate-calm-bounce: calm-bounce 360ms ease-out;
   --animate-calm-sway: calm-sway 700ms ease-in-out;
@@ -96,6 +115,44 @@
       opacity: 1;
       transform: none;
     }
+  }
+}
+
+/*
+ * Staff portal palette. Measured WCAG contrast (normal text needs 4.5:1):
+ *   ink #22252b on white 15.4:1, on page #f6f5f3 14.1:1
+ *   muted #5d6470 on white 6.0:1, on page 5.5:1
+ *   white on accent #41709f 5.2:1; accent text on white 5.2:1
+ *   accent-strong #335b84 on accent-soft #e9f0f7 6.2:1 (active nav item)
+ *   ok #2e6b4a on ok-soft #e5f4ec 5.6:1; warn #7a4f00 on warn-soft #fff4d9 6.5:1
+ *   chart marks: accent #41709f on white 5.2:1 (graphics need 3:1)
+ */
+.staff-theme {
+  --color-calm-bg: #f6f5f3;
+  --color-calm-surface: #ffffff;
+  --color-calm-line: #e6e3de;
+  --color-calm-ink: #22252b;
+  --color-calm-muted: #5d6470;
+  --color-calm-sky: #e9f0f7;
+  --color-calm-mint: #e5f4ec;
+  --color-calm-peach: #fdeee2;
+  --color-calm-butter: #fff4d9;
+  --color-calm-lavender: #efedf6;
+  --radius-tile: 0.875rem;
+  --radius-big: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.07);
+  --shadow-lifted: 0 4px 12px -2px rgb(16 24 40 / 0.1), 0 2px 4px rgb(16 24 40 / 0.06);
+  font-family: var(--font-staff);
+  background: var(--color-calm-bg);
+  color: var(--color-calm-ink);
+  /* Staff use mouse and keyboard too: normal text selection is fine here. */
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
   }
 }
 

@@ -10,10 +10,12 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { api } from '../../services/apiClient';
-import { Panel, Segmented } from '../../components/staffUi';
+import { Panel, Segmented, StatCard } from '../../components/staffUi';
+import { markRefreshed } from '../../services/staffLive';
+import { SessionAccuracyChart, type SessionPoint } from './charts';
 import { StarIcon } from '../../components/icons';
 import { Meter } from './Meter';
-import { NO_DATA, dateTime, pct, seconds, sortWords, type WordSort } from './progressFormat';
+import { dateTime, pct, seconds, sortWords, type WordSort } from './progressFormat';
 import type { ProgressReport as Report } from './progressTypes';
 
 type Period = 7 | 30 | 0; // 0 = all time
@@ -40,6 +42,7 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
           setReport(r);
           setError(null);
           setUpdatedAt(new Date());
+          markRefreshed(r.sessions[0]?.startedAt);
         })
         .catch((e: Error) => current && setError(e.message));
     void load();
@@ -83,13 +86,21 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
       </div>
 
       {/* Headline numbers */}
-      <ul className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <Tile label="First-try accuracy" value={pct(s.accuracy)} detail={`${s.firstTryCorrect} of ${s.answers} answers`} />
-        <Tile label="Learning sessions" value={String(s.sessions)} detail={`${s.completedSessions} finished`} />
-        <Tile label="Answers needing a hint" value={String(s.hinted)} detail={s.answers ? `${pct(s.hinted / s.answers)} of answers` : 'no answers yet'} />
-        <Tile label="Median response time" value={seconds(s.medianResponseMs)} detail="end of prompt → first tap" />
-        <Tile label="Sentences spoken" value={String(s.sentences)} detail={`${s.multiWordSentences} with 2+ words`} />
+      <ul className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+        <li><StatCard label="First-try accuracy" value={pct(s.accuracy)} detail={`${s.firstTryCorrect} of ${s.answers} answers`} /></li>
+        <li><StatCard label="Learning sessions" value={String(s.sessions)} detail={`${s.completedSessions} finished`} /></li>
+        <li><StatCard label="Needed a hint" value={String(s.hinted)} detail={s.answers ? `${pct(s.hinted / s.answers)} of answers` : 'no answers yet'} /></li>
+        <li><StatCard label="Median response" value={seconds(s.medianResponseMs)} detail="end of prompt → first tap" /></li>
+        <li><StatCard label="Sentences spoken" value={String(s.sentences)} detail={`${s.multiWordSentences} with 2+ words`} /></li>
       </ul>
+
+      <Panel title="First-try accuracy per session" description={`Oldest to newest. The line marks ${studentName}'s mastery threshold. Hover a point for details.`}>
+        {report.sessions.length === 0 ? (
+          <Empty>No sessions in this period yet.</Empty>
+        ) : (
+          <SessionAccuracyChart threshold={threshold} data={sessionPoints(report)} />
+        )}
+      </Panel>
 
       <Panel
         title="Accuracy per word"
@@ -252,14 +263,14 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
   );
 }
 
-function Tile({ label, value, detail }: { label: string; value: string; detail: string }) {
-  return (
-    <li className="rounded-tile bg-calm-surface p-4 shadow-soft">
-      <p className="text-sm text-calm-muted">{label}</p>
-      <p className={`mt-1 text-3xl font-semibold ${value === NO_DATA ? 'text-calm-muted' : ''}`}>{value}</p>
-      <p className="mt-1 text-xs text-calm-muted">{detail}</p>
-    </li>
-  );
+const sessionLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+
+/** Chart points: answered sessions, oldest first (the report lists newest first). */
+function sessionPoints(report: Report): SessionPoint[] {
+  return [...report.sessions]
+    .filter((x) => x.answered > 0)
+    .reverse()
+    .map((x) => ({ label: sessionLabel.format(new Date(x.startedAt)), unit: x.unitName, accuracy: x.firstTryCorrect / x.answered, firstTry: x.firstTryCorrect, answered: x.answered }));
 }
 
 function Empty({ children }: { children: ReactNode }) {

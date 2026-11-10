@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../services/apiClient';
+import { markRefreshed } from '../../services/staffLive';
 import { StaffLayout } from '../../components/StaffLayout';
 import type { StudentSummary } from '../profile/studentTypes';
 import { TeachersPanel, type Teacher } from './TeachersPanel';
@@ -22,6 +23,7 @@ export function AdminHome() {
       const [t, s] = await Promise.all([api.get<Teacher[]>('/admin/teachers'), api.get<StudentSummary[]>('/students')]);
       setTeachers(t);
       setStudents(s);
+      markRefreshed();
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -33,7 +35,7 @@ export function AdminHome() {
   }, [reload]);
 
   return (
-    <StaffLayout title="User management">
+    <StaffLayout title="User management" subtitle="Teacher accounts and student enrolment">
       {error && <p className="mb-4 text-calm-muted">{error}</p>}
       {teachers && students ? (
         <>

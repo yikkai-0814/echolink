@@ -1,5 +1,7 @@
 /**
- * Stars earned in this session, top right of the learning screen.
+ * Stars earned in THIS session, on the learning screen. Labelled "This
+ * session" and drawn differently from the star total in the top bar (white
+ * with an outline instead of a filled pill), so the two are never confused.
  * The newest star bounces once (no sparkle, no sound of its own).
  * Fixed width, so the count changing never shifts the layout.
  */
@@ -7,11 +9,18 @@ import { StarIcon } from '../../components/icons';
 
 export function StarTray({ count }: { count: number }) {
   return (
-    <div className="flex h-touch min-w-36 items-center justify-center gap-2 rounded-full bg-calm-butter px-4 shadow-soft" aria-label={`${count} stars`}>
-      <span key={count} className={count > 0 ? 'animate-calm-bounce' : ''}>
-        <StarIcon className="h-9 w-9 text-calm-star" />
+    <div
+      role="img"
+      aria-label={`${count} stars this session`}
+      className="flex h-20 min-w-40 shrink-0 flex-col items-center justify-center rounded-tile border-2 border-calm-star/60 bg-calm-surface px-4"
+    >
+      <span className="text-sm font-bold uppercase tracking-wide text-calm-muted">This session</span>
+      <span className="flex items-center gap-2">
+        <span key={count} className={count > 0 ? 'animate-calm-bounce' : ''}>
+          <StarIcon className="h-8 w-8 text-calm-star" />
+        </span>
+        <span className="w-8 text-2xl font-extrabold tabular-nums">{count}</span>
       </span>
-      <span className="w-8 text-2xl font-bold tabular-nums">{count}</span>
     </div>
   );
 }

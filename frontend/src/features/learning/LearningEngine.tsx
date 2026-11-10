@@ -23,7 +23,8 @@ import type { UnitData } from '../../services/childBundle';
 import { CalmButton } from '../../components/CalmButton';
 import { HoldButton } from '../../components/HoldButton';
 import { ProgressBar } from '../../components/ProgressBar';
-import { HomeIcon, SpeakerIcon } from '../../components/icons';
+import { HomeIcon, ReplayIcon, SpeakerIcon, TalkIcon } from '../../components/icons';
+import { ChildTopBar } from '../../components/ChildTopBar';
 import { StarTray } from '../rewards/StarTray';
 import { AllDone } from '../rewards/AllDone';
 import { SESSION_COMPLETE_BONUS } from '../rewards/starRules';
@@ -191,34 +192,49 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
   const speakAllDone = useCallback(() => void playPhrase('all_done'), [playPhrase]);
 
   // ------------------------------------------------------------------ views
+  // Every view has the child top bar; the "hold for home" button is always
+  // in the same corner.
+
+  const homeButton = <HoldButton onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-7 w-7" />} />;
+  const talkSwitch = (
+    <CalmButton
+      variant="soft"
+      label="Talk"
+      onTap={() => {
+        audioService.stopVoice();
+        navigate('/child/talk');
+      }}
+      className="flex h-16 items-center gap-2 rounded-full! px-5! text-2xl! font-extrabold!"
+    >
+      <TalkIcon className="h-9 w-9" />
+      Talk
+    </CalmButton>
+  );
 
   if (questions.length === 0) {
     return (
-      <Centered>
-        <p className="text-2xl">There are no cards in this lesson yet.</p>
-        <CalmButton variant="soft" onTap={goHome}>
-          Home
-        </CalmButton>
-      </Centered>
+      <Screen top={<ChildTopBar start={homeButton} end={talkSwitch} />}>
+        <p className="text-3xl font-bold">There are no cards in this lesson yet.</p>
+      </Screen>
     );
   }
 
-  if (phase === 'done') return <AllDone stars={stars} onHome={goHome} speak={speakAllDone} />;
+  if (phase === 'done') return <AllDone stars={stars} onHome={goHome} speak={speakAllDone} top={<ChildTopBar start={homeButton} end={talkSwitch} />} />;
 
   if (phase === 'preparing') {
     return (
-      <Centered>
-        <p className="text-2xl text-calm-muted">Getting ready…</p>
-      </Centered>
+      <Screen top={<ChildTopBar start={homeButton} />}>
+        <p className="text-3xl font-bold text-calm-muted">Getting ready…</p>
+      </Screen>
     );
   }
 
   if (phase === 'ready') {
     return (
-      <Centered>
+      <Screen top={<ChildTopBar start={homeButton} />}>
         <CalmButton
           variant="soft"
-          className="h-40 w-64 text-3xl"
+          className="h-44 w-72 rounded-big! bg-calm-mint! text-5xl! font-extrabold!"
           onTap={() => {
             audioService.unlock();
             begin();
@@ -226,34 +242,53 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
         >
           Start
         </CalmButton>
-      </Centered>
+      </Screen>
     );
   }
 
   const Activity = activity.Component;
+  const task = Math.min(index + 1, questions.length);
   return (
-    <div className="flex min-h-full flex-col">
-      <header className="grid grid-cols-[auto_1fr_auto] items-center gap-4 px-6 py-4">
-        <HoldButton onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-7 w-7" />} />
-        <div className="flex justify-center">
-          <ProgressBar total={questions.length} done={index} />
+    <div className="flex h-full flex-col">
+      <ChildTopBar
+        start={homeButton}
+        center={
+          <div className="flex w-full max-w-sm items-center gap-4">
+            <ProgressBar total={questions.length} done={index} />
+            <span className="shrink-0 text-2xl font-extrabold tabular-nums">
+              Task {task} of {questions.length}
+            </span>
+          </div>
+        }
+        end={talkSwitch}
+      />
+
+      {/* Prompt panel: what to find, and a big labelled Replay button. */}
+      <section className="mx-auto flex w-full max-w-5xl items-center gap-4 px-6">
+        <div className="flex min-h-24 flex-1 items-center gap-4 rounded-big bg-calm-butter/70 px-6 py-3">
+          <SpeakerIcon className="h-12 w-12 shrink-0" />
+          {/* The word as text only when the child's labels are on. */}
+          <p className="min-w-0 flex-1 truncate text-4xl font-extrabold">{settings.labelsOn ? activity.promptFor(questions[index]).text : ''}</p>
+          <CalmButton variant="soft" onTap={() => void playPrompt()} label="Replay" className="flex h-18 shrink-0 items-center gap-3 rounded-full! bg-calm-surface! px-7! text-2xl! font-extrabold!">
+            <ReplayIcon className="h-9 w-9" />
+            Replay
+          </CalmButton>
         </div>
         <StarTray count={stars} />
-      </header>
+      </section>
 
-      <div className="flex justify-center py-2">
-        <CalmButton variant="soft" onTap={() => void playPrompt()} label="Listen again" className="h-24 w-24 rounded-full! bg-calm-butter!">
-          <SpeakerIcon className="mx-auto h-12 w-12" />
-        </CalmButton>
-      </div>
-
-      <main className="flex flex-1 items-center pb-10">
+      <main className="flex min-h-0 flex-1 items-center justify-center px-6 py-6">
         <Activity key={index} question={questions[index]} {...questionProps} />
       </main>
     </div>
   );
 }
 
-function Centered({ children }: { children: React.ReactNode }) {
-  return <div className="flex min-h-full flex-col items-center justify-center gap-6 px-6">{children}</div>;
+function Screen({ top, children }: { top: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="flex h-full flex-col">
+      {top}
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6">{children}</div>
+    </div>
+  );
 }

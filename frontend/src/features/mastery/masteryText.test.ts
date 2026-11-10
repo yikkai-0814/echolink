@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evidenceText, suggestionHeadline, suggestionQuestion, type Suggestion } from './masteryText';
+import { evidenceText, suggestionHeadline, suggestionQuestion, type Suggestion, shortEvidence } from './masteryText';
 
 const apple: Suggestion = {
   id: 's1',
@@ -20,5 +20,12 @@ describe('mastery suggestion wording', () => {
   it('counts answers when a card was asked more than once per session', () => {
     const e = { sessionIds: ['a', 'b', 'c'], answers: 5, firstTryCorrect: 4, accuracy: 0.8, threshold: 0.8 };
     expect(evidenceText(e)).toBe('correct on the first try in 4 of 5 answers over the last 3 sessions (80%, threshold 80%)');
+  });
+});
+
+describe('short evidence on the approval card', () => {
+  it('says how many answers were right on the first try', () => {
+    expect(shortEvidence({ sessionIds: ['a', 'b', 'c'], answers: 3, firstTryCorrect: 3, accuracy: 1, threshold: 0.8 })).toBe('3 of 3 first try');
+    expect(shortEvidence({ sessionIds: ['a', 'b', 'c'], answers: 5, firstTryCorrect: 4, accuracy: 0.8, threshold: 0.8 })).toBe('4 of 5 first try');
   });
 });

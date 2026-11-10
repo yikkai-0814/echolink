@@ -6,6 +6,7 @@
  * - the core row, the unlocked board cards and the board folders
  * - the voice pack for the child's language (audio URLs + TTS fallback texts)
  * - a scripted session plan (only in DEMO_MODE)
+ * - the child's own star total (Rewards; shown in the child's top bar)
  *
  * Labels and audio are already resolved for the child's language, so the
  * tablet doesn't need to know about voice packs. One payload is also what the
@@ -89,17 +90,20 @@ export async function getChildBundle(studentId: string) {
     Object.entries(phraseTexts).map(([key, text]) => [key, { text, audioUrl: phraseAudio.get(key) ?? null }]),
   );
 
-  const [coreCards, folders, scriptedPlans] = await Promise.all([
+  const [coreCards, folders, scriptedPlans, stars] = await Promise.all([
     prisma.card.findMany({ where: { isCore: true }, orderBy: { coreOrder: 'asc' } }),
     prisma.boardFolder.findMany({ orderBy: { sortOrder: 'asc' } }),
     config.demoMode
       ? prisma.scriptedPlan.findMany({ where: { studentId, consumedAt: null } })
       : Promise.resolve([]),
+    // Same sum as the teacher sees (studentService.starTotals): only this child's sessions.
+    prisma.learningSession.aggregate({ where: { studentId }, _sum: { starsEarned: true } }),
   ]);
 
   const { user, assignments, unlockedCards, userId: _u, teacherId: _t, ...settings } = profile;
   return {
     student: user,
+    starTotal: stars._sum.starsEarned ?? 0,
     settings: { ...settings, language: lang },
     units: assignments.map(({ unit }) => ({
       id: unit.id,

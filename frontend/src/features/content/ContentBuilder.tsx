@@ -18,7 +18,7 @@ export function ContentBuilder() {
   const refresh = () => void reload();
 
   return (
-    <StaffLayout title="Content builder">
+    <StaffLayout title="Content library" subtitle="Cards, units and recordings shared by all teachers">
       {error && <p className="mb-4 text-calm-muted">{error}</p>}
       {!library && !error && <p className="text-calm-muted">Loading…</p>}
       {library && (

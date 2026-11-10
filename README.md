@@ -3,7 +3,7 @@
 A calm vocabulary learning and picture communication (AAC) prototype for children with ASD at PPDK USM.
 Source of truth: `../EchoLink_Final_Proposal.md`.
 
-> **Status:** all five phases are done: (a) setup + auth + seed data, (b) learning engine + activity plug-ins,
+> **Status:** all phases are done, plus a UI redesign in [two design modes](#two-design-modes-phase-f): (a) setup + auth + seed data, (b) learning engine + activity plug-ins,
 > (c) Mastery Bridge + AAC board, (d) teacher dashboard + content builder + admin, (e) offline storage + sync queue
 > + PWA + HTTPS preview. Start with the [demo walkthrough](#demo-walkthrough-proposal-section-5) and the
 > [quality-attribute evidence](#quality-attributes-where-they-are-implemented).
@@ -25,6 +25,52 @@ the tablet (child) and a laptop or private window (teacher).
 | 4. Mastery Bridge | *All done* (4 of 5 first try). Teacher dashboard: *"Adam has mastered 'apple' … Add 'apple' to Adam's Food & Drinks board?"* → **Approve**. | [Mastery Bridge](#try-the-mastery-bridge-and-the-communication-board-proposal-section-5-steps-45) |
 | 5. Communicate | Tablet: Home → Talk. Apple is in *Food & Drinks*. Tap **I want** + **apple** and the strip → *"I want apple"*. | [Board](#try-the-mastery-bridge-and-the-communication-board-proposal-section-5-steps-45) |
 | 6. Offline | Tablet into **Airplane Mode**. Tap **I want** + **water** + strip: the recording plays at once; under *Hold to log out* the home screen says *"Offline · 1 saved on this tablet"*. Wi-Fi back on → *"All saved"*, and the teacher's *Progress* tab shows the sentence within 15 s. | [Offline mode](#try-offline-mode-proposal-section-5-step-6) |
+
+## Two design modes (phase f)
+
+The UI has two looks for two very different user groups. Behaviour, the API and the mastery rule did not change
+in this phase, with one exception: the child's bundle (`GET /api/me/bundle`) now includes `starTotal`, the child's
+own star total, so it can be shown in the child top bar.
+
+**Child screens: calm.** Nunito font, the warm calm palette, no hover effects, no looping animation, no charts.
+
+- Every child screen has the same top bar: picture, name and star total (`components/ChildTopBar.tsx`). The
+  hold-for-home and hold-to-log-out buttons keep their filling ring.
+- A child without a photo gets an illustrated animal, chosen from their id so it never changes
+  (`components/avatarChoice.ts`, `AnimalAvatar.tsx`). The login tiles show no stars: the screen is public, and stars
+  are a personal reward, not a score to compare.
+- Learn: "Task X of 5", a prompt panel with a labelled Replay button, stars labelled "This session", a quick switch
+  to Talk, bigger cards. The word is shown as text only when the child's labels are on.
+- Talk: strip chips with a remove button each, Clear and Speak, a "Core words" panel, folder tabs with icons in a
+  column beside a bigger grid. Empty slots keep every position fixed.
+- The chip's remove button is 48 px, the one target under the 64 px rule, so six chips fit in the strip.
+- The unit picker's Home is now the same hold button as on the other child screens.
+
+**Teacher and admin portal: SaaS dashboard.** Inter font and a neutral palette. The same token names are redefined
+inside `.staff-theme` (`components/theme.css`), so staff components changed look without touching child screens.
+
+- Sidebar (Dashboard, Students, Content library, Reports, Admin) with the user and Log out at the bottom; it becomes
+  an icon rail below 1024 px.
+- The top bar says when the screen last got data ("Live · 14:32") and when this browser is offline. It does not
+  claim "all tablets synced": the server cannot see records still waiting on a tablet. Each tablet shows that itself.
+- Dashboard: summary cards, first-try accuracy per day and sessions per day (Recharts, each with a table view), the
+  approval queue as rich cards (Approve / Keep practising), and a recent activity feed.
+- Students: a table with search and sortable columns. Reports: one row per student for a period, printable.
+- The class figures are computed in the browser from the existing per-student report
+  (`features/progress/classOverview.ts`): 2 requests per student, and each report lists the latest 20 sessions and
+  50 sentences, so "this week" and the 4-week trend count at most those.
+- Staff pages load as separate chunks (lazy routes), and the charts library is not precached, so a child's tablet
+  never downloads it.
+
+**Measured** (Chrome, built app, 1024×768, 1180×820 and 1280×800): no horizontal scrolling on any screen; layout
+shift 0.000 on child screens (≤ 0.005 on a first login while the font loads) and ≤ 0.06 on staff pages while data
+loads; tap→audio 0.4–2.0 ms and tap→screen 8.2–12.0 ms on Learn and Talk (target < 100 ms); 2×2 board cards 182 px
+on an iPad (164 px before). Contrast ratios of the new staff colours are listed in the `theme.css` header; all pass
+WCAG AA.
+
+**Open choice:** the "More" core card still uses the spoon-and-bowl pictogram (ARASAAC #26913). More general
+options: #5508 "more" (recommended), #32769 "add", #32753 "I want more". Changing it is one line in
+`backend/prisma/seed-data/cards.json` plus `npm run assets:symbols -w backend`.
 
 ## Try the learning engine (Proposal Section 5, steps 2–3)
 
@@ -110,7 +156,7 @@ three tabs:
   directly** (for example a photo of the child's own things). New cards always go at the end, so known cards never
   move. Adding a card that is waiting in the approval queue approves it at the same time.
 
-**Content builder** (Module 6, *Content builder* in the menu):
+**Content builder** (Module 6, *Content library* in the menu):
 
 1. **New card:** choose or take a photo (big camera photos are scaled to 800 px), type the name (English, and
    Bahasa Melayu if you have it), pick the board folder and, optionally, a unit. Then **Record** the word and the
@@ -364,6 +410,9 @@ npm test
   - an invalid record (400) is parked without blocking the others
   - parked after 20 refusals, never deleted
   - one upload at a time
+- `frontend/src/features/progress/classOverview.test.ts`: the dashboard figures (week starts Monday, pooled first-try
+  accuracy, daily trend with gaps, sessions per day, activity feed wording) and the Students table search and sort.
+- `frontend/src/components/avatar.test.ts`: photo or animal, and the same animal for the same child every time.
 - `frontend/src/features/progress/progress.test.ts`: "no data" shows as "–", rounding, and "needs practice first"
   ordering.
 
@@ -394,7 +443,8 @@ frontend/src/
     aac/             CommunicationBoard, SentenceStrip, boardLayout (positions), sentence (strip logic),
                      BoardEditor (teacher adds / removes board cards)
     mastery/         ApprovalQueue (Teacher Dashboard), masteryText (suggestion wording)
-    progress/        TeacherDashboard, StudentPage (tabs), ProgressReport, Meter, progressFormat
+    progress/        TeacherDashboard, StudentsPage, ReportsPage, StudentPage (tabs), ProgressReport, charts
+                     (Recharts), classOverview (class figures), Meter, progressFormat
     profile/         SettingsForm + settingsRules (sensory settings), UnitAssignment
     content/         ContentBuilder: CardForm, UnitForm, CardLibrary, VoiceRecorder + useVoiceRecorder
                      (MediaRecorder), PhotoPicker + photo (resize), recording (formats)
@@ -479,7 +529,7 @@ Fix these before the final demo.
     `backend/media/audio/ms-default/` with the names in that folder's `README.txt`. At minimum the five core-row
     words, plus `word-<cardKey>` for every card on the BM demo board (Siti: `water`, `orange-juice`) and the two
     phrases. Then run `npm run db:reset`.
-  - **Fix in the app (since phase d, no files or reset needed):** log in as the admin → *Content builder* → *Card
+  - **Fix in the app (since phase d, no files or reset needed):** log in as the admin → *Content library* → *Card
     library* → **Record voice** on each core card (and Siti's board words) → *Bahasa Melayu* → Record → Save. Tablets
     use the recording the next time they load the card. Recordings made this way live in the database and
     `backend/media/uploads/` (not in git), so `npm run db:reset` forgets them (the files stay in `uploads/` but are no

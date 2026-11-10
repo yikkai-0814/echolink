@@ -1,6 +1,11 @@
 /**
- * Student Picture Login (Proposal Module 4): the child taps their own photo.
- * No typing, no password. Staff use the small link at the bottom.
+ * Student Picture Login (Proposal Module 4): the child taps their own photo
+ * (or their own illustrated animal). No typing, no password. Staff use the
+ * small link under the card.
+ *
+ * One centred card: Echo, the question, a short subtitle and big picture
+ * tiles. No star counts here: this screen is public, and stars are a
+ * personal reward, not something to compare (Proposal Module 7).
  */
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
@@ -9,6 +14,8 @@ import { useCalmTap } from '../../components/useCalmTap';
 import { useAuth } from '../../app/AuthProvider';
 import { homeFor } from '../../app/RequireRole';
 import { SymbolCredit } from '../../components/SymbolCredit';
+import { ChildAvatar } from '../../components/ChildAvatar';
+import { Mascot } from '../../components/Mascot';
 import { applyUpdateAtSafePoint } from '../../services/pwa';
 
 interface Avatar {
@@ -23,10 +30,10 @@ function AvatarTile({ avatar, onChoose }: { avatar: Avatar; onChoose: (a: Avatar
     <button
       type="button"
       {...tap}
-      className="flex w-44 flex-col items-center gap-3 rounded-big bg-calm-surface p-5 shadow-soft active:shadow-none"
+      className="flex w-56 flex-col items-center gap-3 rounded-big bg-calm-bg p-5 active:shadow-none"
     >
-      <img src={avatar.avatarUrl ?? ''} alt="" className="h-32 w-32 rounded-full bg-calm-lavender" draggable={false} />
-      <span className="text-2xl font-semibold">{avatar.firstName}</span>
+      <ChildAvatar id={avatar.id} avatarUrl={avatar.avatarUrl} className="h-40 w-40 shadow-soft" />
+      <span className="text-3xl font-extrabold">{avatar.firstName}</span>
     </button>
   );
 }
@@ -58,18 +65,26 @@ export function PictureLogin() {
   };
 
   return (
-    <div className="flex min-h-full flex-col items-center justify-between px-6 py-10">
-      <h1 className="text-3xl font-semibold text-calm-ink">Who is here today?</h1>
+    <div className="flex min-h-full flex-col items-center justify-center gap-4 px-6 py-8">
+      <section className="flex w-full max-w-4xl flex-col items-center gap-6 rounded-big bg-calm-surface px-8 py-8 shadow-soft">
+        <div className="flex items-center gap-4">
+          <Mascot size={88} />
+          <div>
+            <h1 className="text-4xl font-extrabold text-calm-ink">Who is here today?</h1>
+            <p className="mt-1 text-2xl font-semibold text-calm-muted">Tap your picture to start</p>
+          </div>
+        </div>
 
-      <div className="flex flex-wrap justify-center gap-6">
-        {avatars?.map((a) => <AvatarTile key={a.id} avatar={a} onChoose={choose} />)}
-        {/* Fixed-height placeholder while loading, so the layout doesn't jump. */}
-        {!avatars && !problem && <div className="h-56" aria-hidden />}
-      </div>
+        <div className="flex flex-wrap justify-center gap-6">
+          {avatars?.map((a) => <AvatarTile key={a.id} avatar={a} onChoose={choose} />)}
+          {/* Fixed-height placeholder while loading, so the layout doesn't jump. */}
+          {!avatars && !problem && <div className="h-60" aria-hidden />}
+        </div>
+        {problem && <p className="text-xl text-calm-muted">{problem}</p>}
+      </section>
 
-      <div className="flex flex-col items-center gap-3">
-        {problem && <p className="text-lg text-calm-muted">{problem}</p>}
-        <Link to="/staff/login" className="rounded-lg px-4 py-3 text-sm text-calm-muted underline-offset-4 hover:underline">
+      <div className="flex flex-col items-center gap-1">
+        <Link to="/staff/login" className="rounded-lg px-4 py-3 text-sm text-calm-muted underline underline-offset-4">
           Teacher / Admin login
         </Link>
         <SymbolCredit />

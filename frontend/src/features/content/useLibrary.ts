@@ -1,6 +1,7 @@
 /** Loads the shared card library (units, folders, cards). */
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../services/apiClient';
+import { markRefreshed } from '../../services/staffLive';
 import type { Library } from './contentTypes';
 
 export function useLibrary() {
@@ -10,6 +11,7 @@ export function useLibrary() {
   const reload = useCallback(async () => {
     try {
       setLibrary(await api.get<Library>('/content/library'));
+      markRefreshed();
       setError(null);
     } catch (e) {
       setError((e as Error).message);

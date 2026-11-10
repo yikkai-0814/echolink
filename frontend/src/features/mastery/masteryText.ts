@@ -44,3 +44,8 @@ export function suggestionQuestion(s: Suggestion): string {
   const board = s.folderName ? `${s.folderName} board` : 'board';
   return `Add “${s.card.label}” to ${s.student.name}’s ${board}?`;
 }
+
+/** Short evidence for the rich approval card, e.g. "3 of 3 first try". */
+export function shortEvidence(e: MasteryEvidence): string {
+  return `${e.firstTryCorrect} of ${e.answers} first try`;
+}

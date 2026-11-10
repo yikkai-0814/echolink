@@ -1,11 +1,13 @@
 /**
- * Teacher / Admin password login (Proposal Module 4).
+ * Teacher / Admin password login (Proposal Module 4), in the staff portal
+ * style: a brand panel and the sign-in form.
  */
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/AuthProvider';
 import { homeFor } from '../../app/RequireRole';
 import { ApiError } from '../../services/apiClient';
+import { Mascot } from '../../components/Mascot';
 
 export function StaffLogin() {
   const { user, loginStaff } = useAuth();
@@ -31,38 +33,56 @@ export function StaffLogin() {
     }
   };
 
-  const field = 'min-h-touch w-full rounded-xl border border-calm-line bg-calm-surface px-4 text-lg';
+  const field = 'min-h-11 w-full rounded-lg border border-calm-line bg-calm-surface px-3 text-base';
 
   return (
-    <div className="flex min-h-full items-center justify-center px-6">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-big bg-calm-surface p-8 shadow-soft">
-        <h1 className="text-2xl font-semibold">Teacher / Admin login</h1>
-        <label className="block space-y-1">
-          <span className="text-sm text-calm-muted">Email</span>
-          <input className={field} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </label>
-        <label className="block space-y-1">
-          <span className="text-sm text-calm-muted">Password</span>
-          <input
-            className={field}
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
-        {/* Reserved line so an error message doesn't push the button down. */}
-        <p className="min-h-6 text-sm text-calm-muted" role="alert">
-          {error}
-        </p>
-        <button type="submit" disabled={busy} className="min-h-touch w-full rounded-tile bg-calm-accent text-lg font-semibold text-white shadow-soft disabled:opacity-60">
-          {busy ? 'Logging in…' : 'Log in'}
-        </button>
-        <Link to="/" className="block text-center text-sm text-calm-muted">
-          Back to picture login
-        </Link>
-      </form>
+    <div className="staff-theme flex min-h-full items-center justify-center px-6 py-10">
+      <div className="grid w-full max-w-4xl overflow-hidden rounded-big border border-calm-line bg-calm-surface shadow-lifted md:grid-cols-2">
+        {/* Brand side */}
+        <div className="hidden flex-col justify-between bg-accent-soft p-10 md:flex">
+          <div className="flex items-center gap-2">
+            <Mascot size={40} />
+            <span className="text-xl font-bold tracking-tight text-accent-strong">EchoLink</span>
+          </div>
+          <div>
+            <p className="text-2xl font-semibold leading-snug tracking-tight">Learn a word, then use it to communicate.</p>
+            <p className="mt-3 text-sm text-calm-muted">Teacher and admin portal: progress, mastery approvals, content and accounts.</p>
+          </div>
+          <p className="text-xs text-calm-muted">PPDK USM prototype</p>
+        </div>
+
+        <form onSubmit={submit} className="space-y-4 p-8 md:p-10">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
+            <p className="mt-1 text-sm text-calm-muted">Teachers and administrators</p>
+          </div>
+          <label className="block space-y-1">
+            <span className="text-sm font-medium">Email</span>
+            <input className={field} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-sm font-medium">Password</span>
+            <input
+              className={field}
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </label>
+          {/* Reserved line so an error message doesn't push the button down. */}
+          <p className="min-h-6 text-sm text-calm-muted" role="alert">
+            {error}
+          </p>
+          <button type="submit" disabled={busy} className="min-h-11 w-full rounded-lg bg-calm-accent text-base font-semibold text-white shadow-soft hover:bg-accent-strong disabled:opacity-60">
+            {busy ? 'Logging in…' : 'Log in'}
+          </button>
+          <Link to="/" className="block text-center text-sm text-calm-muted hover:text-calm-ink">
+            Back to picture login
+          </Link>
+        </form>
+      </div>
     </div>
   );
 }

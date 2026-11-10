@@ -6,19 +6,19 @@
 import type { ReactNode } from 'react';
 
 export const buttonClass = {
-  primary: 'min-h-11 rounded-xl bg-calm-accent px-5 font-semibold text-white shadow-soft disabled:opacity-50',
-  secondary: 'min-h-11 rounded-xl border border-calm-line bg-calm-surface px-4 text-calm-ink disabled:opacity-50',
-  quiet: 'min-h-11 rounded-xl px-3 text-calm-muted underline-offset-4 hover:underline disabled:opacity-50',
+  primary: 'min-h-10 rounded-lg bg-calm-accent px-4 text-sm font-semibold text-white shadow-soft hover:bg-accent-strong disabled:opacity-50',
+  secondary: 'min-h-10 rounded-lg border border-calm-line bg-calm-surface px-4 text-sm font-medium text-calm-ink shadow-soft hover:bg-calm-bg disabled:opacity-50',
+  quiet: 'min-h-10 rounded-lg px-3 text-sm text-calm-muted underline-offset-4 hover:text-calm-ink hover:underline disabled:opacity-50',
 };
 
-export const inputClass = 'min-h-11 w-full rounded-xl border border-calm-line bg-calm-surface px-3 text-base';
+export const inputClass = 'min-h-10 w-full rounded-lg border border-calm-line bg-calm-surface px-3 text-sm';
 
 export function Panel({ title, description, actions, children }: { title: string; description?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   return (
-    <section className="mb-8 rounded-tile bg-calm-surface p-5 shadow-soft">
+    <section className="mb-6 rounded-tile border border-calm-line bg-calm-surface p-5 shadow-soft">
       <div className="mb-4 flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-semibold">{title}</h2>
+          <h2 className="text-base font-semibold">{title}</h2>
           {description && <p className="mt-1 text-sm text-calm-muted">{description}</p>}
         </div>
         {actions}
@@ -63,14 +63,14 @@ export function Segmented<T extends string | number>({
   return (
     <fieldset>
       <legend className="mb-1 text-sm font-medium">{label}</legend>
-      <div className="inline-flex flex-wrap gap-1 rounded-xl bg-calm-bg p-1">
+      <div className="inline-flex flex-wrap gap-1 rounded-lg border border-calm-line bg-calm-bg p-1">
         {options.map((o) => (
           <button
             key={String(o.value)}
             type="button"
             aria-pressed={o.value === value}
             onClick={() => onChange(o.value)}
-            className={`min-h-10 rounded-lg px-4 ${o.value === value ? 'bg-calm-accent font-semibold text-white' : 'text-calm-ink'}`}
+            className={`min-h-9 rounded-md px-3 text-sm ${o.value === value ? 'bg-calm-surface font-semibold text-calm-ink shadow-soft ring-1 ring-calm-line' : 'text-calm-muted hover:text-calm-ink'}`}
           >
             {o.label}
           </button>
@@ -98,5 +98,20 @@ export function PlayButton({ url, label }: { url: string; label: string }) {
     <button type="button" className="rounded-lg bg-calm-sky px-2 py-1 text-sm" onClick={() => void new Audio(url).play()} aria-label={`Play ${label}`}>
       ▶ {label}
     </button>
+  );
+}
+
+/** A summary number on the dashboard: label, big value, one line of context. */
+export function StatCard({ label, value, detail, icon }: { label: string; value: string; detail?: ReactNode; icon?: ReactNode }) {
+  return (
+    <div className="rounded-tile border border-calm-line bg-calm-surface p-4 shadow-soft">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-medium text-calm-muted">{label}</p>
+        {icon && <span className="text-calm-muted">{icon}</span>}
+      </div>
+      <p className="mt-2 text-3xl font-semibold tracking-tight">{value}</p>
+      {/* Always two lines tall, so a note that wraps when data arrives never pushes the page down. */}
+      <p className="mt-1 line-clamp-2 min-h-[2lh] text-xs text-calm-muted">{detail}</p>
+    </div>
   );
 }

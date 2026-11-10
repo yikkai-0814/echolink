@@ -15,9 +15,10 @@ export function PictureMatching(props: QuestionProps<MatchingQuestion>) {
 
   return (
     <div
-      className="mx-auto grid w-full gap-6 px-4 sm:gap-8"
+      className="mx-auto grid w-full gap-6 sm:gap-8"
       // Fixed columns = fixed positions: cards never move during a question.
-      style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, maxWidth: `${n * 17}rem` }}
+      // Big cards: up to 21rem each, never taller than the space below the prompt.
+      style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, maxWidth: `min(${n * 21}rem, calc((100dvh - 15rem) * ${n} * 0.82))` }}
     >
       {question.choices.map((card) => (
         <CardTile

@@ -8,13 +8,20 @@
  *   /child/learn/:unitId   Receptive Learning Engine       CHILD
  *   /child/talk            communication board (AAC)       CHILD
  *   /teacher               dashboard + approval queue      TEACHER, ADMIN
+ *   /teacher/students      students table (search, sort)   TEACHER, ADMIN
  *   /teacher/students/:id  progress, settings, board       TEACHER (own students), ADMIN
- *   /teacher/content       content builder                 TEACHER, ADMIN
+ *   /teacher/content       content library / builder       TEACHER, ADMIN
+ *   /teacher/reports       printable class report          TEACHER, ADMIN
  *   /admin/*               user management                 ADMIN
  *
  * Every /child screen sits inside ProfileProvider, which loads the child's
  * bundle once and applies the sensory settings.
+ *
+ * Staff pages are loaded lazily (their own JS chunks, with the charts
+ * library), so a child's tablet never downloads or parses them to show the
+ * child screens.
  */
+import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
 import { RequireRole } from './RequireRole';
 import { ProfileProvider } from './ProfileProvider';
@@ -24,10 +31,16 @@ import { StaffLogin } from '../features/auth/StaffLogin';
 import { UnitPicker } from '../features/learning/UnitPicker';
 import { LearningEngine } from '../features/learning/LearningEngine';
 import { CommunicationBoard } from '../features/aac/CommunicationBoard';
-import { TeacherDashboard } from '../features/progress/TeacherDashboard';
-import { StudentPage } from '../features/progress/StudentPage';
-import { ContentBuilder } from '../features/content/ContentBuilder';
-import { AdminHome } from '../features/admin/AdminHome';
+
+const TeacherDashboard = lazy(() => import('../features/progress/TeacherDashboard').then((m) => ({ default: m.TeacherDashboard })));
+const StudentsPage = lazy(() => import('../features/progress/StudentsPage').then((m) => ({ default: m.StudentsPage })));
+const StudentPage = lazy(() => import('../features/progress/StudentPage').then((m) => ({ default: m.StudentPage })));
+const ReportsPage = lazy(() => import('../features/progress/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const ContentBuilder = lazy(() => import('../features/content/ContentBuilder').then((m) => ({ default: m.ContentBuilder })));
+const AdminHome = lazy(() => import('../features/admin/AdminHome').then((m) => ({ default: m.AdminHome })));
+
+/** While a staff page's code loads: the staff background, so nothing flashes. */
+const staff = (page: ReactNode) => <Suspense fallback={<div className="staff-theme min-h-full" />}>{page}</Suspense>;
 
 export const router = createBrowserRouter([
   { path: '/', element: <PictureLogin /> },
@@ -54,16 +67,18 @@ export const router = createBrowserRouter([
       </RequireRole>
     ),
     children: [
-      { index: true, element: <TeacherDashboard /> },
-      { path: 'students/:id', element: <StudentPage /> },
-      { path: 'content', element: <ContentBuilder /> },
+      { index: true, element: staff(<TeacherDashboard />) },
+      { path: 'students', element: staff(<StudentsPage />) },
+      { path: 'students/:id', element: staff(<StudentPage />) },
+      { path: 'content', element: staff(<ContentBuilder />) },
+      { path: 'reports', element: staff(<ReportsPage />) },
     ],
   },
   {
     path: '/admin',
     element: (
       <RequireRole roles={['ADMIN']}>
-        <AdminHome />
+        {staff(<AdminHome />)}
       </RequireRole>
     ),
   },

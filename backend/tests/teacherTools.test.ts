@@ -175,6 +175,12 @@ describe('progress report', () => {
     expect(res.body.aac.topCards[0]).toMatchObject({ label: 'water', count: 2 });
   });
 
+  it("gives the child their own star total, the same number the teacher sees", async () => {
+    const teacherView = (await api().get(`/api/students/${studentId}`)).body.starTotal;
+    expect(teacherView).toBeGreaterThan(0);
+    expect((await bundle()).starTotal).toBe(teacherView);
+  });
+
   it('filters by period (?days=)', async () => {
     await prisma.learningSession.updateMany({ where: { studentId }, data: { startedAt: new Date(Date.now() - 40 * 86_400_000) } });
     const recent = await api().get(`/api/students/${studentId}/progress?days=30`);

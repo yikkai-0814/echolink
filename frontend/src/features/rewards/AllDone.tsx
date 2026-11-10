@@ -1,9 +1,10 @@
 /**
  * The "All done" screen: a clear, calm end to every session.
- * Echo the mascot, the stars earned (shown once, no confetti), and one way
- * forward: Home. "All done!" is spoken once from the voice pack.
+ * The child top bar (with their star total), Echo the mascot, the stars
+ * earned in this session (shown once, no confetti), and one way forward:
+ * Home. "All done!" is spoken once from the voice pack.
  */
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Mascot } from '../../components/Mascot';
 import { CalmButton } from '../../components/CalmButton';
 import { StarIcon, HomeIcon } from '../../components/icons';
@@ -12,30 +13,38 @@ interface Props {
   stars: number;
   onHome(): void;
   speak(): void;
+  /** The child top bar. */
+  top: ReactNode;
 }
 
-export function AllDone({ stars, onHome, speak }: Props) {
+export function AllDone({ stars, onHome, speak, top }: Props) {
   // Speak once when the screen appears. (In dev, React StrictMode runs this
   // twice; the audio service's single voice channel keeps it to one phrase.)
   useEffect(() => speak(), [speak]);
 
   return (
-    <div className="flex min-h-full flex-col items-center justify-center gap-8 px-6 py-10">
-      <div className="animate-calm-appear">
-        <Mascot size={200} />
+    <div className="flex h-full flex-col">
+      {top}
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 pb-8">
+        <div className="animate-calm-appear">
+          <Mascot size={180} />
+        </div>
+        <h1 className="text-6xl font-extrabold">All done!</h1>
+        <div className="flex flex-col items-center gap-2 rounded-big bg-calm-surface px-8 py-4 shadow-soft">
+          <span className="text-lg font-bold uppercase tracking-wide text-calm-muted">This session</span>
+          <div className="flex max-w-xl flex-wrap justify-center gap-3" role="img" aria-label={`${stars} stars this session`}>
+            {Array.from({ length: stars }, (_, i) => (
+              <span key={i} className="animate-calm-appear" style={{ animationDelay: `${i * 120}ms` }}>
+                <StarIcon className="h-14 w-14 text-calm-star" />
+              </span>
+            ))}
+          </div>
+        </div>
+        <CalmButton variant="soft" onTap={onHome} className="flex items-center gap-3 px-12 py-5 text-3xl! font-extrabold!" label="Home">
+          <HomeIcon className="h-10 w-10" />
+          Home
+        </CalmButton>
       </div>
-      <h1 className="text-5xl font-bold">All done!</h1>
-      <div className="flex max-w-xl flex-wrap justify-center gap-3" aria-label={`${stars} stars`}>
-        {Array.from({ length: stars }, (_, i) => (
-          <span key={i} className="animate-calm-appear" style={{ animationDelay: `${i * 120}ms` }}>
-            <StarIcon className="h-14 w-14 text-calm-star" />
-          </span>
-        ))}
-      </div>
-      <CalmButton variant="soft" onTap={onHome} className="flex items-center gap-3 px-10 py-4 text-2xl!" label="Home">
-        <HomeIcon className="h-9 w-9" />
-        Home
-      </CalmButton>
     </div>
   );
 }

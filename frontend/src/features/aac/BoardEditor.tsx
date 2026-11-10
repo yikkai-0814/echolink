@@ -2,7 +2,7 @@
  * The teacher's view of a child's communication board (Proposal Module 2):
  *   - the cards on the board, per folder, in board order
  *   - add a card directly ("or the teacher has added directly"), e.g. a
- *     photo made in the Content builder
+ *     photo made in the Content library
  *   - take a card off the board
  *
  * New cards always go at the END of their folder, so cards the child knows

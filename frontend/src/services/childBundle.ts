@@ -53,6 +53,8 @@ export interface ScriptedQuestion {
 
 export interface ChildBundle {
   student: { id: string; name: string; avatarUrl: string | null };
+  /** The child's own star total (Rewards). Missing in bundles stored on the tablet before phase (f). */
+  starTotal?: number;
   settings: ChildSettings;
   units: UnitData[];
   coreCards: CardData[];

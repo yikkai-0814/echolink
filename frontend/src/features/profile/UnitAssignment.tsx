@@ -40,7 +40,7 @@ export function UnitAssignment({ student, library, onSaved }: { student: Student
   }
 
   return (
-    <Panel title="Learning units" description="The units this child can choose under Learn. New units are made in the Content builder.">
+    <Panel title="Learning units" description="The units this child can choose under Learn. New units are made in the Content library.">
       <ul className="grid gap-2 sm:grid-cols-2">
         {library.units.map((u) => (
           <li key={u.id}>

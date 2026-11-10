@@ -1,12 +1,13 @@
 /**
  * Expressive AAC Engine (Proposal Module 2): the child's communication board.
  *
- *   ┌ [home]  [ sentence strip .......... ] [say] [⌫] [clear] ┐
- *   │ [I want] [Help] [Toilet] [More] [Stop]   <- core row      │
- *   │ [Food & Drinks] ...                      <- folders       │
- *   │  ‹   [card] [card]                    ›  <- grid from the │
- *   │      [card] [    ]                       profile (2x2...) │
- *   └───────────────────────────────────────────────────────────┘
+ *   ┌ [home] (avatar) Adam ★12                      <- child top bar ┐
+ *   │ [ (I want x) (water x) [ ] [ ] [ ] [ ] ]  [Clear]  [Speak]      │
+ *   │ ┌ Core words ─────────────────────────────┐                     │
+ *   │ │ [I want] [Help] [Toilet] [More] [Stop]  │  <- fixed core row  │
+ *   │ [Food & Drinks]   ‹ [card] [card] ›           <- folder tabs   │
+ *   │ [School]            [card] [    ]                + grid (2x2..) │
+ *   └─────────────────────────────────────────────────────────────────┘
  *
  * - The core row is fixed: same five cards, same places, on every folder
  *   and every page (motor planning).
@@ -31,9 +32,10 @@ import { CardTile } from '../../components/CardTile';
 import { CalmButton } from '../../components/CalmButton';
 import { HoldButton } from '../../components/HoldButton';
 import { useCalmTap } from '../../components/useCalmTap';
-import { ChevronLeftIcon, ChevronRightIcon, HomeIcon } from '../../components/icons';
+import { ChevronLeftIcon, ChevronRightIcon, FOLDER_ICONS, FolderIcon, HomeIcon } from '../../components/icons';
+import { ChildTopBar } from '../../components/ChildTopBar';
 import { boardFolders, pageCount, pageSlots, parseGrid, type Grid } from './boardLayout';
-import { addToStrip, removeLast, sentenceText, type StripItem } from './sentence';
+import { addToStrip, removeItem, sentenceText, type StripItem } from './sentence';
 import { SentenceStrip } from './SentenceStrip';
 
 export function CommunicationBoard() {
@@ -116,86 +118,94 @@ export function CommunicationBoard() {
   }, [navigate]);
 
   return (
-    <div className="flex h-full flex-col gap-4 px-5 py-4">
-      <header className="flex items-center gap-3">
-        <HoldButton onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-7 w-7" />} />
+    <div className="flex h-full flex-col">
+      <ChildTopBar start={<HoldButton onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-7 w-7" />} />} />
+
+      <div className="flex min-h-0 flex-1 flex-col gap-3 px-5 pb-4">
         <SentenceStrip
           strip={strip}
           showLabels={settings.labelsOn}
           speaking={speaking}
           onSpeak={speakSentence}
-          onRemoveLast={() => setStrip(removeLast)}
+          onRemove={(key) => setStrip((s) => removeItem(s, key))}
           onClear={() => setStrip([])}
         />
-      </header>
 
-      {/* Core row: never moves. Ordered by coreOrder on the server. */}
-      <section aria-label="Core words" className="rounded-big bg-calm-butter/70 px-4 py-3">
-        <div className="mx-auto grid h-36 max-w-2xl grid-cols-5 grid-rows-1 gap-3">
-          {coreCards.map((card) => (
-            <CardTile
-              key={card.id}
-              card={card}
-              showLabel={settings.labelsOn}
-              onTap={(c, e) => tapCard(c, e.timeStamp)}
-              fill
-              className="h-full"
-              {...motionFor(card)}
-            />
-          ))}
+        {/* Core words: never move. Ordered by coreOrder on the server. */}
+        <section aria-labelledby="core-words" className="relative shrink-0 rounded-big bg-calm-butter/80 px-4 pt-4 pb-3 ring-2 ring-calm-star/40">
+          <h2 id="core-words" className="absolute -top-3 left-6 rounded-full bg-calm-butter px-3 text-base font-extrabold ring-2 ring-calm-star/40">
+            Core words
+          </h2>
+          <div className="mx-auto grid h-32 max-w-3xl grid-cols-5 grid-rows-1 gap-3">
+            {coreCards.map((card) => (
+              <CardTile
+                key={card.id}
+                card={card}
+                showLabel={settings.labelsOn}
+                onTap={(c, e) => tapCard(c, e.timeStamp)}
+                fill
+                className="h-full"
+                {...motionFor(card)}
+              />
+            ))}
+          </div>
+        </section>
+
+        <div className="flex min-h-0 flex-1 gap-4">
+          {/* Folder tabs in the fixed folder order, in a column beside the grid
+              (a landscape tablet has width to spare, not height). */}
+          <nav aria-label="Folders" className="flex w-48 shrink-0 flex-col gap-3 overflow-y-auto py-1">
+            {shelves.map((f) => (
+              <FolderTab
+                key={f.id}
+                name={f.name}
+                folderKey={folders.find((x) => x.id === f.id)?.key ?? ''}
+                selected={f.id === folder?.id}
+                onTap={() => {
+                  setFolderId(f.id);
+                  setPage(0);
+                }}
+              />
+            ))}
+          </nav>
+
+          {/* A size container: the grid below is sized from the space left here. */}
+          <main className="flex min-h-0 min-w-0 flex-1 items-center justify-center gap-4 [container-type:size]">
+            {folder ? (
+              <>
+                <PageButton direction="back" hidden={currentPage === 0} onTap={() => setPage(currentPage - 1)} />
+                <div className="grid gap-4" style={gridStyle(grid)}>
+                  {pageSlots(folder.cards, grid, currentPage).map((card, i) =>
+                    card ? (
+                      <CardTile
+                        key={card.id}
+                        card={card}
+                        showLabel={settings.labelsOn}
+                        onTap={(c, e) => tapCard(c, e.timeStamp)}
+                        fill
+                        className="h-full"
+                        {...motionFor(card)}
+                      />
+                    ) : (
+                      // Empty slot: keeps the grid's shape, so cards never shift.
+                      <span key={`empty-${i}`} aria-hidden className="rounded-tile border-2 border-dashed border-calm-line" />
+                    ),
+                  )}
+                </div>
+                <PageButton direction="next" hidden={currentPage >= pages - 1} onTap={() => setPage(currentPage + 1)} />
+              </>
+            ) : (
+              <p className="text-3xl font-bold text-calm-muted">Your teacher will add more pictures here.</p>
+            )}
+          </main>
         </div>
-      </section>
-
-      {/* Folder tabs, in the fixed folder order. */}
-      <nav aria-label="Folders" className="flex min-h-touch flex-wrap justify-center gap-3">
-        {shelves.map((f) => (
-          <FolderTab
-            key={f.id}
-            name={f.name}
-            selected={f.id === folder?.id}
-            onTap={() => {
-              setFolderId(f.id);
-              setPage(0);
-            }}
-          />
-        ))}
-      </nav>
-
-      {/* A size container: the grid below is sized from the space left here. */}
-      <main className="flex min-h-0 flex-1 items-center justify-center gap-4 [container-type:size]">
-        {folder ? (
-          <>
-            <PageButton direction="back" hidden={currentPage === 0} onTap={() => setPage(currentPage - 1)} />
-            <div className="grid gap-4" style={gridStyle(grid)}>
-              {pageSlots(folder.cards, grid, currentPage).map((card, i) =>
-                card ? (
-                  <CardTile
-                    key={card.id}
-                    card={card}
-                    showLabel={settings.labelsOn}
-                    onTap={(c, e) => tapCard(c, e.timeStamp)}
-                    fill
-                    className="h-full"
-                    {...motionFor(card)}
-                  />
-                ) : (
-                  // Empty slot: keeps the grid's shape, so cards never shift.
-                  <span key={`empty-${i}`} aria-hidden className="rounded-tile bg-calm-line/30" />
-                ),
-              )}
-            </div>
-            <PageButton direction="next" hidden={currentPage >= pages - 1} onTap={() => setPage(currentPage + 1)} />
-          </>
-        ) : (
-          <p className="text-2xl text-calm-muted">Your teacher will add more pictures here.</p>
-        )}
-      </main>
+      </div>
     </div>
   );
 }
 
 /**
- * Card size for the grid: as big as fits in the space below the folder tabs
+ * Card size for the grid: as big as fits in the space beside the folder tabs
  * (cqh/cqw = % of the <main> size container), never smaller than the 64 px
  * touch minimum. A tile is at most as wide as it is tall; the picture inside
  * shrinks to leave room for the label (CardTile `fill`). Sizes are fixed per
@@ -203,22 +213,25 @@ export function CommunicationBoard() {
  * 10rem = the two page buttons and their gaps.
  */
 function gridStyle({ rows, cols }: Grid): CSSProperties {
-  const rowHeight = `max(5rem, min(18rem, calc((100cqh - ${rows - 1}rem) / ${rows})))`;
-  const colWidth = `max(4rem, min(15rem, calc((100cqw - 10rem - ${cols - 1}rem) / ${cols}), ${rowHeight}))`;
+  const rowHeight = `max(5rem, min(22rem, calc((100cqh - ${rows - 1}rem) / ${rows})))`;
+  const colWidth = `max(4rem, min(20rem, calc((100cqw - 10rem - ${cols - 1}rem) / ${cols}), ${rowHeight}))`;
   return { gridTemplateColumns: `repeat(${cols}, ${colWidth})`, gridTemplateRows: `repeat(${rows}, ${rowHeight})` };
 }
 
-function FolderTab({ name, selected, onTap }: { name: string; selected: boolean; onTap(): void }) {
+/** A folder tab: its icon (chosen by the folder's key, which is data) and name. */
+function FolderTab({ name, folderKey, selected, onTap }: { name: string; folderKey: string; selected: boolean; onTap(): void }) {
   const tap = useCalmTap(onTap);
+  const Icon = FOLDER_ICONS[folderKey] ?? FolderIcon;
   return (
     <button
       type="button"
       {...tap}
       aria-pressed={selected}
-      className={`min-h-touch rounded-tile px-6 text-xl font-semibold ${
-        selected ? 'bg-calm-sky text-calm-ink shadow-soft' : 'border border-calm-line bg-calm-surface text-calm-muted'
+      className={`flex min-h-touch w-full shrink-0 items-center gap-3 rounded-tile px-4 py-2 text-left text-xl leading-tight font-extrabold ${
+        selected ? 'bg-calm-sky text-calm-ink shadow-soft ring-2 ring-calm-accent/40' : 'border-2 border-calm-line bg-calm-surface text-calm-muted'
       }`}
     >
+      <Icon className="h-8 w-8 shrink-0" />
       {name}
     </button>
   );

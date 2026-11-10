@@ -26,6 +26,11 @@ export function removeLast(strip: StripItem[]): StripItem[] {
   return strip.slice(0, -1);
 }
 
+/** Remove one chip (its small x button). The chips after it move up one place. */
+export function removeItem(strip: StripItem[], key: number): StripItem[] {
+  return strip.filter((i) => i.key !== key);
+}
+
 /** The sentence as text: "I want water". Saved with the record and used by TTS. */
 export function sentenceText(strip: StripItem[]): string {
   return strip.map((i) => i.card.label).join(' ');
