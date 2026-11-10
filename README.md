@@ -68,9 +68,10 @@ loads; tap→audio 0.4–2.0 ms and tap→screen 8.2–12.0 ms on Learn and Talk
 on an iPad (164 px before). Contrast ratios of the new staff colours are listed in the `theme.css` header; all pass
 WCAG AA.
 
-**Open choice:** the "More" core card still uses the spoon-and-bowl pictogram (ARASAAC #26913). More general
-options: #5508 "more" (recommended), #32769 "add", #32753 "I want more". Changing it is one line in
-`backend/prisma/seed-data/cards.json` plus `npm run assets:symbols -w backend`.
+**"More" core card:** now ARASAAC #5508, the general "more" (a big group next to a small one). The old
+spoon-and-bowl picture (#26913) read as "more food". The new file has its own name (`core-more-5508.png`): the
+service worker caches pictures by URL, so a new picture under the old name would never reach tablets that already
+have the old one.
 
 ## Try the learning engine (Proposal Section 5, steps 2–3)
 

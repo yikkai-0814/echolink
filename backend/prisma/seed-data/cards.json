@@ -4,7 +4,7 @@
     { "key": "core-i-want", "labelEn": "I want", "labelMs": "Saya mahu", "coreOrder": 1, "image": "core-i-want.png", "symbol": { "source": "arasaac", "id": 5441 } },
     { "key": "core-help", "labelEn": "Help", "labelMs": "Tolong", "coreOrder": 2, "image": "core-help.png", "symbol": { "source": "arasaac", "id": 32648 } },
     { "key": "core-toilet", "labelEn": "Toilet", "labelMs": "Tandas", "coreOrder": 3, "image": "core-toilet.png", "symbol": { "source": "arasaac", "id": 5921 } },
-    { "key": "core-more", "labelEn": "More", "labelMs": "Lagi", "coreOrder": 4, "image": "core-more.png", "symbol": { "source": "arasaac", "id": 26913 } },
+    { "key": "core-more", "labelEn": "More", "labelMs": "Lagi", "coreOrder": 4, "image": "core-more-5508.png", "symbol": { "source": "arasaac", "id": 5508 } },
     { "key": "core-stop", "labelEn": "Stop", "labelMs": "Berhenti", "coreOrder": 5, "image": "core-stop.png", "symbol": { "source": "arasaac", "id": 7196 } }
   ],
   "units": {
