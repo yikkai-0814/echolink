@@ -23,7 +23,7 @@ interface Props {
 export function ChildTopBar({ start, center, end, greeting = false }: Props) {
   const { student, starTotal } = useProfile().bundle;
   return (
-    <header className="flex h-24 shrink-0 items-center gap-4 px-5">
+    <header className="child-gutter flex h-24 shrink-0 items-center gap-4">
       {start}
       <div className="flex min-w-0 items-center gap-3">
         <ChildAvatar id={student.id} avatarUrl={student.avatarUrl} className="h-16 w-16 shadow-soft" />

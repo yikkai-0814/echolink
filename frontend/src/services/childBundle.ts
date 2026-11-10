@@ -30,6 +30,8 @@ export interface ChildSettings {
   matchingChoices: number;
   boardGrid: '2x2' | '2x3' | '3x3';
   labelsOn: boolean;
+  /** Calm hills and clouds on the home screen. Missing in bundles stored before it existed = on. */
+  backgroundPictures?: boolean;
   language: 'en' | 'ms';
   masteryThreshold: number;
 }

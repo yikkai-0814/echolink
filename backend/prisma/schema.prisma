@@ -41,18 +41,19 @@ model User {
 
 // Per-child Sensory Profile (Proposal Module 5). One row per CHILD user.
 model StudentProfile {
-  userId           String  @id
-  user             User    @relation("ProfileOwner", fields: [userId], references: [id], onDelete: Cascade)
-  teacherId        String?
-  teacher          User?   @relation("ProfileTeacher", fields: [teacherId], references: [id])
-  volume           Float   @default(0.5) // 0..1
-  maxVolume        Float   @default(0.8) // hard cap applied by the audio service
-  animationsOn     Boolean @default(true)
-  matchingChoices  Int     @default(3) // 2 | 3 | 4
-  boardGrid        String  @default("2x2") // "2x2" | "2x3" | "3x3"
-  labelsOn         Boolean @default(true)
-  language         String  @default("en") // "en" | "ms"
-  masteryThreshold Float   @default(0.8) // 0..1
+  userId             String  @id
+  user               User    @relation("ProfileOwner", fields: [userId], references: [id], onDelete: Cascade)
+  teacherId          String?
+  teacher            User?   @relation("ProfileTeacher", fields: [teacherId], references: [id])
+  volume             Float   @default(0.5) // 0..1
+  maxVolume          Float   @default(0.8) // hard cap applied by the audio service
+  animationsOn       Boolean @default(true)
+  matchingChoices    Int     @default(3) // 2 | 3 | 4
+  boardGrid          String  @default("2x2") // "2x2" | "2x3" | "3x3"
+  labelsOn           Boolean @default(true)
+  backgroundPictures Boolean @default(true) // calm hills + clouds on the child home screen
+  language           String  @default("en") // "en" | "ms"
+  masteryThreshold   Float   @default(0.8) // 0..1
 
   assignments   UnitAssignment[]
   unlockedCards UnlockedCard[]
@@ -76,11 +77,11 @@ model BoardFolder {
 
 // Learning units (vocabulary packs) used by the Receptive Learning Engine.
 model Unit {
-  id          String           @id @default(cuid())
-  key         String           @unique
+  id          String            @id @default(cuid())
+  key         String            @unique
   nameEn      String
   nameMs      String
-  sortOrder   Int              @default(0)
+  sortOrder   Int               @default(0)
   cards       Card[]
   assignments UnitAssignment[]
   sessions    LearningSession[]

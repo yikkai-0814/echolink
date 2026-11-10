@@ -9,6 +9,8 @@
  * Coming back here re-loads the child's bundle, so changes the teacher made
  * meanwhile (sensory settings, units, board cards) apply without logging out.
  * A small line under Log out tells adults whether all records are uploaded.
+ * With "Background pictures" on (sensory settings), soft clouds and hills sit
+ * at the edges only, never behind a tile or text (HomeBackground.tsx).
  */
 import { useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -18,6 +20,7 @@ import { useCalmTap } from '../components/useCalmTap';
 import { HoldButton } from '../components/HoldButton';
 import { ChildTopBar } from '../components/ChildTopBar';
 import { SyncStatusLine } from '../components/SyncStatusLine';
+import { HomeClouds, HomeHills } from '../components/HomeBackground';
 import { applyUpdateAtSafePoint } from '../services/pwa';
 import { LearnIllustration, TalkIllustration } from '../components/illustrations';
 import { audioService } from '../services/audioService';
@@ -49,11 +52,14 @@ export function ChildHome() {
   }, [refresh]);
 
   const units = bundle.units.filter((u) => u.cards.length > 0).map((u) => u.name);
+  // "Background pictures" sensory setting (default on; older stored bundles don't have it).
+  const scene = bundle.settings.backgroundPictures !== false;
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative flex h-full flex-col">
       <ChildTopBar
         greeting
+        center={scene ? <HomeClouds /> : undefined}
         end={
           <div className="flex flex-col items-end gap-1 pt-4">
             <HoldButton
@@ -70,7 +76,9 @@ export function ChildHome() {
           </div>
         }
       />
-      <main className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 grid-cols-2 gap-6 px-6 pt-2 pb-6">
+      {/* pb-16 keeps a strip under the tiles for the hills. It is kept with
+          the background off too, so the tiles never move when it is switched. */}
+      <main className="child-gutter mx-auto grid min-h-0 w-full max-w-6xl flex-1 grid-cols-2 gap-6 pt-2 pb-16">
         <BigChoice
           label="Learn"
           detail={units.length ? `Today: ${units.join(', ')}` : undefined}
@@ -91,6 +99,7 @@ export function ChildHome() {
           }}
         />
       </main>
+      {scene && <HomeHills className="absolute inset-x-0 bottom-0 h-14 w-full" />}
     </div>
   );
 }

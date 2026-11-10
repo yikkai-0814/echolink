@@ -21,6 +21,8 @@ const pictureMatching: ActivityPlugin<MatchingQuestion> = {
 
   promptFor: (q) => ({ url: q.target.promptAudioUrl, text: q.target.promptText }),
 
+  promptWord: (q) => q.target.label,
+
   Component: PictureMatching,
 
   score: firstTryAccuracy,

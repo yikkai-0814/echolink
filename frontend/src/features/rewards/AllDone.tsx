@@ -25,7 +25,7 @@ export function AllDone({ stars, onHome, speak, top }: Props) {
   return (
     <div className="flex h-full flex-col">
       {top}
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 pb-8">
+      <div className="child-gutter flex flex-1 flex-col items-center justify-center gap-6 pb-8">
         <div className="animate-calm-appear">
           <Mascot size={180} />
         </div>

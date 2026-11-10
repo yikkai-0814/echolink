@@ -9,6 +9,7 @@ const adam: ChildSettings = {
   matchingChoices: 3,
   boardGrid: '2x2',
   labelsOn: true,
+  backgroundPictures: true,
   language: 'en',
   masteryThreshold: 0.8,
 };
@@ -38,5 +39,11 @@ describe('sensory settings form', () => {
   it('drops fields that are not settings (the server would refuse them)', () => {
     const fromServer = { ...adam, userId: 'x', teacherId: 'y' } as ChildSettings;
     expect(Object.keys(pickSettings(fromServer)).sort()).toEqual(Object.keys(adam).sort());
+  });
+
+  it('treats a stored bundle from before "Background pictures" existed as on', () => {
+    const { backgroundPictures: _, ...old } = adam;
+    expect(pickSettings(old as ChildSettings).backgroundPictures).toBe(true);
+    expect(pickSettings({ ...adam, backgroundPictures: false }).backgroundPictures).toBe(false);
   });
 });

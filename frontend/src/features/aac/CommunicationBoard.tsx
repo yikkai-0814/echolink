@@ -121,7 +121,7 @@ export function CommunicationBoard() {
     <div className="flex h-full flex-col">
       <ChildTopBar start={<HoldButton onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-7 w-7" />} />} />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 px-5 pb-4">
+      <div className="child-gutter child-bottom flex min-h-0 flex-1 flex-col gap-3">
         <SentenceStrip
           strip={strip}
           showLabels={settings.labelsOn}
@@ -153,8 +153,10 @@ export function CommunicationBoard() {
 
         <div className="flex min-h-0 flex-1 gap-4">
           {/* Folder tabs in the fixed folder order, in a column beside the grid
-              (a landscape tablet has width to spare, not height). */}
-          <nav aria-label="Folders" className="flex w-48 shrink-0 flex-col gap-3 overflow-y-auto py-1">
+              (a landscape tablet has width to spare, not height). 16rem fits the
+              longest seeded name, "Makanan & Minuman", on one line; a longer name
+              a teacher adds wraps neatly inside its tab. */}
+          <nav aria-label="Folders" className="flex w-64 shrink-0 flex-col gap-3 overflow-y-auto py-1">
             {shelves.map((f) => (
               <FolderTab
                 key={f.id}
@@ -227,11 +229,11 @@ function FolderTab({ name, folderKey, selected, onTap }: { name: string; folderK
       type="button"
       {...tap}
       aria-pressed={selected}
-      className={`flex min-h-touch w-full shrink-0 items-center gap-3 rounded-tile px-4 py-2 text-left text-xl leading-tight font-extrabold ${
+      className={`flex min-h-touch w-full shrink-0 items-center gap-2.5 rounded-tile px-3.5 py-2 text-left text-lg leading-tight font-extrabold text-balance ${
         selected ? 'bg-calm-sky text-calm-ink shadow-soft ring-2 ring-calm-accent/40' : 'border-2 border-calm-line bg-calm-surface text-calm-muted'
       }`}
     >
-      <Icon className="h-8 w-8 shrink-0" />
+      <Icon className="h-7 w-7 shrink-0" />
       {name}
     </button>
   );

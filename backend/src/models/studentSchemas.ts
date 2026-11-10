@@ -20,6 +20,8 @@ export const settingsPatchSchema = z
     matchingChoices: z.union([z.literal(2), z.literal(3), z.literal(4)]),
     boardGrid: z.enum(['2x2', '2x3', '3x3']),
     labelsOn: z.boolean(),
+    /** Calm hills and clouds on the child home screen (phase g). */
+    backgroundPictures: z.boolean(),
     language: z.enum(['en', 'ms']),
     /** Below 50% a "mastered" card would be mostly guessed, so that is the floor. */
     masteryThreshold: z.number().min(0.5).max(1).transform((n) => Math.round(n * 100) / 100),

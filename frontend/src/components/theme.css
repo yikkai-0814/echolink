@@ -119,6 +119,19 @@
 }
 
 /*
+ * Child screens: one side margin everywhere (top bar, home, Learn, Talk), so
+ * nothing ever sits against the screen edge. At least 2rem, and more where a
+ * device's safe area needs it (the app runs edge to edge: viewport-fit=cover).
+ */
+@utility child-gutter {
+  padding-left: max(2rem, env(safe-area-inset-left, 0px));
+  padding-right: max(2rem, env(safe-area-inset-right, 0px));
+}
+@utility child-bottom {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+}
+
+/*
  * Staff portal palette. Measured WCAG contrast (normal text needs 4.5:1):
  *   ink #22252b on white 15.4:1, on page #f6f5f3 14.1:1
  *   muted #5d6470 on white 6.0:1, on page 5.5:1

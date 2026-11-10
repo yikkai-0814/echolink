@@ -59,6 +59,15 @@ describe('sensory settings (Step 1: configure the child)', () => {
     expect(b.settings).toMatchObject({ volume: 0.3, maxVolume: 0.6, matchingChoices: 3, boardGrid: '2x2', animationsOn: false, language: 'ms' });
   });
 
+  it('has background pictures on by default, and the teacher can turn them off', async () => {
+    expect((await bundle()).settings.backgroundPictures).toBe(true);
+    const res = await api().patch(`/api/students/${studentId}/settings`, { backgroundPictures: false });
+    expect(res.status).toBe(200);
+    expect(res.body.settings.backgroundPictures).toBe(false);
+    expect((await bundle()).settings.backgroundPictures).toBe(false);
+    await api().patch(`/api/students/${studentId}/settings`, { backgroundPictures: true });
+  });
+
   it('accepts a partial change and keeps the other settings', async () => {
     const res = await api().patch(`/api/students/${studentId}/settings`, { labelsOn: false });
     expect(res.status).toBe(200);

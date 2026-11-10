@@ -23,12 +23,13 @@ import type { UnitData } from '../../services/childBundle';
 import { CalmButton } from '../../components/CalmButton';
 import { HoldButton } from '../../components/HoldButton';
 import { ProgressBar } from '../../components/ProgressBar';
-import { HomeIcon, ReplayIcon, SpeakerIcon, TalkIcon } from '../../components/icons';
+import { HomeIcon, ReplayIcon, SpeakerIcon } from '../../components/icons';
 import { ChildTopBar } from '../../components/ChildTopBar';
 import { StarTray } from '../rewards/StarTray';
 import { AllDone } from '../rewards/AllDone';
 import { SESSION_COMPLETE_BONUS } from '../rewards/starRules';
 import { DEFAULT_ACTIVITY_ID, getActivity } from './activityRegistry';
+import { splitPrompt } from './promptHighlight';
 import type { ActivityPlugin, QuestionProps, QuestionResult } from './activityTypes';
 
 /** Proposal: "Each session has a fixed number of questions (default 5)". */
@@ -195,31 +196,19 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
   // Every view has the child top bar; the "hold for home" button is always
   // in the same corner.
 
+  // Talk is reached from the home screen only (no shortcut here), so a
+  // session can't be left by an accidental tap.
   const homeButton = <HoldButton onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-7 w-7" />} />;
-  const talkSwitch = (
-    <CalmButton
-      variant="soft"
-      label="Talk"
-      onTap={() => {
-        audioService.stopVoice();
-        navigate('/child/talk');
-      }}
-      className="flex h-16 items-center gap-2 rounded-full! px-5! text-2xl! font-extrabold!"
-    >
-      <TalkIcon className="h-9 w-9" />
-      Talk
-    </CalmButton>
-  );
 
   if (questions.length === 0) {
     return (
-      <Screen top={<ChildTopBar start={homeButton} end={talkSwitch} />}>
+      <Screen top={<ChildTopBar start={homeButton} />}>
         <p className="text-3xl font-bold">There are no cards in this lesson yet.</p>
       </Screen>
     );
   }
 
-  if (phase === 'done') return <AllDone stars={stars} onHome={goHome} speak={speakAllDone} top={<ChildTopBar start={homeButton} end={talkSwitch} />} />;
+  if (phase === 'done') return <AllDone stars={stars} onHome={goHome} speak={speakAllDone} top={<ChildTopBar start={homeButton} />} />;
 
   if (phase === 'preparing') {
     return (
@@ -260,15 +249,14 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
             </span>
           </div>
         }
-        end={talkSwitch}
       />
 
       {/* Prompt panel: what to find, and a big labelled Replay button. */}
-      <section className="mx-auto flex w-full max-w-5xl items-center gap-4 px-6">
+      <section className="child-gutter mx-auto flex w-full max-w-5xl items-center gap-4">
         <div className="flex min-h-24 flex-1 items-center gap-4 rounded-big bg-calm-butter/70 px-6 py-3">
           <SpeakerIcon className="h-12 w-12 shrink-0" />
-          {/* The word as text only when the child's labels are on. */}
-          <p className="min-w-0 flex-1 truncate text-4xl font-extrabold">{settings.labelsOn ? activity.promptFor(questions[index]).text : ''}</p>
+          {/* The prompt as text only when the child's labels are on. */}
+          <p className="min-w-0 flex-1 truncate text-4xl font-extrabold">{settings.labelsOn ? <PromptText activity={activity} question={questions[index]} /> : ''}</p>
           <CalmButton variant="soft" onTap={() => void playPrompt()} label="Replay" className="flex h-18 shrink-0 items-center gap-3 rounded-full! bg-calm-surface! px-7! text-2xl! font-extrabold!">
             <ReplayIcon className="h-9 w-9" />
             Replay
@@ -277,10 +265,30 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
         <StarTray count={stars} />
       </section>
 
-      <main className="flex min-h-0 flex-1 items-center justify-center px-6 py-6">
+      <main className="child-gutter flex min-h-0 flex-1 items-center justify-center py-6">
         <Activity key={index} question={questions[index]} {...questionProps} />
       </main>
     </div>
+  );
+}
+
+/**
+ * "Find the papaya" with the target word highlighted: the calm accent blue
+ * (4.7:1 on the prompt panel), heavier weight and a soft underline, so it
+ * never relies on colour alone. Same font size as the rest of the prompt,
+ * and the underline takes no space, so nothing moves.
+ */
+function PromptText<Q>({ activity, question }: { activity: ActivityPlugin<Q>; question: Q }) {
+  const { text } = activity.promptFor(question);
+  const parts = splitPrompt(text, activity.promptWord?.(question));
+  if (!parts) return <>{text}</>;
+  const [before, word, after] = parts;
+  return (
+    <>
+      {before}
+      <span className="font-black text-calm-accent underline decoration-calm-accent/40 decoration-[0.12em] underline-offset-[0.18em]">{word}</span>
+      {after}
+    </>
   );
 }
 
@@ -288,7 +296,7 @@ function Screen({ top, children }: { top: React.ReactNode; children: React.React
   return (
     <div className="flex h-full flex-col">
       {top}
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6">{children}</div>
+      <div className="child-gutter flex flex-1 flex-col items-center justify-center gap-6">{children}</div>
     </div>
   );
 }

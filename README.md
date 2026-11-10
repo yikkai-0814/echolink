@@ -39,10 +39,19 @@ own star total, so it can be shown in the child top bar.
 - A child without a photo gets an illustrated animal, chosen from their id so it never changes
   (`components/avatarChoice.ts`, `AnimalAvatar.tsx`). The login tiles show no stars: the screen is public, and stars
   are a personal reward, not a score to compare.
-- Learn: "Task X of 5", a prompt panel with a labelled Replay button, stars labelled "This session", a quick switch
-  to Talk, bigger cards. The word is shown as text only when the child's labels are on.
+- Home: with **Background pictures** on (a sensory setting, default on), soft clouds sit in the empty middle of the
+  top bar and rolling hills in a strip under the tiles. They are never behind a tile or any text, in pale tints about
+  1.1:1 against the page, and static (`components/HomeBackground.tsx`). The strip under the tiles is kept when the
+  setting is off, so the tiles never move.
+- Learn: "Task X of 5", a prompt panel with a labelled Replay button, stars labelled "This session", bigger cards.
+  The prompt is shown as text only when the child's labels are on, with the target word highlighted: the calm accent
+  blue (4.7:1 on the panel), extra bold and softly underlined, so it never relies on colour alone. There is no
+  shortcut to Talk during a session: the child reaches Talk from the home screen only.
 - Talk: strip chips with a remove button each, Clear and Speak, a "Core words" panel, folder tabs with icons in a
-  column beside a bigger grid. Empty slots keep every position fixed.
+  column beside a bigger grid. Empty slots keep every position fixed. The folder column (16rem) fits every seeded
+  folder name on one line in both languages; a longer name wraps neatly inside its tab.
+- Every child screen uses the same side margin (`child-gutter` in `theme.css`): at least 2rem, and more where a
+  device's safe area needs it, because the app runs edge to edge (`viewport-fit=cover`).
 - The chip's remove button is 48 px, the one target under the 64 px rule, so six chips fit in the strip.
 - The unit picker's Home is now the same hold button as on the other child screens.
 
@@ -149,8 +158,8 @@ three tabs:
   response time, sentences spoken), then accuracy per word with the hints and response time, accuracy per unit,
   recent sessions, and the board usage (most-used cards and the sentence log). Choose the last 7 days, the last 30
   days or all time. The dark tick on each bar is the child's mastery threshold. "–" means no data yet, not 0%.
-- **Settings & units** (Module 5 and Section 5 step 1): volume and maximum volume, animations, labels, language,
-  matching choices, board grid size, mastery threshold, and which units the child practises. Adam's seed values are
+- **Settings & units** (Module 5 and Section 5 step 1): volume and maximum volume, animations, labels, background
+  pictures, language, matching choices, board grid size, mastery threshold, and which units the child practises. Adam's seed values are
   already the Section 5 ones, so for the demo change one (e.g. 2×2 → 3×3), save, and show it on the tablet. The
   tablet picks changes up when it next shows the home screen or opens the board.
 - **Board** (Module 2): the cards on the child's board in board order, a **Remove** button, and **Add a card

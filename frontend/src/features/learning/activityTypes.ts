@@ -63,6 +63,12 @@ export interface ActivityPlugin<Q = unknown> {
   buildQuestions(ctx: ActivityContext): Q[];
   assetsFor(question: Q): { images: string[]; audio: Array<string | null> };
   promptFor(question: Q): Clip;
+  /**
+   * Optional: the word in the prompt text to highlight on screen (e.g.
+   * "papaya" in "Find the papaya"). Shown only when the child's labels are
+   * on. Leave it out and the prompt is shown without a highlight.
+   */
+  promptWord?(question: Q): string;
   Component: ComponentType<QuestionProps<Q>>;
   /** Session summary, 0..1 (first-try accuracy for picture matching). */
   score(results: QuestionResult[]): number;

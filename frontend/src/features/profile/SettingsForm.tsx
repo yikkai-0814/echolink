@@ -75,6 +75,12 @@ export function SettingsForm({ student, onSaved }: { student: StudentDetail; onS
           </Field>
           <Toggle label="Animations" hint="Off = no bounce, sway or fade anywhere." checked={edited.animationsOn} onChange={(v) => set('animationsOn', v)} />
           <Toggle label="Text labels under pictures" checked={edited.labelsOn} onChange={(v) => set('labelsOn', v)} />
+          <Toggle
+            label="Background pictures"
+            hint="Soft hills and clouds at the edges of the home screen. Off = plain background."
+            checked={edited.backgroundPictures !== false}
+            onChange={(v) => set('backgroundPictures', v)}
+          />
           <Segmented
             label="Language"
             value={edited.language}

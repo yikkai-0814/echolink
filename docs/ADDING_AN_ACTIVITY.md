@@ -32,7 +32,8 @@ questions are** and **how one question looks**.
 | `name` | `{ en, ms }` display names. |
 | `buildQuestions(ctx)` | Plan the session. `ctx` gives the unit's cards (already in the child's language), the child's settings, `questionCount` and a `random()` source. |
 | `assetsFor(q)` | The images and audio URLs one question needs. The engine preloads them all **before** question 1 (Performance). |
-| `promptFor(q)` | What the replay button and the engine say: `{ url, text }`. `text` is the text-to-speech fallback. |
+| `promptFor(q)` | What the replay button and the engine say: `{ url, text }`. `text` is the text-to-speech fallback, and is shown in the prompt panel when the child's labels are on. |
+| `promptWord(q)` | *Optional.* The word in `text` to highlight on screen (e.g. `"papaya"` in "Find the papaya"). Leave it out and the prompt is shown without a highlight. |
 | `Component` | React component that renders **one** question. It receives `QuestionProps` (below). |
 | `score(results)` | A 0..1 summary for the session. |
 
