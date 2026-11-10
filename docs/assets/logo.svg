@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="EchoLink logo: Echo the bird in a speech bubble">
+  <title>EchoLink</title>
+  <path d="M36 8H92A28 28 0 0 1 120 36V76A28 28 0 0 1 92 104H54L28 122L33 104H36A28 28 0 0 1 8 76V36A28 28 0 0 1 36 8Z" fill="#fff8ef" stroke="#3b3747" stroke-width="5" stroke-linejoin="round"/>
+  <g transform="translate(20.8 8.8) scale(1.35)">
+    <path d="M29 13q1-5 6-6" fill="none" stroke="#3b3747" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="32" cy="35" rx="24" ry="22" fill="#bfdcf2" stroke="#3b3747" stroke-width="2.6"/>
+    <ellipse cx="32" cy="42" rx="14" ry="12" fill="#fff4e2"/>
+    <path d="M21 31q3-3 6 0M37 31q3-3 6 0" fill="none" stroke="#3b3747" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="19.5" cy="37" r="2.8" fill="#f6c1c9"/>
+    <circle cx="44.5" cy="37" r="2.8" fill="#f6c1c9"/>
+    <path d="M29 34.5h6l-3 4z" fill="#f4b183" stroke="#3b3747" stroke-width="1.5" stroke-linejoin="round"/>
+  </g>
+</svg>

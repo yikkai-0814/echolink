@@ -1,0 +1,70 @@
+# Tests
+
+```bash
+npm test             # backend + frontend (Vitest)
+npm run typecheck    # TypeScript, both workspaces
+```
+
+250 tests: 166 backend (Vitest + Supertest against the real Express app) and 84 frontend (Vitest; IndexedDB tests use
+fake-indexeddb). The backend tests use their own throwaway database (`backend/prisma/test.db`), rebuilt from the
+migrations on every run, and their own uploads folder (`backend/tests/.uploads/`). They never touch the development
+data.
+
+## Backend (`backend/tests/`)
+
+- **`roleChecks.test.ts`**: RBAC. A child token gets 403 on every teacher/admin endpoint, staff tokens get 403 on child
+  endpoints, a missing or bad token gets 401, another teacher gets 404 on every `/students/:id/...` route for Adam, and
+  a deactivated account is locked out at once.
+- **`sync.test.ts`**: the sync endpoint. Re-sending a batch stores it once (idempotent); an answer that arrives before
+  its session is retried later; "first-try correct" and stars are decided by the server; a child can't write into
+  another child's session; a scripted demo plan is used once.
+- **`masteryRule.test.ts`**: the mastery rule on its own. 3 of 3 passes; 2 of 2 is not enough evidence; 2 of 3 fails
+  at 80% but passes at 60%; only the last 3 sessions count; answers after a hint are not first-try correct; a card asked
+  twice in one session counts twice.
+- **`mastery.test.ts`**: the Mastery Bridge through the API, replaying Section 5 steps 3–5. No suggestion while the
+  session is running, exactly one (apple) when it ends, none twice on re-sync; another teacher can't see or approve it
+  (404); approving puts apple on the board after the existing cards; deciding twice gets 409; "Keep practising"
+  re-suggests only after new practice; AAC sentences sync idempotently.
+- **`teacherTools.test.ts`**: settings reach the child's bundle; a partial change keeps the rest; volume never above
+  the maximum; invalid values and unknown fields get 400; background pictures default on; unit assignment; board cards
+  (added at the end, never moved, core cards refused, pending suggestion approved), removing them; the progress report
+  and its `?days=` filter; the child's star total matches the teacher's.
+- **`progressReport.test.ts`**: the report rules. First-try accuracy, hints (and strong hints), median response time,
+  accuracy per unit, newest sessions first, AAC most-used cards and multi-word sentences, and "no data" as null.
+- **`content.test.ts`**: uploads checked by their bytes (HTML/SVG disguised as a picture refused, no file saved;
+  oversized files 413); a new card with recordings reaches the bundle; duplicate names 409; only the maker or an admin
+  can re-record; a replaced recording's old file is deleted.
+- **`admin.test.ts`**: create a teacher who can log in; duplicate email 409, short password 400; deactivate /
+  reactivate at once; password reset; enrolling a student; moving a student between teachers; a deactivated or
+  non-teacher account can't be assigned; placeholder avatars contain no markup from the name.
+
+## Frontend (`frontend/src/**/*.test.ts`)
+
+- **`services/syncQueue.test.ts`**: the offline store and sync queue, against an in-memory IndexedDB and a fake
+  `/api/sync` with the real server's rules. Saved on the tablet at once, even offline; uploaded in order once online;
+  kept through a 500 error and a lost reply; out-of-order answers retried; saving again updates in place; each child's
+  records go up with their own token; a refused token keeps the records; an invalid record is parked without
+  blocking the others; parked after 20 refusals, never deleted; one upload at a time.
+- **`features/aac/aac.test.ts`**: board grid sizes, fixed card positions, paging, folders, the sentence strip (adding,
+  removing one chip).
+- **`features/learning/errorless.test.ts`**: the errorless protocol always ends in success.
+- **`features/learning/promptHighlight.test.ts`**: the highlighted word in the prompt (English and BM).
+- **`features/learning/activities/pictureMatching/pictureMatching.test.ts`**: question planning (2/3/4 choices, no
+  repeats in a row, scripted plan) and first-try scoring.
+- **`features/mastery/masteryText.test.ts`**: the wording of the approval suggestion.
+- **`features/progress/classOverview.test.ts`**: dashboard figures (week starts Monday, pooled accuracy, daily trend,
+  sessions per day, activity feed) and the Students table search and sort.
+- **`features/progress/progress.test.ts`**: "no data" shows as "–", rounding, "needs practice first" order.
+- **`features/profile/profile.test.ts`**: the settings form (volume ≤ maximum, only changed fields are sent,
+  background pictures default on).
+- **`features/content/content.test.ts`**: recording format per browser, file extensions, photo scaling to 800 px.
+- **`components/useCalmTap.test.ts`**: the 300 ms repeat-tap guard.
+- **`components/holdGesture.test.ts`**: the press-and-hold adult buttons.
+- **`components/avatar.test.ts`**: photo or animal, and the same animal for the same child every time.
+
+## Checks done in a real browser
+
+Beyond the unit tests, each phase was checked in Chrome (and WebKit for iPad profiles) against the built app on a
+separate database: the full Section 5 demo, offline mode, layout at 1024×768, 1180×820, 1280×800 and 1920×1080 (no
+horizontal scrolling, nothing past a screen edge, no layout shift), and tap-to-feedback timing. See
+[ARCHITECTURE.md](ARCHITECTURE.md#performance-measurements).

@@ -1,0 +1,90 @@
+# Development notes
+
+Practical notes for the team: content and media, Bahasa Melayu recordings, ports, and tooling quirks.
+
+## Contents
+
+- [Commands](#commands)
+- [Pictures and recordings](#pictures-and-recordings)
+- [Bahasa Melayu recordings](#bahasa-melayu-recordings)
+- [Symbols and licences](#symbols-and-licences)
+- [Notes for teammates](#notes-for-teammates)
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run setup` | creates `backend/.env`, builds the SQLite database, loads the seed data |
+| `npm run dev` | API on :4000 and app on :5173 (no service worker) |
+| `npm run preview` | builds the PWA; API on :4000 and app on :4173 (offline mode works) |
+| `npm run preview:https` | the same on `https://<laptop-LAN-IP>:4443`, see [TABLET_SETUP.md](TABLET_SETUP.md) |
+| `npm run db:reset` | wipes the database and re-seeds it (repeat the demo from the start) |
+| `npm test`, `npm run typecheck` | all tests, TypeScript, see [TESTING.md](TESTING.md) |
+| `npm run assets:symbols -w backend` | re-downloads the pinned ARASAAC pictograms (PNG checks first) |
+| `npm run assets:images -w backend` | placeholder pictures for cards without one |
+| `npm run assets:audio -w backend` | placeholder English audio (Windows text-to-speech) |
+
+Only one EchoLink API can use port 4000. If `npm run dev` is running, stop it before `npm run preview`; the API stops
+with a clear message on a busy port. To run a second one, set `PORT` for the backend and `API_PORT` (same number) for
+the frontend proxy.
+
+## Pictures and recordings
+
+- **Pictures / real photos:** put the file in `backend/media/images/`, set `"image": "my-photo.jpg"` on the card in
+  `backend/prisma/seed-data/cards.json`, and remove its `symbol` field. Teachers can also add photos at runtime in
+  the Content library.
+- **English audio:** `backend/media/audio/en-default/`. The placeholders are Windows text-to-speech WAVs. Drop a real
+  recording next to one with the same name and an `.mp3` extension (e.g. `word-apple.mp3`, `prompt-apple.mp3`) and it
+  takes priority.
+- After adding files, run `npm run db:reset` so the seed registers them.
+- **Media URLs must change when the file changes.** The service worker caches `/media/` cache-first, so a file
+  replaced under the same name keeps the old version on tablets that already have it. Uploads always get a new name,
+  and the `.mp3` route above changes the URL too. If you must replace a file in place, rename it (as was done for the
+  "More" card: `core-more-5508.png`).
+
+## Bahasa Melayu recordings
+
+`backend/media/audio/ms-default/` has no recordings yet, so every BM clip falls back to the Web Speech API
+(`speak()` in `frontend/src/services/audioService.ts`). It asks for `ms-MY`, but most Windows/Edge/Chrome installs have
+no Malay voice, so the browser reads Malay text with an English voice.
+
+- **Preferred fix:** record real BM clips and drop them in `backend/media/audio/ms-default/` with the names in that
+  folder's `README.txt`: at least the five core-row words, `word-<cardKey>` for every card on the BM demo board (Siti:
+  `water`, `orange-juice`) and the two phrases. Then run `npm run db:reset`.
+- **In the app (no files):** log in as the admin → *Content library* → *Card library* → **Record voice** on each core
+  card (and Siti's board words) → *Bahasa Melayu* → Record → Save. These recordings live in the database and
+  `backend/media/uploads/` (not in git), so `npm run db:reset` forgets them; for the final demo prefer the files.
+- **Possible safety net:** if no `ms` voice exists, prefer an Indonesian (`id`) voice, which is much closer to Malay
+  than English, and/or log a warning.
+- **Check:** log in as Siti → Talk → *Saya mahu* + *air* → Speak. It must sound Malay.
+
+## Symbols and licences
+
+Card pictures are **ARASAAC** pictograms (21 of the 22 seeded cards). The pictograms are the property of the
+Government of Aragón and were created by Sergio Palao for ARASAAC (https://arasaac.org), distributed under
+**CC BY-NC-SA 4.0** (Attribution, NonCommercial, ShareAlike).
+
+- **In the app:** a credit line on the picture-login screen and in the staff portal footer
+  (`frontend/src/components/SymbolCredit.tsx`), kept off the child's learning and board screens.
+- **In the data:** every card stores its source in `Card.imageCredit` (e.g. `ARASAAC #2462 (Sergio Palao, Gobierno de
+  Aragón, CC BY-NC-SA 4.0)`). Pictogram ids are pinned in `cards.json` (`symbol` field);
+  `backend/media/images/LICENSE-ARASAAC.txt` holds the full notice.
+- **Scope:** used unmodified, for non-commercial use: fine for this university prototype. A commercial deployment would
+  need other symbols, for example Mulberry Symbols (CC BY-SA 2.0 UK) or the school's own photos.
+- **Exception:** *soy milk* has no matching pictogram, so it keeps an EchoLink placeholder (`soy-milk.svg`).
+- **The "More" card** uses ARASAAC #5508, the general "more" (a big group next to a small one), instead of the earlier
+  spoon-and-bowl picture, which read as "more food".
+
+## Notes for teammates
+
+- **Rollup uses its WebAssembly build** (`overrides` in the root `package.json`). On the development laptop, Windows
+  Application Control blocked Rollup's native binary, which Vite and Vitest need. The WASM build works everywhere and
+  is only slightly slower.
+- **npm install scripts:** npm 11 only runs the install scripts listed under `allowScripts` in the root
+  `package.json` (Prisma's engine download and esbuild's binary).
+- **Prisma on Windows:** `prisma generate` can't replace its engine file while an API process is running (EPERM).
+  Stop `npm run dev` first.
+- **Known audit warnings (dev tools only):** Vitest 3 and the Prisma 6 CLI have advisories fixed only in their next
+  major versions; vite-plugin-pwa's build tools add a few moderate ones (`glob`, `minimatch`). All run only on the
+  laptop and never ship to the tablet.
+- **Adding a learning activity:** see [ADDING_AN_ACTIVITY.md](ADDING_AN_ACTIVITY.md).

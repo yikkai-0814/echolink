@@ -1,0 +1,156 @@
+# User guide
+
+A walk through every part of EchoLink with the seeded demo data. The short version of the demo is in the
+[README](../README.md#demo-walkthrough); this guide adds what to look for at each step.
+
+Start with fresh data (`npm run db:reset`), then `npm run dev` (http://localhost:5173) or, for offline mode,
+`npm run preview` (http://localhost:4173). Use two windows: the child's tablet and a teacher window (a private window
+keeps both logged in).
+
+## Contents
+
+- [Accounts](#accounts)
+- [Child: Learn (Section 5, steps 2–3)](#child-learn-section-5-steps-23)
+- [Teacher: Mastery Bridge (step 4)](#teacher-mastery-bridge-step-4)
+- [Child: Talk (step 5)](#child-talk-step-5)
+- [Teacher: student pages (step 1)](#teacher-student-pages-step-1)
+- [Teacher: dashboard, students, reports](#teacher-dashboard-students-reports)
+- [Content library](#content-library)
+- [Admin: user management](#admin-user-management)
+- [Offline mode (step 6)](#offline-mode-step-6)
+
+## Accounts
+
+| Role | Login |
+|---|---|
+| Child | tap **Adam** or **Siti** on the picture login screen |
+| Teacher | `teacher@echolink.test` / `teacher123` (Cikgu Aina, teaches Adam and Siti) |
+| Admin | `admin@echolink.test` / `admin123` |
+
+- **Adam** is the child from Proposal Section 5: low volume, 3 matching choices, 2×2 board, labels on, the Fruit unit,
+  and two earlier 5-question Fruit sessions in which he got "apple" right on the first try. His next Fruit session is
+  scripted (`DEMO_MODE=true`), so the demo is repeatable.
+- **Siti** speaks Bahasa Melayu, has a 2×3 board, 2 matching choices and animations off.
+
+Passwords are for local development only.
+
+## Child: Learn (Section 5, steps 2–3)
+
+1. On the tablet, tap **Adam**. The home screen greets him with his picture and star total (12). Only Fruit is
+   under Learn ("Today: Fruit").
+2. Tap **Learn**. The scripted session:
+   - Task 1: *"Find the banana"* with orange, banana, grape. The word "banana" is highlighted in the prompt panel
+     (labels are on). Tap **orange** first: it sways gently, *"Let's try again"* plays, then the prompt repeats. Tap
+     **banana**: a soft chime, and a star joins "This session".
+   - Task 2 grape, task 3 **apple**, task 4 orange, task 5 papaya: tap the right card each time.
+   - *All done!* with Echo and 6 stars this session (5 answers + 1 for finishing).
+3. A second wrong tap on the same question fades the other cards and makes the correct one glow, so every question
+   ends in success.
+4. **Replay** plays the prompt again at any time.
+
+To leave a lesson early, **press and hold** the Home button (top left) until the ring around it fills (1.2 s). A tap
+does nothing on purpose, so a child can't leave by accident; it only shows a "Hold to go home" hint. *Hold to log
+out* on the home screen works the same way.
+
+The scripted plan is used once. To repeat the demo, run `npm run db:reset` (or `npm run db:seed -w backend`).
+
+## Teacher: Mastery Bridge (step 4)
+
+1. Log in as the teacher. The dashboard's **Mastery approval queue** shows apple with *"3 of 3 first try · last 3
+   sessions"*. Banana is not suggested (it needed a hint), and neither is grape, which has only 2 sessions so far.
+2. Click **Approve**: apple goes onto Adam's Food & Drinks board, after the cards already there.
+3. **Keep practising** keeps the card off the board; it is suggested again only after the child practises it in a new
+   session that still meets the rule.
+
+The queue refreshes every 15 seconds and when the window gets focus, so a new suggestion can take a moment.
+
+## Child: Talk (step 5)
+
+1. On the tablet: Home (hold), then **Talk**. The board shows:
+   - the sentence strip, with Clear and a large **Speak** button
+   - the **Core words** panel: *I want, Help, Toilet, More, Stop*, always in the same place
+   - the *Food & Drinks* folder on a 2×2 grid: water, milk and now **apple**, added after them so no card moves
+2. Tap **I want**, then **apple**. Each card speaks its word and joins the strip as a chip; each chip has a small
+   remove button. Tap **Speak** (or a chip) and the tablet says *"I want apple"*. The sentence is saved as an AAC record
+   and appears on the teacher's Progress tab.
+3. The board reloads the child's bundle every time it opens, so an approved card shows up straight away.
+4. Siti's board shows the same layout in Bahasa Melayu: *Saya mahu, Tolong, …* and *Makanan & Minuman*, on a 2×3 grid.
+   Until the BM recordings exist, its audio uses the Web Speech fallback: see
+   [Known issues](../README.md#known-issues--todo).
+
+## Teacher: student pages (step 1)
+
+Click **Students**, then **Adam**. His page has a profile header and three tabs:
+
+- **Progress**: headline numbers (first-try accuracy, sessions, answers that needed a hint, median response time,
+  sentences spoken), a first-try accuracy chart per session with the mastery threshold, accuracy per word and per
+  unit, recent sessions, and board use (most-used cards and the sentence log). Choose the last 7 days, 30 days or all
+  time. "–" means no data yet, not 0%.
+- **Settings**: volume and maximum volume, animations, labels, background pictures, language, matching choices, board
+  grid size, mastery threshold, and which units the child practises. Adam's seed values are already the Section 5
+  ones, so for the demo change one (e.g. 2×2 → 3×3), save, and show it on the tablet. The tablet picks changes up when
+  it next shows the home screen or opens the board.
+- **Board**: the cards on the child's board in board order, **Remove**, and **Add a card directly** (for example a
+  photo of the child's own things). New cards always go at the end. Adding a card that is waiting in the approval
+  queue approves it at the same time.
+
+## Teacher: dashboard, students, reports
+
+- **Dashboard**: students, sessions this week, first-try accuracy this week, pending approvals and sentences spoken;
+  first-try accuracy per day (4 weeks) and sessions per day (this week), each with a "Show as table" view; the
+  approval queue; and a recent activity feed. Everything refreshes every 15 seconds.
+- **Students**: search by name or unit, and sort by any column (name, units, last active, accuracy, stars, pending
+  approvals).
+- **Reports**: one row per student for 7 days, 30 days or all time, with the words that need most practice. Print or
+  save as PDF from the browser.
+- The top bar shows when the screen last got data. It never claims that tablets are synced: each tablet shows its own
+  upload status on its home screen.
+
+## Content library
+
+1. **New card:** choose or take a photo (big camera photos are scaled to 800 px), type the name (English, and Bahasa
+   Melayu if you have it), pick the board folder and, optionally, a unit. **Record** the word and the prompt
+   (*"Find the water bottle"*) with the microphone (8 s maximum), listen back, and **Save card**. A card with a unit is
+   practised by every child who has that unit; a "board only" card is added from the student's Board tab.
+2. **New unit:** e.g. *Classroom / Bilik darjah*, then assign it on a student's Settings tab.
+3. **Card library:** every card with its recordings (▶ to listen). A card without a recording is read by the tablet's
+   text-to-speech voice. The teacher who made a card, or an admin, can record or replace its voice here. An admin can
+   record the Bahasa Melayu core row here.
+
+Recording needs the microphone on a secure page: `http://localhost` works; a tablet on the laptop's LAN address needs
+the HTTPS preview ([TABLET_SETUP.md](TABLET_SETUP.md)). Without it, the recorder offers **choose a file** instead.
+
+## Admin: user management
+
+Log in as the admin and open **Admin**.
+
+- **Teachers:** add a teacher (name, email, first password of at least 8 characters), reset a password, deactivate or
+  reactivate. A deactivated teacher is logged out at once.
+- **Students:** enrol a student, with a photo for picture login if you have one (without one, the child gets an
+  illustrated animal). Assign or move a student to a teacher, and deactivate or reactivate them. A deactivated student
+  disappears from the picture login screen and their tablet is logged out; their records are kept.
+- A new teacher sees only the students assigned to them; opening another teacher's student shows "not found".
+
+## Offline mode (step 6)
+
+```bash
+npm run preview    # builds the app, then API on :4000 + built app (with service worker) on http://localhost:4173
+```
+
+1. Open http://localhost:4173 and tap **Adam** while online. The service worker installs and downloads all of Adam's
+   pictures and recordings in the background (a few seconds).
+2. Go offline: Chrome DevTools → *Network* → **Offline**, or Airplane Mode on a tablet.
+3. Reload: the app still opens, with Adam's board and units.
+4. Talk → **I want** + **water** → **Speak**. The recording plays at once. On the home screen, the small line under
+   *Hold to log out* says *"Offline · 1 saved on this tablet, will upload later"*. Reloading or closing the tab loses
+   nothing. A whole Learn session also works offline.
+5. Go back online. Within a moment the line says **"All saved"**, and the teacher's Progress tab shows the sentence
+   within 15 seconds, without reloading. An offline Learn session triggers the Mastery Bridge as soon as it is
+   uploaded.
+
+To see the queue itself: DevTools → *Application* → *IndexedDB* → `echolink` → `records` (`state`: queued / synced /
+parked). How it works: [OFFLINE_AND_SYNC.md](OFFLINE_AND_SYNC.md).
+
+Measured in Chrome against the built app: the app reloaded offline; a sentence and a whole 5-question session were
+kept on the tablet and uploaded on reconnect; the dashboard showed the sentence after 15 s, and the apple suggestion
+reached the approval queue 14 s after reconnecting.
