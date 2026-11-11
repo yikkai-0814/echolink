@@ -5,9 +5,19 @@
  *
  * One centred card: Echo, the question, a short subtitle and big picture
  * tiles. Tile and picture sizes follow the screen (two per row on a small
- * phone, all in one row on a landscape phone). The card is anchored at the
- * top, so it doesn't jump when the pictures arrive. No star counts here: this screen is public, and stars are a
- * personal reward, not something to compare (Proposal Module 7).
+ * phone, all in one row on a landscape phone).
+ *
+ * Layout: the card is centred in the space between the top of the screen and
+ * the adult links (margin-block: auto), the links sit at the bottom just above
+ * the background scene, and the scene keeps its own strip. When the screen is
+ * too short for everything, the auto margins become 0: the page is top-aligned
+ * and scrolls instead of cutting anything off. The card stays invisible until
+ * the pictures' list has arrived (at most 1 s), so it appears once, already in
+ * its final place: a centred card that grew from one row of tiles to two would
+ * otherwise jump. The links and the scene don't depend on it.
+ *
+ * No star counts here: this screen is public, and stars are a personal reward,
+ * not something to compare (Proposal Module 7).
  */
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
@@ -51,6 +61,13 @@ export function PictureLogin() {
   const navigate = useNavigate();
   const [avatars, setAvatars] = useState<Avatar[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // Show the card when the list is in (or after 1 s on a slow connection), so it never jumps.
+  const [waitedLong, setWaitedLong] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setWaitedLong(true), 1000);
+    return () => window.clearTimeout(t);
+  }, []);
+  const cardReady = avatars !== null || problem !== null || waitedLong;
 
   useEffect(() => {
     applyUpdateAtSafePoint(); // nobody is mid-session here: safe moment for an app update
@@ -75,7 +92,7 @@ export function PictureLogin() {
   return (
     // --scene-h: the strip along the bottom kept for the background scene (the links sit above it).
     <div className="child-gutter relative flex min-h-full flex-col items-center gap-[clamp(0.25rem,1.5vh,1rem)] pt-[max(clamp(0.5rem,3vh,5rem),env(safe-area-inset-top))] pb-[calc(var(--scene-h)+clamp(0.25rem,1vh,1rem))] [--scene-h:clamp(1.5rem,6vh,5rem)]">
-      <section className="flex w-full max-w-4xl flex-col items-center gap-[clamp(0.5rem,3vh,1.5rem)] rounded-big bg-calm-surface px-[clamp(1rem,4vw,2rem)] py-[clamp(1rem,3vh,2rem)] shadow-soft">
+      <section aria-busy={!cardReady} className={`my-auto flex w-full max-w-4xl flex-col items-center gap-[clamp(0.5rem,3vh,1.5rem)] rounded-big bg-calm-surface px-[clamp(1rem,4vw,2rem)] py-[clamp(1rem,3vh,2rem)] shadow-soft ${cardReady ? '' : 'invisible'}`}>
         <div className="flex items-center gap-[clamp(0.5rem,2vw,1rem)]">
           <Mascot size={88} className="size-[clamp(3rem,9vh,5.5rem)] shrink-0" />
           <div className="min-w-0">
@@ -97,9 +114,8 @@ export function PictureLogin() {
         {problem && <p className="text-xl text-calm-muted">{problem}</p>}
       </section>
 
-      {/* Adult links (not for the child): normal link size, 44 px high. Pinned to the
-          bottom (mt-auto), so they don't move when the pictures arrive above them. */}
-      <div className="mt-auto flex flex-col items-center gap-1 compact:flex-row compact:gap-4">
+      {/* Adult links (not for the child). At the bottom, right after the card's lower auto margin. */}
+      <div className="flex flex-col items-center gap-1 compact:flex-row compact:gap-4">
         <Link to="/staff/login" data-adult-link className="rounded-lg px-4 py-2 text-sm text-calm-muted underline underline-offset-4">
           Teacher / Admin login
         </Link>
