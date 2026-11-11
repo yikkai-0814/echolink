@@ -45,7 +45,8 @@ export function celebrate({ from, to, motion = motionAllowed(), onCount }: Optio
     return;
   }
   const a = from.getBoundingClientRect();
-  const b = to.getBoundingClientRect();
+  // Land on the counter's own star icon, not over its number.
+  const b = (to.querySelector('svg') ?? to).getBoundingClientRect();
   const size = Math.max(32, Math.min(64, a.width * 0.35));
   const star = document.createElement('div');
   star.dataset.rewardStar = '';
