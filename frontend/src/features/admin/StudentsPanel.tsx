@@ -56,8 +56,8 @@ export function StudentsPanel({ students, teachers, onChanged }: { students: Stu
           <Notice tone={notice.tone}>{notice.text}</Notice>
         </div>
       )}
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] text-left">
+      <div className="table-wrap">
+        <table className="stack-table w-full min-w-[36rem] text-left">
           <thead className="text-sm text-calm-muted">
             <tr>
               <th className="py-2 pr-3 font-medium">Student</th>
@@ -74,18 +74,18 @@ export function StudentsPanel({ students, teachers, onChanged }: { students: Stu
                 <td className="py-2 pr-3">
                   <div className="flex items-center gap-3">
                     <ChildAvatar id={s.id} avatarUrl={s.avatarUrl} className="h-10 w-10" />
-                    <Link to={`/teacher/students/${s.id}`} className="font-medium underline-offset-4 hover:underline">
+                    <Link to={`/teacher/students/${s.id}`} className="inline-block min-w-6 font-medium underline-offset-4 hover:underline">
                       {s.name}
                     </Link>
                   </div>
                 </td>
-                <td className="py-2 pr-3">
+                <td data-label="Teacher" className="py-2 pr-3">
                   <label className="sr-only" htmlFor={`teacher-${s.id}`}>
                     Teacher for {s.name}
                   </label>
                   <select
                     id={`teacher-${s.id}`}
-                    className={inputClass}
+                    className={`${inputClass} max-w-[16rem]`}
                     value={s.teacher?.id ?? ''}
                     disabled={busy === s.id}
                     onChange={(e) => {
@@ -102,7 +102,7 @@ export function StudentsPanel({ students, teachers, onChanged }: { students: Stu
                     ))}
                   </select>
                 </td>
-                <td className="py-2 pr-3">{s.active ? 'Active' : 'Deactivated'}</td>
+                <td data-label="Status" className="py-2 pr-3">{s.active ? 'Active' : 'Deactivated'}</td>
                 <td className="py-2 text-right">
                   <button
                     type="button"

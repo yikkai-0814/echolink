@@ -4,7 +4,9 @@
  * small link under the card.
  *
  * One centred card: Echo, the question, a short subtitle and big picture
- * tiles. No star counts here: this screen is public, and stars are a
+ * tiles. Tile and picture sizes follow the screen (two per row on a small
+ * phone, all in one row on a landscape phone). The card is anchored at the
+ * top, so it doesn't jump when the pictures arrive. No star counts here: this screen is public, and stars are a
  * personal reward, not something to compare (Proposal Module 7).
  */
 import { useEffect, useState } from 'react';
@@ -24,16 +26,20 @@ interface Avatar {
   avatarUrl: string | null;
 }
 
+const AVATAR = 'size-[clamp(5rem,min(28vw,24vh),10rem)]';
+const TILE = 'flex w-[clamp(7rem,min(38vw,34vh),14rem)] flex-col items-center gap-2 p-[clamp(0.5rem,2vmin,1.25rem)]';
+const NAME = 'max-w-full truncate text-[clamp(1.25rem,4vmin,1.875rem)] font-extrabold';
+
 function AvatarTile({ avatar, onChoose }: { avatar: Avatar; onChoose: (a: Avatar) => void }) {
   const tap = useCalmTap(() => onChoose(avatar));
   return (
     <button
       type="button"
       {...tap}
-      className="flex w-56 flex-col items-center gap-3 rounded-big bg-calm-bg p-5 active:shadow-none"
+      className={`${TILE} rounded-big bg-calm-bg active:shadow-none`}
     >
-      <ChildAvatar id={avatar.id} avatarUrl={avatar.avatarUrl} className="h-40 w-40 shadow-soft" />
-      <span className="text-3xl font-extrabold">{avatar.firstName}</span>
+      <ChildAvatar id={avatar.id} avatarUrl={avatar.avatarUrl} className={`${AVATAR} shadow-soft`} />
+      <span className={NAME}>{avatar.firstName}</span>
     </button>
   );
 }
@@ -65,26 +71,33 @@ export function PictureLogin() {
   };
 
   return (
-    <div className="flex min-h-full flex-col items-center justify-center gap-4 px-6 py-8">
-      <section className="flex w-full max-w-4xl flex-col items-center gap-6 rounded-big bg-calm-surface px-8 py-8 shadow-soft">
-        <div className="flex items-center gap-4">
-          <Mascot size={88} />
-          <div>
-            <h1 className="text-4xl font-extrabold text-calm-ink">Who is here today?</h1>
-            <p className="mt-1 text-2xl font-semibold text-calm-muted">Tap your picture to start</p>
+    <div className="child-gutter flex min-h-full flex-col items-center gap-[clamp(0.25rem,1.5vh,1rem)] pt-[max(clamp(0.75rem,4vh,5rem),env(safe-area-inset-top))] pb-[clamp(0.25rem,2vh,2rem)]">
+      <section className="flex w-full max-w-4xl flex-col items-center gap-[clamp(0.5rem,3vh,1.5rem)] rounded-big bg-calm-surface px-[clamp(1rem,4vw,2rem)] py-[clamp(1rem,3vh,2rem)] shadow-soft">
+        <div className="flex items-center gap-[clamp(0.5rem,2vw,1rem)]">
+          <Mascot size={88} className="size-[clamp(3rem,9vh,5.5rem)] shrink-0" />
+          <div className="min-w-0">
+            <h1 className="text-[clamp(1.5rem,4.5vmin_+_0.5rem,2.25rem)] leading-tight font-extrabold text-calm-ink">Who is here today?</h1>
+            <p className="mt-1 text-[clamp(1.05rem,3vmin_+_0.4rem,1.5rem)] leading-snug font-semibold text-calm-muted">Tap your picture to start</p>
           </div>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-6">
+        <div className="flex w-full flex-wrap justify-center gap-[clamp(0.75rem,3vmin,1.5rem)]">
           {avatars?.map((a) => <AvatarTile key={a.id} avatar={a} onChoose={choose} />)}
-          {/* Fixed-height placeholder while loading, so the layout doesn't jump. */}
-          {!avatars && !problem && <div className="h-60" aria-hidden />}
+          {/* While loading: an invisible tile of the same size, so nothing moves when they arrive. */}
+          {!avatars && !problem && (
+            <div aria-hidden className={`invisible ${TILE}`}>
+              <div className={AVATAR} />
+              <span className={NAME}>&nbsp;</span>
+            </div>
+          )}
         </div>
         {problem && <p className="text-xl text-calm-muted">{problem}</p>}
       </section>
 
-      <div className="flex flex-col items-center gap-1">
-        <Link to="/staff/login" className="rounded-lg px-4 py-3 text-sm text-calm-muted underline underline-offset-4">
+      {/* Adult links (not for the child): normal link size, 44 px high. Pinned to the
+          bottom (mt-auto), so they don't move when the pictures arrive above them. */}
+      <div className="mt-auto flex flex-col items-center gap-1 compact:flex-row compact:gap-4">
+        <Link to="/staff/login" data-adult-link className="rounded-lg px-4 py-3 text-sm compact:py-2 text-calm-muted underline underline-offset-4">
           Teacher / Admin login
         </Link>
         <SymbolCredit />

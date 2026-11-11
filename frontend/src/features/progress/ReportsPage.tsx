@@ -76,10 +76,15 @@ export function ReportsPage() {
         EchoLink progress report · {PERIOD_NAME[period]} · printed {printed}
       </h2>
 
+      {/* Above the table, so it never moves when the rows arrive. */}
+      <p className="mb-3 text-xs text-calm-muted">
+        First-try accuracy: answers right on the first tap (answers after a hint don't count). “Needs most practice”: words below the child's mastery threshold.
+      </p>
       {error && !rows && <p className="text-sm text-calm-muted">{error}</p>}
 
-      <div className="overflow-x-auto rounded-tile border border-calm-line bg-calm-surface shadow-soft">
-        <table className="w-full min-w-[38rem] text-left text-sm">
+      {/* A table; stacked cards on a phone (theme.css .stack-table). */}
+      <div className="table-wrap rounded-tile border border-calm-line bg-calm-surface shadow-soft">
+        <table className="stack-table w-full min-w-[38rem] text-left text-sm">
           <thead className="bg-calm-bg text-xs text-calm-muted uppercase">
             <tr>
               <th className="px-3 py-2 font-semibold">Student</th>
@@ -100,26 +105,26 @@ export function ReportsPage() {
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-3">
                       <ChildAvatar id={student.id} avatarUrl={student.avatarUrl} className="h-8 w-8" />
-                      <Link to={`/teacher/students/${student.id}`} className="font-medium hover:underline">
+                      <Link to={`/teacher/students/${student.id}`} className="inline-block min-w-6 py-1 font-medium hover:underline">
                         {student.name}
                       </Link>
                     </div>
                   </td>
-                  <td className="px-3 py-3 text-right">
+                  <td data-label="Sessions" className="px-3 py-3 text-right">
                     {s ? s.sessions : '–'}
                     {s && s.sessions > 0 && <span className="block text-xs text-calm-muted">{s.completedSessions} finished</span>}
                   </td>
-                  <td className="px-3 py-3 text-right">
+                  <td data-label="First-try accuracy" className="px-3 py-3 text-right">
                     {pct(s?.accuracy ?? null)}
                     {s && s.answers > 0 && <span className="block text-xs text-calm-muted">{s.firstTryCorrect} of {s.answers}</span>}
                   </td>
-                  <td className="px-3 py-3 text-right">{s && s.answers > 0 ? pct(s.hinted / s.answers) : '–'}</td>
-                  <td className="px-3 py-3 text-right">{seconds(s?.medianResponseMs ?? null)}</td>
-                  <td className="px-3 py-3 text-right">
+                  <td data-label="Needed a hint" className="px-3 py-3 text-right">{s && s.answers > 0 ? pct(s.hinted / s.answers) : '–'}</td>
+                  <td data-label="Median response" className="px-3 py-3 text-right">{seconds(s?.medianResponseMs ?? null)}</td>
+                  <td data-label="Sentences" className="px-3 py-3 text-right">
                     {s ? s.sentences : '–'}
                     {s && s.sentences > 0 && <span className="block text-xs text-calm-muted">{s.multiWordSentences} with 2+ words</span>}
                   </td>
-                  <td className="px-3 py-3">
+                  <td data-label="Needs most practice" className="px-3 py-3">
                     {practise.length ? practise.map((w) => `${w.label} (${pct(w.accuracy)})`).join(', ') : <span className="text-calm-muted">–</span>}
                   </td>
                 </tr>
@@ -135,9 +140,6 @@ export function ReportsPage() {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-calm-muted">
-        First-try accuracy: answers right on the first tap (answers after a hint don't count). “Needs most practice”: words below the child's mastery threshold.
-      </p>
     </StaffLayout>
   );
 }

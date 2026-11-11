@@ -33,7 +33,7 @@ export function TeacherDashboard() {
       {error && !rows && <p className="mb-4 text-sm text-calm-muted">{error}</p>}
 
       {/* Fixed-height grid: the cards keep their place while data loads. */}
-      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+      <div className="mb-6 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
         <StatCard label="Students" value={summary ? String(summary.students) : '–'} detail="assigned to you" icon={<StudentsIcon />} />
         <StatCard label="Sessions this week" value={summary ? String(summary.sessionsThisWeek) : '–'} detail="learning sessions started" />
         <StatCard
@@ -71,7 +71,7 @@ export function TeacherDashboard() {
               <li key={a.id} className="flex items-start gap-3">
                 <ChildAvatar id={a.student.id} avatarUrl={a.student.avatarUrl} className="h-8 w-8" />
                 <div className="min-w-0 flex-1">
-                  <Link to={`/teacher/students/${a.student.id}`} className="text-sm leading-snug hover:underline">
+                  <Link to={`/teacher/students/${a.student.id}`} className="inline-block py-1 text-sm leading-snug hover:underline">
                     {a.text}
                   </Link>
                   <p className="text-xs text-calm-muted">

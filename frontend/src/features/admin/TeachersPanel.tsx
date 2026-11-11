@@ -70,8 +70,8 @@ export function TeachersPanel({ teachers, onChanged }: { teachers: Teacher[]; on
           <Notice tone={notice.tone}>{notice.text}</Notice>
         </div>
       )}
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] text-left">
+      <div className="table-wrap">
+        <table className="stack-table w-full min-w-[36rem] text-left">
           <thead className="text-sm text-calm-muted">
             <tr>
               <th className="py-2 pr-3 font-medium">Name</th>
@@ -86,10 +86,10 @@ export function TeachersPanel({ teachers, onChanged }: { teachers: Teacher[]; on
           <tbody>
             {teachers.map((t) => (
               <tr key={t.id} className="border-t border-calm-line">
-                <td className="py-2 pr-3">{t.name}</td>
-                <td className="py-2 pr-3 text-calm-muted">{t.email}</td>
-                <td className="py-2 pr-3 text-right tabular-nums">{t.studentCount}</td>
-                <td className="py-2 pr-3">{t.active ? 'Active' : 'Deactivated'}</td>
+                <td className="py-2 pr-3 font-medium">{t.name}</td>
+                <td data-label="Email" className="py-2 pr-3 break-all text-calm-muted">{t.email}</td>
+                <td data-label="Students" className="py-2 pr-3 text-right tabular-nums">{t.studentCount}</td>
+                <td data-label="Status" className="py-2 pr-3">{t.active ? 'Active' : 'Deactivated'}</td>
                 <td className="py-2 text-right whitespace-nowrap">
                   <button type="button" className={buttonClass.quiet} disabled={busy === t.id} onClick={() => resetPassword(t)}>
                     Reset password

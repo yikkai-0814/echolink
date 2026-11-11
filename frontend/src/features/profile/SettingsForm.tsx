@@ -56,7 +56,7 @@ export function SettingsForm({ student, onSaved }: { student: StudentDetail; onS
                 setEdited((s) => setVolume(s, fromPercent(Number(e.target.value))));
                 setNotice(null);
               }}
-              className="w-full accent-calm-accent"
+              className="h-6 w-full accent-calm-accent"
             />
           </Field>
           <Field label={`Maximum volume: ${toPercent(edited.maxVolume)}%`} hint="A hard limit for sound-sensitive children.">
@@ -70,7 +70,7 @@ export function SettingsForm({ student, onSaved }: { student: StudentDetail; onS
                 setEdited((s) => setMaxVolume(s, fromPercent(Number(e.target.value))));
                 setNotice(null);
               }}
-              className="w-full accent-calm-accent"
+              className="h-6 w-full accent-calm-accent"
             />
           </Field>
           <Toggle label="Animations" hint="Off = no bounce, sway or fade anywhere." checked={edited.animationsOn} onChange={(v) => set('animationsOn', v)} />
@@ -115,7 +115,7 @@ export function SettingsForm({ student, onSaved }: { student: StudentDetail; onS
               step={5}
               value={toPercent(edited.masteryThreshold)}
               onChange={(e) => set('masteryThreshold', fromPercent(Number(e.target.value)))}
-              className="w-full accent-calm-accent"
+              className="h-6 w-full accent-calm-accent"
             />
           </Field>
         </div>

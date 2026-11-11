@@ -20,20 +20,21 @@ export function UnitPicker() {
   return (
     <div className="flex h-full flex-col">
       <ChildTopBar start={<HoldButton onHold={() => navigate('/child')} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-7 w-7" />} />} />
-      <main className="child-gutter flex flex-1 flex-col items-center justify-center gap-8 pb-8">
+      <main className="child-gutter child-bottom flex min-h-0 flex-1 flex-col items-center justify-center gap-8">
         {units.length === 0 && <p className="text-3xl font-bold text-calm-muted">No lessons yet. Your teacher will add one.</p>}
-        <div className="flex flex-wrap justify-center gap-8">
+        <div className="flex flex-wrap justify-center gap-[clamp(1rem,3vmin,2rem)]">
           {units.map((u) => (
             <CalmButton
               key={u.id}
               variant="soft"
-              className="flex h-72 w-72 flex-col items-center justify-center gap-4 rounded-big! bg-calm-mint! text-4xl! font-extrabold!"
+              // Square tiles sized to the screen: two fit side by side on a small phone.
+              className="flex size-[clamp(8rem,min(40vw,38vh),18rem)] flex-col items-center justify-center gap-[6%] rounded-big! bg-calm-mint! px-2! text-[clamp(1.375rem,4vmin,2.25rem)]! leading-tight font-extrabold!"
               onTap={() => {
                 audioService.unlock();
                 navigate(`/child/learn/${u.id}`);
               }}
             >
-              <img src={u.cards[0].imageUrl} alt="" className="h-36 w-36 object-contain" />
+              <img src={u.cards[0].imageUrl} alt="" className="size-1/2 object-contain" />
               {u.name}
             </CalmButton>
           ))}

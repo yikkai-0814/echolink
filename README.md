@@ -32,7 +32,7 @@
   <img alt="JWT (jsonwebtoken 9)" src="https://img.shields.io/badge/JWT-jsonwebtoken_9-D63AFF?logo=jsonwebtokens&logoColor=white">
   <img alt="Vitest 3" src="https://img.shields.io/badge/Vitest-3-6E9F18?logo=vitest&logoColor=white">
   <img alt="Supertest 7" src="https://img.shields.io/badge/Supertest-7-4B5563">
-  <img alt="271 tests passing" src="https://img.shields.io/badge/tests-271_passing-2E6B4A">
+  <img alt="319 tests passing" src="https://img.shields.io/badge/tests-319_passing-2E6B4A">
 </p>
 
 ## Contents
@@ -74,7 +74,7 @@ control** (no card reaches a board without a teacher's approval). It also keeps 
 
 ## Features
 
-**For the child (calm, tablet-first)**
+**For the child (calm, tablet-first, also on phones and smartboards)**
 
 - Picture login: tap your own photo or illustrated animal; no typing.
 - Learn: *"Find the banana"* with 2–4 picture cards, a replay button, a calm chime and a star for success.
@@ -182,7 +182,8 @@ root; test files are described in [docs/TESTING.md](docs/TESTING.md).
 | | Errorless learning (sway + repeat, then fade + glow) | `frontend/src/features/learning/errorless.ts`, `useErrorlessPrompt.ts` | `errorless.test.ts` |
 | | Per-child sensory profile applied app-wide (incl. background pictures) | `frontend/src/app/ProfileProvider.tsx`, `features/profile/SettingsForm.tsx`, `backend/src/models/studentSchemas.ts` | `teacherTools.test.ts`, `profile.test.ts` |
 | | Adult-only actions need a 1.2 s hold, shown by a filling ring | `frontend/src/components/HoldButton.tsx`, `holdGesture.ts` | `holdGesture.test.ts` |
-| | Two design modes: calm child screens, dashboard for staff | `frontend/src/components/theme.css` (`.staff-theme`), `ChildTopBar.tsx`, `StaffLayout.tsx` | Layout checked at 1024×768 to 1920×1080: no horizontal scroll, no layout shift |
+| | Two design modes: calm child screens, dashboard for staff | `frontend/src/components/theme.css` (`.staff-theme`), `ChildTopBar.tsx`, `StaffLayout.tsx` | Contrast ratios in the `theme.css` header |
+| | Every screen from a 320 px phone to a 4K smartboard and at 200% zoom: one fixed board arrangement per size, all child targets ≥ 64 px, staff tables as cards on phones | `frontend/src/app/childLayout.ts`, `features/aac/boardArrangement.ts`, `components/StaffLayout.tsx` | `boardArrangement.test.ts`; audit of 18 screens × 20 sizes in Chrome and WebKit: no sideways scroll, nothing cut off, no layout shift ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#screen-sizes)) |
 | **Performance (latency)** | Pictures and recordings preloaded and decoded before a session or board; Web Audio playback, TTS only as fallback | `frontend/src/services/audioService.ts`, `imagePreloader.ts`, `features/learning/LearningEngine.tsx` | Timing log (`perfLog.ts`): tap→audio 0.4–9.4 ms, tap→screen 8–15 ms (target < 100 ms) |
 | | Records saved without blocking the tap; media served from the device cache | `frontend/src/services/recordWriter.ts`, service worker in `frontend/vite.config.ts` | Offline runs in Chrome (recordings played offline) |
 | | Staff pages and charts in separate lazy chunks, not precached on tablets | `frontend/src/app/router.tsx`, `frontend/vite.config.ts` | Build output |
@@ -218,7 +219,7 @@ npm run dev            # development: API on http://localhost:4000, app on http:
 | `npm run preview` | the demo: builds the PWA, app on http://localhost:4173 with offline mode |
 | `npm run preview:https` | a real tablet on the same Wi-Fi: `https://<laptop-LAN-IP>:4443`, see [docs/TABLET_SETUP.md](docs/TABLET_SETUP.md) |
 | `npm run db:reset` | wipe and re-seed the database, e.g. to repeat the demo |
-| `npm test` | all 271 tests (backend + frontend) |
+| `npm test` | all 319 tests (backend + frontend) |
 | `npm run typecheck` | TypeScript in both workspaces |
 
 Only one EchoLink API can use port 4000: stop `npm run dev` before `npm run preview`. More commands and team notes:
@@ -325,7 +326,9 @@ The full layout with every module is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE
 - [ ] **The free hosting sleeps** (first visit after 15 idle minutes takes up to a minute) and a database reset does
   not delete uploads in Cloudinary (delete them in its Media Library, see
   [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#resetting-the-production-data)).
-- [ ] **Very short windows scroll.** Below about 600 px of height the Talk board is taller than the screen.
+- [ ] **A 3 × 3 board on the smallest phones scrolls.** At 320 × 568, 360 × 640 and on landscape phones under 400 px
+  tall, nine cards of at least 64 px plus the core row don't fit; the board area scrolls while the strip with Speak and
+  Clear stays in view. 2 × 2 and 2 × 3 boards fit on every size.
 - [ ] **Class figures are approximate for busy classes.** The dashboard counts at most each child's latest 20 sessions
   and 50 sentences.
 - [ ] **No licence file yet.** Choose a licence for the code before publishing the repository.

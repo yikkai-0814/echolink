@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useProfile } from '../../app/ProfileProvider';
+import { useChildLayout } from '../../app/childLayout';
 import { audioService } from '../../services/audioService';
 import { preloadImages } from '../../services/imagePreloader';
 import { saveRecord, flushRecords } from '../../services/recordWriter';
@@ -52,6 +53,7 @@ type Phase = 'preparing' | 'ready' | 'running' | 'done';
 function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin }) {
   const navigate = useNavigate();
   const { bundle, refresh } = useProfile();
+  const { layout } = useChildLayout();
   const { settings, phrases } = bundle;
   const lang = settings.language;
 
@@ -223,7 +225,7 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
       <Screen top={<ChildTopBar start={homeButton} />}>
         <CalmButton
           variant="soft"
-          className="h-44 w-72 rounded-big! bg-calm-mint! text-5xl! font-extrabold!"
+          className="h-44 w-72 rounded-big! bg-calm-mint! text-5xl! font-extrabold! stacked:h-36 stacked:w-60 compact:h-28 compact:w-60 compact:text-4xl!"
           onTap={() => {
             audioService.unlock();
             begin();
@@ -237,35 +239,51 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
 
   const Activity = activity.Component;
   const task = Math.min(index + 1, questions.length);
+  const progress = (
+    <div className="flex w-full max-w-sm items-center gap-4 stacked:max-w-none stacked:gap-3 compact:gap-3">
+      <ProgressBar total={questions.length} done={index} />
+      <span className="shrink-0 text-2xl font-extrabold tabular-nums stacked:text-lg compact:text-lg">
+        Task {task} of {questions.length}
+      </span>
+    </div>
+  );
+  // Portrait phone: progress and this session's stars get their own row
+  // under the top bar; elsewhere they sit in the top bar / beside the prompt.
+  const stacked = layout === 'stacked';
   return (
     <div className="flex h-full flex-col">
-      <ChildTopBar
-        start={homeButton}
-        center={
-          <div className="flex w-full max-w-sm items-center gap-4">
-            <ProgressBar total={questions.length} done={index} />
-            <span className="shrink-0 text-2xl font-extrabold tabular-nums">
-              Task {task} of {questions.length}
-            </span>
-          </div>
-        }
-      />
+      <ChildTopBar start={homeButton} center={stacked ? undefined : progress} />
+      {stacked && (
+        <div className="child-gutter flex shrink-0 items-center gap-3 pb-2">
+          {progress}
+          <StarTray count={stars} />
+        </div>
+      )}
 
-      {/* Prompt panel: what to find, and a big labelled Replay button. */}
-      <section className="child-gutter mx-auto flex w-full max-w-5xl items-center gap-4">
-        <div className="flex min-h-24 flex-1 items-center gap-4 rounded-big bg-calm-butter/70 px-6 py-3">
-          <SpeakerIcon className="h-12 w-12 shrink-0" />
-          {/* The prompt as text only when the child's labels are on. */}
-          <p className="min-w-0 flex-1 truncate text-4xl font-extrabold">{settings.labelsOn ? <PromptText activity={activity} question={questions[index]} /> : ''}</p>
-          <CalmButton variant="soft" onTap={() => void playPrompt()} label="Replay" className="flex h-18 shrink-0 items-center gap-3 rounded-full! bg-calm-surface! px-7! text-2xl! font-extrabold!">
+      {/* Prompt panel: what to find, and a big Replay button (labelled, or an icon on a phone). Fixed height per screen size. */}
+      <section className="child-gutter mx-auto flex w-full max-w-5xl shrink-0 items-center gap-4 compact:gap-3">
+        <div className="flex h-24 min-w-0 flex-1 items-center gap-4 rounded-big bg-calm-butter/70 px-6 py-3 stacked:h-20 stacked:gap-2 stacked:px-3 stacked:py-2 compact:h-16 compact:gap-3 compact:px-4 compact:py-0">
+          <SpeakerIcon className="h-12 w-12 shrink-0 stacked:h-8 stacked:w-8 compact:h-9 compact:w-9" />
+          {/* The prompt as text only when the child's labels are on. Up to two lines on a phone. */}
+          <p className="min-w-0 flex-1 truncate text-[clamp(1.75rem,3.2vw,2.25rem)] font-extrabold stacked:line-clamp-2 stacked:text-[clamp(1.25rem,6vw,1.5rem)] stacked:leading-tight stacked:whitespace-normal compact:text-[clamp(1.125rem,3.5vw,1.5rem)]">
+            {settings.labelsOn ? <PromptText activity={activity} question={questions[index]} /> : ''}
+          </p>
+          <CalmButton
+            variant="soft"
+            onTap={() => void playPrompt()}
+            label="Replay"
+            // Below 1024 px a round icon button (still 64 px+), so the prompt has room.
+            className="flex h-18 shrink-0 items-center justify-center gap-3 rounded-full! bg-calm-surface! px-7! text-2xl! font-extrabold! max-lg:w-18 max-lg:px-0! stacked:h-16 stacked:w-16 compact:h-16 compact:w-16 compact:px-0!"
+          >
             <ReplayIcon className="h-9 w-9" />
-            Replay
+            <span className="max-lg:sr-only compact:sr-only">Replay</span>
           </CalmButton>
         </div>
-        <StarTray count={stars} />
+        {!stacked && <StarTray count={stars} />}
       </section>
 
-      <main className="child-gutter flex min-h-0 flex-1 items-center justify-center py-6">
+      {/* A size container: the activity sizes its cards from the space left here. */}
+      <main className="child-gutter child-bottom flex min-h-0 flex-1 items-center justify-center pt-6 [container-type:size] stacked:pt-3 compact:pt-2">
         <Activity key={index} question={questions[index]} {...questionProps} />
       </main>
     </div>

@@ -119,16 +119,33 @@
 }
 
 /*
+ * Screen sizes (child screens). One fixed arrangement per screen size, so
+ * cards never move while the child uses it (see app/childLayout.ts, which
+ * uses these exact media queries in JavaScript; a test keeps them equal):
+ *   stacked:  portrait phones
+ *   compact:  landscape phones and other short windows (e.g. 200% zoom)
+ *   (neither) tablets, laptops, desktops, smartboards
+ */
+@custom-variant stacked (@media (max-width: 29.99rem), (max-width: 44.99rem) and (orientation: portrait));
+@custom-variant compact (@media (max-height: 33.74rem) and (min-width: 30rem) and (orientation: landscape));
+
+/*
  * Child screens: one side margin everywhere (top bar, home, Learn, Talk), so
- * nothing ever sits against the screen edge. At least 2rem, and more where a
- * device's safe area needs it (the app runs edge to edge: viewport-fit=cover).
+ * nothing ever sits against the screen edge. 1rem on a small phone growing to
+ * 2rem on a tablet, and more where a device's safe area needs it (the app
+ * runs edge to edge: viewport-fit=cover, e.g. a phone's notch in landscape).
  */
 @utility child-gutter {
-  padding-left: max(2rem, env(safe-area-inset-left, 0px));
-  padding-right: max(2rem, env(safe-area-inset-right, 0px));
+  padding-left: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-right, 0px));
 }
 @utility child-bottom {
-  padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(clamp(0.5rem, 2.5vh, 1.25rem), env(safe-area-inset-bottom, 0px));
+}
+/* Space for the status bar / notch above a top bar (added to its height). */
+@utility safe-top {
+  box-sizing: content-box;
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 /*
@@ -169,7 +186,83 @@
   }
 }
 
+/*
+ * Staff tables on small screens: when the table's box is narrower than 44rem
+ * (a phone, a tablet with the sidebar, 200% zoom), each row becomes a stacked
+ * card: one line per cell, its column name in front (td data-label). The
+ * first cell (the name, no data-label) heads the card. No sideways scrolling.
+ * `.sortable` keeps the header row visible as a wrapping row of sort buttons.
+ */
+.table-wrap {
+  container-type: inline-size;
+}
+@container (max-width: 43.99rem) {
+  .stack-table {
+    min-width: 0 !important;
+  }
+  .stack-table,
+  .stack-table > tbody,
+  .stack-table > tbody > tr,
+  .stack-table > tbody > tr > td {
+    display: block;
+    width: 100%;
+  }
+  /* The column names move into each cell (data-label), so the header row goes. */
+  .stack-table > thead {
+    display: none;
+  }
+  .stack-table.sortable > thead {
+    display: block;
+  }
+  .stack-table.sortable > thead > tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding: 0.5rem 1rem;
+  }
+  .stack-table.sortable > thead > tr > th {
+    display: block;
+    padding: 0 !important;
+  }
+  .stack-table > tbody > tr {
+    padding: 0.75rem 1rem;
+  }
+  .stack-table > tbody > tr > td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.2rem 0 !important;
+    text-align: right;
+  }
+  .stack-table > tbody > tr > td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    text-align: left;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-calm-muted);
+  }
+  .stack-table > tbody > tr > td:not([data-label]) {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .stack-table > tbody > tr > td:not([data-label])::before {
+    display: none;
+  }
+}
+
 @layer base {
+  /*
+   * Large screens and smartboards: above 1920 x 1080 everything (all sizes
+   * are in rem) scales up in proportion, so a 4K smartboard looks like a
+   * 1920 x 1080 screen, only sharper, instead of showing tiny cards.
+   * 100% keeps the browser's own font-size setting as the minimum.
+   */
+  html {
+    font-size: max(100%, min(calc(100vw / 120), calc(100vh / 67.5)));
+  }
+
   html,
   body,
   #root {

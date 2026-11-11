@@ -17,7 +17,7 @@ interface Props {
 
 export function Meter({ value, max = 1, target, title }: Props) {
   return (
-    <div className="relative h-2 w-full min-w-24 rounded-full bg-calm-sky" title={title} aria-hidden>
+    <div className="relative h-2 w-full min-w-12 rounded-full bg-calm-sky sm:min-w-24" title={title} aria-hidden>
       <div className="h-full rounded-full bg-calm-accent" style={{ width: `${meterWidth(value, max)}%` }} />
       {target !== undefined && (
         <div className="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-calm-ink" style={{ left: `calc(${meterWidth(target, max)}% - 1px)` }} />

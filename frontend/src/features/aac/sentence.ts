@@ -7,6 +7,7 @@
  */
 import type { CardData } from '../../services/childBundle';
 
+/** The most a strip holds (wide screens); phones hold fewer, see boardArrangement.ts. */
 export const STRIP_SLOTS = 6;
 
 export interface StripItem {
@@ -17,8 +18,9 @@ export interface StripItem {
 
 let nextKey = 1;
 
-export function addToStrip(strip: StripItem[], card: CardData): StripItem[] {
-  if (strip.length >= STRIP_SLOTS) return strip;
+/** `slots`: how many the strip holds on this screen size (fewer on a phone). */
+export function addToStrip(strip: StripItem[], card: CardData, slots = STRIP_SLOTS): StripItem[] {
+  if (strip.length >= slots) return strip;
   return [...strip, { key: nextKey++, card }];
 }
 

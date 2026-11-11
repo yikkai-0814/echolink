@@ -12,6 +12,7 @@ offline design in detail see [OFFLINE_AND_SYNC.md](OFFLINE_AND_SYNC.md); for add
 - [API and access control](#api-and-access-control)
 - [Key mechanisms](#key-mechanisms)
 - [Two design modes](#two-design-modes)
+- [Screen sizes](#screen-sizes)
 - [Performance measurements](#performance-measurements)
 
 ## Physical view
@@ -188,7 +189,8 @@ comes from the verified token.
   order, every page padded to the full grid with empty slots, folders only shown when they hold a card. A new card is
   always added after the existing ones.
 - The grid is sized from the space left on screen, and pictures shrink to fit their labels (`CardTile fill`), so the
-  layout never scrolls or shifts.
+  layout never shifts. Each screen size has one fixed arrangement of strip, core row, folder tabs and grid
+  (`boardArrangement.ts`, see [Screen sizes](#screen-sizes)).
 - Every sentence spoken from the strip is saved as an AAC record through `recordWriter`.
 
 ### Learning engine and activity plug-ins
@@ -246,19 +248,62 @@ The UI has two looks for two very different user groups (`frontend/src/component
   a tile or text (`HomeBackground.tsx`).
 - Learn: "Task X of 5", a prompt panel with a labelled Replay button, the target word highlighted (accent blue,
   extra bold, underlined; only when labels are on), stars labelled "This session". Talk is reached from home only.
-- Talk: strip chips with a remove button each (48 px, the one target under 64 px, so six fit), Clear and Speak, a
-  "Core words" panel, folder tabs with icons in a 16rem column beside the grid.
-- One side margin on every child screen (`child-gutter`): at least 2rem, more where a device's safe area needs it.
+- Talk: strip chips with a remove button each (48 px, the one target under 64 px), Clear and Speak, a "Core words"
+  panel, folder tabs with icons in a 16rem column beside the grid (phones: see [Screen sizes](#screen-sizes)).
+- One side margin on every child screen (`child-gutter`): 1rem on a small phone up to 2rem on a tablet, more where a
+  device's safe area (notch) needs it.
 - All motion stops when the profile has animations off or the device asks for reduced motion.
 
 **Teacher and admin portal: SaaS dashboard.** Inter font and a neutral palette: the same token names are redefined
 inside `.staff-theme`, so staff components change look without touching child screens.
 
-- Sidebar navigation; the top bar says when the screen last got data ("Live · 14:32") and when the browser is
-  offline. It never claims "all tablets synced": the server cannot see records still waiting on a tablet.
+- Sidebar navigation (an icon rail on a portrait tablet, a menu button and drawer on a phone); the top bar says when
+  the screen last got data ("Live · 14:32") and when the browser is offline. It never claims "all tablets synced": the server cannot see records still waiting on a tablet.
 - Staff pages load as separate chunks, and the charts library is not precached, so a child's tablet never downloads
   it.
 - Contrast ratios of every colour are listed in the `theme.css` header; all pass WCAG AA.
+
+## Screen sizes
+
+Every screen works from a 320 px phone to a 4K smartboard, in portrait and landscape, and at 200% browser zoom: no
+sideways scrolling, nothing cut off, no layout shift while a page loads.
+
+**Child screens: one fixed arrangement per screen size.** `frontend/src/app/childLayout.ts` names three layouts; CSS
+(the `stacked:` and `compact:` variants in `theme.css`) and JavaScript (`useChildLayout`) use the same media
+queries, and a test checks they stay equal. The arrangement only changes when the device is rotated or the window is
+resized, never while the child is using a screen.
+
+| Layout | Screens | Talk board | Learn |
+|---|---|---|---|
+| wide | tablets, laptops, desktops, smartboards | strip with 5–6 slots, Clear and Speak beside it; core row; folder tabs in a column beside the grid | progress in the top bar, labelled Replay (an icon button below 1024 px) |
+| stacked | portrait phones (and windows under 30rem) | Clear and Speak in the top bar; strip with 3–5 slots; core row 5 across, or 3 + 2 on a phone under 380 px; folder tabs as a row above the grid; page buttons beside the grid, or below it when the grid needs the width | progress and this session's stars in a row under the top bar; prompt on up to two lines; 4 cards as 2 × 2 |
+| compact | landscape phones, short windows, 200% zoom | home, picture, strip (3–6 slots), Clear and Speak in one row; core row; folder tabs in a block beside the grid | everything in one row above the cards |
+
+- Every touch target stays at least 64 px (the strip's remove buttons 48 px): `boardArrangement.ts` only gives the
+  strip as many slots, and the core row as many columns, as fit at that size (`boardArrangement.test.ts` checks every
+  size and grid). A full strip still speaks a tapped card, as before.
+- Sizes are fluid in between (`clamp()`, container query units): the Learn cards and the board grid take the space
+  that is left, never below 64 px.
+- Large screens: above 1920 × 1080 every size (all in rem) scales up in proportion, so a 4K smartboard shows the same
+  layout as a 1920 × 1080 screen instead of tiny cards; content keeps a maximum width and stays centred.
+- Limit: a **3 × 3 board on the smallest phones** (320 × 568, 360 × 640, and landscape phones under 400 px tall) needs
+  more height than the screen has at 64 px a card. There the board area scrolls; the strip with Speak and Clear stays
+  in view.
+
+**Staff portal.** Full sidebar from 1024 px, an icon rail from 768 px, and below that a top bar with a menu button that
+opens the links in a drawer. Tables turn into stacked cards when their box is narrower than 44rem (a container query,
+so it also works beside the sidebar and at 200% zoom). Summary cards and the board editor wrap into as many columns
+as fit; charts resize with their panel. Pinch-zoom is allowed on staff pages (adults may need it) and off on child
+screens (a pinch would move every card); `app/viewportZoom.ts`.
+
+**No layout shift.** The first render waits (at most 1 s) for the page's font, so text never reflows when the font
+arrives; placeholders have the size of what replaces them (login tiles, the "Live" status, the page subtitle); notes
+that used to sit under loading content are above it.
+
+**Checked** with an automated audit in Chrome at 20 sizes (320 × 568 to 3840 × 2160, portrait and landscape, and
+1280 × 800 at 200% zoom) and in WebKit (Safari's engine) at the phone and iPad sizes, on every screen: horizontal
+overflow, content past an edge, cut-off text, targets under 64 px (child) or 24 px (staff), overlapping controls and
+cumulative layout shift. See [TESTING.md](TESTING.md#checks-done-in-a-real-browser).
 
 ## Performance measurements
 
@@ -271,6 +316,13 @@ with the production build, run `localStorage.setItem('echolink.perf', '1')` in i
 | Learn: card | 0.4–9.4 ms | 8.2–14.7 ms |
 | Talk: core and board cards | 1.0–2.6 ms | 9.3–14.1 ms |
 | Talk: Speak (sentence) | 0.6–0.8 ms | 9.2–14.0 ms |
+
+| Measured on a phone-sized screen (Chrome, built app, 390 × 844, touch) | Tap → audio | Tap → screen |
+|---|---|---|
+| Learn: card | 0.7–3.5 ms | 8.0–12.6 ms |
+| Talk: core and board cards | 1.4–1.8 ms | 8.0–12.4 ms |
+| Talk: Speak (sentence) | 0.6 ms | 7.4 ms |
+| Same, CPU slowed 4× (a mid-range phone): Learn / Talk cards / Speak | 2.2–10.0 / 7.4–8.5 / 4.9 ms | 11.2–23.0 / 17.1–20.7 / 10.1 ms |
 
 Target: under 100 ms. Every picture and recording of a session or board is preloaded and decoded before the first
 tap, so a tap only has to start an already-decoded sound.

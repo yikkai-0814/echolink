@@ -64,13 +64,13 @@ export function StudentPage() {
     <StaffLayout
       title={student.name}
       subtitle={
-        <Link to="/teacher/students" className="hover:underline">
+        <Link to="/teacher/students" className="inline-block hover:underline">
           ← All students
         </Link>
       }
     >
       {/* Profile header */}
-      <section className="mb-6 flex flex-wrap items-center gap-5 rounded-tile border border-calm-line bg-calm-surface p-5 shadow-soft">
+      <section className="mb-6 flex flex-wrap items-center gap-4 rounded-tile border border-calm-line bg-calm-surface p-4 shadow-soft sm:gap-5 sm:p-5">
         <ChildAvatar id={student.id} avatarUrl={student.avatarUrl} className="h-20 w-20" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -105,7 +105,7 @@ export function StudentPage() {
         </div>
       </section>
 
-      <div role="tablist" aria-label="Student sections" className="mb-6 flex gap-6 border-b border-calm-line">
+      <div role="tablist" aria-label="Student sections" className="mb-6 flex flex-wrap gap-x-6 border-b border-calm-line">
         {TABS.map((t) => (
           <button
             key={t.id}

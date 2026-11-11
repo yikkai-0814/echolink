@@ -15,10 +15,21 @@ import { startPwa } from './services/pwa';
 startSyncManager();
 startPwa();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <AuthProvider>
-      <RouterProvider router={router} />
-    </AuthProvider>
-  </StrictMode>,
+// No layout shift from fonts: wait (at most 1 s) until the page's font is
+// ready before the first render, so text never reflows when it swaps in.
+// From the service worker cache this takes a few milliseconds.
+const staffPage = /^\/(teacher|admin|staff)/.test(location.pathname);
+const fontsReady = Promise.race([
+  Promise.all([document.fonts?.load('800 1em "Nunito Variable"'), staffPage ? document.fonts?.load('400 1em "Inter Variable"') : null]),
+  new Promise((resolve) => setTimeout(resolve, 1000)),
+]).catch(() => undefined);
+
+void fontsReady.then(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </StrictMode>,
+  ),
 );

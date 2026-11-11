@@ -6,9 +6,10 @@
 const INK = '#3b3747';
 
 /** Learn: two picture cards (one showing an apple) and a reward star. */
-export function LearnIllustration({ size = 132 }: { size?: number }) {
+/** `className` (e.g. a fluid size) overrides `size`: CSS beats the SVG width/height attributes. */
+export function LearnIllustration({ size = 132, className }: { size?: number; className?: string }) {
   return (
-    <svg viewBox="0 0 120 120" width={size} height={size} aria-hidden>
+    <svg viewBox="0 0 120 120" width={size} height={size} className={className} aria-hidden>
       <rect x="34" y="14" width="60" height="74" rx="12" fill="#ece5f6" stroke={INK} strokeWidth="3" transform="rotate(9 64 51)" />
       <rect x="20" y="26" width="60" height="74" rx="12" fill="#ffffff" stroke={INK} strokeWidth="3" transform="rotate(-6 50 63)" />
       {/* apple */}
@@ -28,9 +29,9 @@ export function LearnIllustration({ size = 132 }: { size?: number }) {
 }
 
 /** Talk: a speech bubble holding two picture symbols, plus a small reply bubble. */
-export function TalkIllustration({ size = 132 }: { size?: number }) {
+export function TalkIllustration({ size = 132, className }: { size?: number; className?: string }) {
   return (
-    <svg viewBox="0 0 120 120" width={size} height={size} aria-hidden>
+    <svg viewBox="0 0 120 120" width={size} height={size} className={className} aria-hidden>
       <path d="M22 16h76a14 14 0 0114 14v38a14 14 0 01-14 14H46l-16 16 3-16h-11A14 14 0 018 68V30a14 14 0 0114-14z" fill="#ffffff" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
       {/* picture symbol 1: glass of water */}
       <rect x="20" y="28" width="34" height="40" rx="8" fill="#dcebf8" stroke={INK} strokeWidth="2.5" />

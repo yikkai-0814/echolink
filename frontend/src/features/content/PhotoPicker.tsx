@@ -34,18 +34,18 @@ export function PhotoPicker({ label, value, onChange, round = false }: Props) {
   }
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-4">
       <div className={`grid h-28 w-28 shrink-0 place-items-center overflow-hidden border border-dashed border-calm-line bg-calm-bg ${round ? 'rounded-full' : 'rounded-xl'}`}>
         {preview ? <img src={preview} alt="Chosen picture" className="h-full w-full object-contain" /> : <span className="text-xs text-calm-muted">No picture</span>}
       </div>
-      <div className="space-y-1">
+      <div className="min-w-0 flex-1 space-y-1">
         <label className="block text-sm font-medium">
           {label}
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
             capture="environment"
-            className="mt-1 block text-sm"
+            className="mt-1 block min-h-10 max-w-full text-sm"
             onChange={(e) => void choose(e.target.files?.[0])}
           />
         </label>

@@ -5,7 +5,7 @@ npm test             # backend + frontend (Vitest)
 npm run typecheck    # TypeScript, both workspaces
 ```
 
-271 tests: 187 backend (Vitest + Supertest against the real Express app) and 84 frontend (Vitest; IndexedDB tests use
+319 tests: 187 backend (Vitest + Supertest against the real Express app) and 132 frontend (Vitest; IndexedDB tests use
 fake-indexeddb). The backend tests use their own throwaway database (`backend/prisma/test.db`), rebuilt from the
 migrations on every run, and their own uploads folder (`backend/tests/.uploads/`). They never touch the development
 data.
@@ -58,6 +58,11 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
   blocking the others; parked after 20 refusals, never deleted; one upload at a time.
 - **`features/aac/aac.test.ts`**: board grid sizes, fixed card positions, paging, folders, the sentence strip (adding,
   removing one chip).
+- **`features/aac/boardArrangement.test.ts`**: screen sizes. Every size in the test matrix (320 × 568 to 3840 × 2160,
+  portrait and landscape, 200% zoom) gets the expected layout; CSS and JavaScript use the same media queries; on every
+  size and every grid (2 × 2, 2 × 3, 3 × 3) the strip chips, core cards and grid columns are at least 64 px; phones get
+  fewer strip slots; the core row goes 3 + 2 only when 5 don't fit; the page buttons move below the grid only when the
+  grid needs the width; a full phone strip takes no more cards.
 - **`features/learning/errorless.test.ts`**: the errorless protocol always ends in success.
 - **`features/learning/promptHighlight.test.ts`**: the highlighted word in the prompt (English and BM).
 - **`features/learning/activities/pictureMatching/pictureMatching.test.ts`**: question planning (2/3/4 choices, no
@@ -76,6 +81,15 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
 ## Checks done in a real browser
 
 Beyond the unit tests, each phase was checked in Chrome (and WebKit for iPad profiles) against the built app on a
-separate database: the full Section 5 demo, offline mode, layout at 1024×768, 1180×820, 1280×800 and 1920×1080 (no
-horizontal scrolling, nothing past a screen edge, no layout shift), and tap-to-feedback timing. See
+separate database: the full Section 5 demo, offline mode and tap-to-feedback timing. See
 [ARCHITECTURE.md](ARCHITECTURE.md#performance-measurements).
+
+**Screen sizes.** An automated audit (Playwright) opens all 18 screens (picture login, home, unit picker, Learn with 3
+and 4 cards, All done, Talk with 2 × 2, 2 × 3 and 3 × 3 boards, and the nine staff pages) at 20 sizes: 320 × 568,
+360 × 640, 390 × 844, 412 × 915 and the same phones in landscape; 768 × 1024, 820 × 1180, 1024 × 1366 and landscape;
+1366 × 650; 1280 × 800; 1920 × 1080; 2560 × 1440; 3840 × 2160; and 1280 × 800 at 200% zoom. Phone and iPad sizes are
+checked in WebKit (Safari's engine) too. On every screen and size it checks: no horizontal scrolling, nothing past a
+screen edge, no cut-off text, child targets at least 64 px (strip remove buttons 48 px), staff targets at least 24 px,
+no overlapping controls, no layout shift (CLS) while loading, and on child screens nothing below the fold. The one
+expected finding is the 3 × 3 board on the smallest phones (see
+[ARCHITECTURE.md](ARCHITECTURE.md#screen-sizes)).

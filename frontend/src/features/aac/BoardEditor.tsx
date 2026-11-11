@@ -68,7 +68,7 @@ export function BoardEditor({ studentId, studentName, library }: { studentId: st
           return (
             <div key={f.id} className="mb-5">
               <h3 className="mb-2 font-semibold">{f.nameEn}</h3>
-              <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <ol className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))]">
                 {cards.map((c, i) => (
                   <li key={c.id} className="flex items-center gap-3 rounded-xl border border-calm-line p-2">
                     <span className="w-5 text-right text-sm text-calm-muted tabular-nums">{i + 1}</span>

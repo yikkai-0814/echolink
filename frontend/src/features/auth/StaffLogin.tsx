@@ -5,11 +5,13 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/AuthProvider';
+import { useStaffZoom } from '../../app/viewportZoom';
 import { homeFor } from '../../app/RequireRole';
 import { ApiError } from '../../services/apiClient';
 import { Mascot } from '../../components/Mascot';
 
 export function StaffLogin() {
+  useStaffZoom();
   const { user, loginStaff } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -36,7 +38,7 @@ export function StaffLogin() {
   const field = 'min-h-11 w-full rounded-lg border border-calm-line bg-calm-surface px-3 text-base';
 
   return (
-    <div className="staff-theme flex min-h-full items-center justify-center px-6 py-10">
+    <div className="staff-theme flex min-h-full items-center justify-center px-[max(1rem,env(safe-area-inset-left))] py-[max(1.5rem,env(safe-area-inset-top))] sm:px-6 sm:py-10">
       <div className="grid w-full max-w-4xl overflow-hidden rounded-big border border-calm-line bg-calm-surface shadow-lifted md:grid-cols-2">
         {/* Brand side */}
         <div className="hidden flex-col justify-between bg-accent-soft p-10 md:flex">
@@ -51,7 +53,7 @@ export function StaffLogin() {
           <p className="text-xs text-calm-muted">PPDK USM prototype</p>
         </div>
 
-        <form onSubmit={submit} className="space-y-4 p-8 md:p-10">
+        <form onSubmit={submit} className="space-y-4 p-6 sm:p-8 md:p-10">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
             <p className="mt-1 text-sm text-calm-muted">Teachers and administrators</p>
@@ -78,7 +80,7 @@ export function StaffLogin() {
           <button type="submit" disabled={busy} className="min-h-11 w-full rounded-lg bg-calm-accent text-base font-semibold text-white shadow-soft hover:bg-accent-strong disabled:opacity-60">
             {busy ? 'Logging in…' : 'Log in'}
           </button>
-          <Link to="/" className="block text-center text-sm text-calm-muted hover:text-calm-ink">
+          <Link to="/" className="block py-2 text-center text-sm text-calm-muted hover:text-calm-ink">
             Back to picture login
           </Link>
         </form>

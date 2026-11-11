@@ -12,9 +12,9 @@ export function StarTray({ count }: { count: number }) {
     <div
       role="img"
       aria-label={`${count} stars this session`}
-      className="flex h-20 min-w-40 shrink-0 flex-col items-center justify-center rounded-tile border-2 border-calm-star/60 bg-calm-surface px-4"
+      className="flex h-20 min-w-40 shrink-0 flex-col items-center justify-center rounded-tile border-2 border-calm-star/60 bg-calm-surface px-4 stacked:h-16 stacked:min-w-0 stacked:px-3 compact:h-16 compact:min-w-32"
     >
-      <span className="text-sm font-bold uppercase tracking-wide text-calm-muted">This session</span>
+      <span className="text-sm font-bold uppercase tracking-wide text-calm-muted stacked:text-[0.6875rem] compact:text-xs">This session</span>
       <span className="flex items-center gap-2">
         <span key={count} className={count > 0 ? 'animate-calm-bounce' : ''}>
           <StarIcon className="h-8 w-8 text-calm-star" />

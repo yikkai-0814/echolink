@@ -52,8 +52,9 @@ export function StudentsPage() {
           {error && !rows && <p className="text-sm text-calm-muted">{error}</p>}
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[38rem] text-left text-sm">
+        {/* A table; stacked cards on a phone (theme.css .stack-table). */}
+        <div className="table-wrap">
+          <table className="stack-table sortable w-full min-w-[38rem] text-left text-sm">
             <thead className="bg-calm-bg text-xs text-calm-muted uppercase">
               <tr>
                 {COLUMNS.map((c) => (
@@ -63,7 +64,7 @@ export function StudentsPage() {
                     aria-sort={sort.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
                     className={`px-4 py-2 font-semibold tracking-wide ${c.numeric ? 'text-right' : ''}`}
                   >
-                    <button type="button" onClick={() => toggleSort(c.key, c.numeric)} className="inline-flex items-center gap-1 hover:text-calm-ink">
+                    <button type="button" onClick={() => toggleSort(c.key, c.numeric)} className="inline-flex min-h-6 items-center gap-1 hover:text-calm-ink">
                       {c.label}
                       <SortIcon direction={sort.key === c.key ? sort.dir : null} className={`h-4 w-4 ${sort.key === c.key ? '' : 'opacity-40'}`} />
                     </button>
@@ -77,27 +78,27 @@ export function StudentsPage() {
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-3">
                       <ChildAvatar id={r.id} avatarUrl={r.avatarUrl} className="h-9 w-9" />
-                      <Link to={`/teacher/students/${r.id}`} className="font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
+                      <Link to={`/teacher/students/${r.id}`} className="inline-block min-w-6 py-1 font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
                         {r.name}
                       </Link>
                       {!r.active && <span className="rounded-full bg-calm-bg px-2 py-0.5 text-xs text-calm-muted">Deactivated</span>}
                     </div>
                   </td>
-                  <td className="px-3 py-3 text-calm-muted">{r.units || '–'}</td>
-                  <td className="px-3 py-3 text-calm-muted">{r.lastActive ? timeAgo(r.lastActive) : 'Not yet'}</td>
-                  <td className="px-3 py-3">
+                  <td data-label="Assigned units" className="px-3 py-3 text-calm-muted">{r.units || '–'}</td>
+                  <td data-label="Last active" className="px-3 py-3 text-calm-muted">{r.lastActive ? timeAgo(r.lastActive) : 'Not yet'}</td>
+                  <td data-label="First-try accuracy" className="px-3 py-3">
                     <div className="ml-auto flex max-w-48 items-center justify-end gap-3">
                       {r.accuracy !== null && <Meter value={r.accuracy} title={`${r.name}: ${pct(r.accuracy)} right on the first try`} />}
                       <span className="w-10 text-right">{pct(r.accuracy)}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-3 text-right">
+                  <td data-label="Stars" className="px-3 py-3 text-right">
                     <span className="inline-flex items-center gap-1">
                       <StarIcon className="h-4 w-4 text-calm-star" />
                       {r.stars}
                     </span>
                   </td>
-                  <td className="px-3 py-3 text-right">
+                  <td data-label="Pending approvals" className="px-3 py-3 text-right">
                     {r.pending > 0 ? <span className="rounded-full bg-warn-soft px-2 py-0.5 text-xs font-semibold text-warn">{r.pending}</span> : <span className="text-calm-muted">0</span>}
                   </td>
                 </tr>

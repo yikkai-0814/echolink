@@ -7,7 +7,7 @@ export function SymbolCredit({ className = '' }: { className?: string }) {
   return (
     <p className={`text-xs text-calm-muted ${className}`}>
       Pictograms: Sergio Palao, Government of Aragón, from{' '}
-      <a href="https://arasaac.org" target="_blank" rel="noreferrer" className="underline">
+      <a href="https://arasaac.org" target="_blank" rel="noreferrer" data-adult-link className="inline-block py-1 underline">
         ARASAAC
       </a>{' '}
       (CC BY-NC-SA 4.0).

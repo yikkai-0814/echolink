@@ -40,6 +40,7 @@ class AudioService {
   /** Must be called from inside a tap handler once (browser autoplay rules). */
   unlock() {
     const ctx = this.context();
+    if (!ctx) return; // no Web Audio: recordings fall back to text-to-speech
     if (ctx.state === 'suspended') void ctx.resume();
     // A silent buffer "warms up" iOS Safari.
     const src = ctx.createBufferSource();
@@ -108,6 +109,7 @@ class AudioService {
   /** Soft success chime: two gentle sine notes, quiet, no harsh attack. */
   chime() {
     const ctx = this.context();
+    if (!ctx) return;
     if (ctx.state === 'suspended') void ctx.resume();
     const level = 0.18 * this.effectiveVolume();
     const now = ctx.currentTime;
@@ -131,8 +133,17 @@ class AudioService {
 
   // --------------------------------------------------------------- internals
 
-  private context(): AudioContext {
-    if (!this.ctx) this.ctx = new AudioContext();
+  /**
+   * The Web Audio context, or null in a browser without Web Audio (then every
+   * clip is spoken by text-to-speech and the chime is skipped, instead of the
+   * session failing to start). Older Safari names it webkitAudioContext.
+   */
+  private context(): AudioContext | null {
+    if (!this.ctx) {
+      const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctor) return null;
+      this.ctx = new Ctor();
+    }
     return this.ctx;
   }
 
@@ -141,7 +152,10 @@ class AudioService {
     if (!entry) {
       entry = fetch(url)
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
-        .then((data) => this.context().decodeAudioData(data))
+        .then((data) => {
+          const ctx = this.context();
+          return ctx ? ctx.decodeAudioData(data) : Promise.reject(new Error('no Web Audio in this browser'));
+        })
         .then(trimSilence)
         .catch((err) => {
           console.warn(`[audio] could not load ${url}, will use text-to-speech`, err);
@@ -154,7 +168,7 @@ class AudioService {
   }
 
   private playBuffer(d: Decoded): Promise<void> {
-    const ctx = this.context();
+    const ctx = this.context()!; // a decoded clip means Web Audio exists
     if (ctx.state === 'suspended') void ctx.resume();
     const src = ctx.createBufferSource();
     const gain = ctx.createGain();

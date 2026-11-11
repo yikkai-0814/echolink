@@ -86,7 +86,7 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
       </div>
 
       {/* Headline numbers */}
-      <ul className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+      <ul className="mb-6 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
         <li><StatCard label="First-try accuracy" value={pct(s.accuracy)} detail={`${s.firstTryCorrect} of ${s.answers} answers`} /></li>
         <li><StatCard label="Learning sessions" value={String(s.sessions)} detail={`${s.completedSessions} finished`} /></li>
         <li><StatCard label="Needed a hint" value={String(s.hinted)} detail={s.answers ? `${pct(s.hinted / s.answers)} of answers` : 'no answers yet'} /></li>
@@ -125,8 +125,8 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
         {report.words.length === 0 ? (
           <Empty>No answers in this period yet.</Empty>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[42rem] text-left">
+          <div className="table-wrap">
+            <table className="stack-table w-full min-w-[42rem] text-left">
               <thead className="text-sm text-calm-muted">
                 <tr>
                   <th className="py-2 pr-3 font-medium">Word</th>
@@ -152,23 +152,23 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
                         </div>
                       </div>
                     </td>
-                    <td className="py-2 pr-3">
+                    <td data-label="First-try accuracy" className="py-2 pr-3">
                       <div className="flex items-center gap-3">
                         <Meter
                           value={w.accuracy ?? 0}
                           target={threshold}
                           title={`${w.label}: ${w.firstTryCorrect} of ${w.answers} right on the first try (${pct(w.accuracy)})`}
                         />
-                        <span className="w-24 shrink-0 text-sm">
+                        <span className="shrink-0 text-sm whitespace-nowrap sm:w-24">
                           {pct(w.accuracy)} <span className="text-calm-muted">({w.firstTryCorrect}/{w.answers})</span>
                         </span>
                       </div>
                     </td>
-                    <td className="py-2 pr-3 text-right" title={`${w.strongHints} needed the strong hint (other cards fade, correct card glows)`}>
+                    <td data-label="Hints" className="py-2 pr-3 text-right" title={`${w.strongHints} needed the strong hint (other cards fade, correct card glows)`}>
                       {w.hinted}
                     </td>
-                    <td className="py-2 pr-3 text-right">{seconds(w.medianResponseMs)}</td>
-                    <td className="py-2 text-sm text-calm-muted">{dateTime(w.lastPractisedAt)}</td>
+                    <td data-label="Median response" className="py-2 pr-3 text-right">{seconds(w.medianResponseMs)}</td>
+                    <td data-label="Last practised" className="py-2 text-sm text-calm-muted">{dateTime(w.lastPractisedAt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -181,10 +181,10 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
         <Panel title="Accuracy per unit">
           <ul className="space-y-3">
             {report.units.map((u) => (
-              <li key={u.unitId} className="grid grid-cols-[minmax(6rem,10rem)_1fr_auto] items-center gap-3">
+              <li key={u.unitId} className="grid grid-cols-[minmax(5rem,10rem)_1fr] items-center gap-x-3 gap-y-1 sm:grid-cols-[minmax(6rem,10rem)_1fr_auto]">
                 <span className="font-medium">{u.name}</span>
                 <Meter value={u.accuracy ?? 0} target={threshold} title={`${u.name}: ${u.firstTryCorrect} of ${u.answers} right on the first try`} />
-                <span className="w-36 text-sm tabular-nums">
+                <span className="col-span-2 text-sm tabular-nums sm:col-span-1 sm:w-36">
                   {pct(u.accuracy)} <span className="text-calm-muted">· {u.hinted} hints · {seconds(u.medianResponseMs)}</span>
                 </span>
               </li>
@@ -197,8 +197,8 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
         {report.sessions.length === 0 ? (
           <Empty>No sessions in this period yet.</Empty>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[32rem] text-left tabular-nums">
+          <div className="table-wrap">
+            <table className="stack-table w-full min-w-[32rem] text-left tabular-nums">
               <thead className="text-sm text-calm-muted">
                 <tr>
                   <th className="py-2 pr-3 font-medium">When</th>
@@ -212,12 +212,12 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
                 {report.sessions.map((x) => (
                   <tr key={x.id} className="border-t border-calm-line">
                     <td className="py-2 pr-3">{dateTime(x.startedAt)}</td>
-                    <td className="py-2 pr-3">{x.unitName}</td>
-                    <td className="py-2 pr-3 text-right">
+                    <td data-label="Unit" className="py-2 pr-3">{x.unitName}</td>
+                    <td data-label="Right first try" className="py-2 pr-3 text-right">
                       {x.firstTryCorrect} of {x.questionCount}
                     </td>
-                    <td className="py-2 pr-3 text-right">{x.stars}</td>
-                    <td className="py-2 text-sm">{x.completed ? 'Finished' : `Stopped after ${x.answered} of ${x.questionCount}`}</td>
+                    <td data-label="Stars" className="py-2 pr-3 text-right">{x.stars}</td>
+                    <td data-label="Status" className="py-2 text-sm">{x.completed ? 'Finished' : `Stopped after ${x.answered} of ${x.questionCount}`}</td>
                   </tr>
                 ))}
               </tbody>
@@ -235,7 +235,7 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
               <h3 className="mb-3 font-semibold">Most-used cards</h3>
               <ul className="space-y-3">
                 {report.aac.topCards.map((c) => (
-                  <li key={c.cardId} className="grid grid-cols-[2.5rem_minmax(5rem,8rem)_1fr_2.5rem] items-center gap-3">
+                  <li key={c.cardId} className="grid grid-cols-[2.5rem_minmax(4rem,8rem)_1fr_2rem] items-center gap-2 sm:gap-3">
                     {c.imageUrl ? <img src={c.imageUrl} alt="" className="h-10 w-10 rounded-lg bg-calm-bg object-contain p-0.5" /> : <span />}
                     <span className="truncate">{c.label}</span>
                     <Meter value={c.count} max={maxUse} title={`${c.label}: used in ${c.count} sentences`} />
@@ -248,9 +248,9 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
               <h3 className="mb-3 font-semibold">Sentence log</h3>
               <ul className="max-h-80 divide-y divide-calm-line overflow-y-auto rounded-xl border border-calm-line">
                 {report.aac.sentences.map((x) => (
-                  <li key={x.id} className="flex items-baseline gap-3 px-3 py-2">
-                    <span className="w-36 shrink-0 text-sm text-calm-muted tabular-nums">{dateTime(x.createdAt)}</span>
-                    <span className="flex-1">“{x.text}”</span>
+                  <li key={x.id} className="flex flex-wrap items-baseline gap-x-3 px-3 py-2">
+                    <span className="w-full shrink-0 text-sm text-calm-muted tabular-nums sm:w-36">{dateTime(x.createdAt)}</span>
+                    <span className="min-w-0 flex-1">“{x.text}”</span>
                     <span className="text-xs text-calm-muted">{x.words === 1 ? '1 word' : `${x.words} words`}</span>
                   </li>
                 ))}

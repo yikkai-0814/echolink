@@ -164,3 +164,13 @@ export const SortIcon = ({ className = 'h-4 w-4', direction }: IconProps & { dir
     <path d="M8 14l4 4 4-4" opacity={direction === 'asc' ? 0.3 : 1} />
   </svg>
 );
+export const MenuIcon = ({ className = 'h-6 w-6' }: IconProps) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+);
+export const CloseIcon = ({ className = 'h-6 w-6' }: IconProps) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </svg>
+);

@@ -70,7 +70,7 @@ export function VoiceRecorder({ label, script, value, onChange }: Props) {
       {(!canRecord || !value) && (
         <label className="mt-2 block text-xs text-calm-muted">
           {canRecord ? 'or choose a file: ' : ''}
-          <input type="file" accept="audio/*" className="text-xs" onChange={(e) => onChange(e.target.files?.[0] ?? null)} />
+          <input type="file" accept="audio/*" className="block min-h-10 max-w-full text-xs" onChange={(e) => onChange(e.target.files?.[0] ?? null)} />
         </label>
       )}
       {rec.error && <p className="mt-2 text-sm text-calm-ink">{rec.error}</p>}
