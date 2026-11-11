@@ -32,11 +32,12 @@
   <img alt="JWT (jsonwebtoken 9)" src="https://img.shields.io/badge/JWT-jsonwebtoken_9-D63AFF?logo=jsonwebtokens&logoColor=white">
   <img alt="Vitest 3" src="https://img.shields.io/badge/Vitest-3-6E9F18?logo=vitest&logoColor=white">
   <img alt="Supertest 7" src="https://img.shields.io/badge/Supertest-7-4B5563">
-  <img alt="326 tests passing" src="https://img.shields.io/badge/tests-326_passing-2E6B4A">
+  <img alt="341 tests passing" src="https://img.shields.io/badge/tests-341_passing-2E6B4A">
 </p>
 
 ## Contents
 
+- [Try it live](#try-it-live): test accounts, how to use it, a 5-minute demo, tips
 - [Overview](#overview)
 - [Features](#features)
 - [Screenshots](#screenshots)
@@ -44,12 +45,117 @@
 - [Quality attributes](#quality-attributes)
 - [Getting started](#getting-started)
 - [Deployment](#deployment)
-- [Demo walkthrough](#demo-walkthrough)
 - [Project structure](#project-structure)
 - [Known issues / TODO](#known-issues--todo)
 - [Credits and licences](#credits-and-licences)
 - [Team](#team)
 - [Course](#course)
+
+## Try it live
+
+### **[echolink-t9c0.onrender.com](https://echolink-t9c0.onrender.com)**
+
+> [!NOTE]
+> The live site runs on a free server that **sleeps when nobody has used it for 15 minutes**. The first visit after
+> that can take **up to a minute** while it wakes up; after that it is fast. Open it a minute before a demo.
+
+### Test accounts
+
+| Role | How to log in | Live site | Local (`npm run dev` / `preview`) |
+|---|---|---|---|
+| Child | tap **Adam** or **Siti** on the picture login screen | no password | no password |
+| Teacher | **Teacher / Admin login** → `teacher@echolink.test` | password: `<live teacher password>` | `teacher123` |
+| Admin | **Teacher / Admin login** → `admin@echolink.test` | password: `<live admin password>` | `admin123` |
+
+Adam is the child from Proposal Section 5 (low volume, 3 matching choices, 2 × 2 board, labels on, Fruit unit, two
+earlier Fruit sessions with "apple" right the first time). Siti uses Bahasa Melayu, a 2 × 3 board and animations off.
+Cikgu Aina (the teacher) teaches both.
+
+### How to use EchoLink
+
+#### Child
+
+<img src="docs/screenshots/12-phone-talk.png" alt="The Talk board on a phone: I want and water in the sentence strip" width="200" align="right">
+
+1. **Log in:** tap your own picture on *Who is here today?*.
+2. **Learn:** tap **Learn**. Listen to *"Find the banana"* and tap the right picture. A right answer gets a soft
+   glow, a check mark and a star that floats to *This session*. A wrong tap makes the card sway and the question
+   repeats; after a second wrong tap the right card glows. After five pictures: *All done!*
+3. **Talk:** tap **Talk**. Tap **I want**, then a picture (e.g. **water**): each word is spoken and added to the
+   sentence strip. Tap **Speak** to hear the whole sentence; **Clear** empties the strip. Folders hold the cards the
+   child has learned; the core words (*I want, Help, Toilet, More, Stop*) are always in the same place.
+4. **Adults only:** **Hold for home** and **Hold to log out** work only when held for about a second (a ring fills
+   and the label says *Keep holding…*). A short tap just shows a hint, so a child can't leave by accident.
+
+<br clear="right">
+
+#### Teacher
+
+<img src="docs/screenshots/14-student-settings.png" alt="A student's sensory settings and unit assignment" width="320" align="right">
+
+1. **Log in:** on the picture login screen tap **Teacher / Admin login**.
+2. **Dashboard:** this week's figures, accuracy and sessions charts, and recent activity.
+3. **Approval queue** (on the dashboard): when a child's first-try accuracy for a word over its last 3 sessions
+   reaches their mastery threshold (80% by default), the word appears here. **Approve** puts the card on the child's Talk board; **Keep practising** leaves it in Learn.
+4. **Student progress:** **Students** → a child → *Progress*: accuracy per session and per word, hints, response
+   time, sentences spoken. **Reports** prints a summary for every child.
+5. **Sensory settings:** the child's page → *Settings*: volume and its maximum, animations, labels, background
+   pictures, language, matching choices, board grid size, mastery threshold → **Save settings**.
+6. **Units:** on the same tab, tick the units the child practises → **Save units**.
+7. **A new card:** **Content library** → *New card*: **Take photo** or **Choose from device** (or drag a photo onto
+   the box), type the name, pick the folder and unit, **Record** the word and the learning prompt in your own voice
+   (**Stop**, **Play** to check), then **Save card**.
+
+<br clear="right">
+
+#### Admin
+
+<img src="docs/screenshots/11-admin.png" alt="Admin: teachers and students" width="320" align="right">
+
+1. Log in with the admin account (same login page as teachers).
+2. **Teachers:** *Add a teacher* with a name, email and first password; **Reset password** or **Deactivate** later.
+3. **Enrol a student:** a name, an optional photo for the picture login (otherwise the child gets their own animal),
+   and their teacher → **Enrol student**.
+4. **Move a student:** change the *Teacher* next to the student. A teacher only ever sees their own students.
+
+<br clear="right">
+
+Full step-by-step guide with what to look for at each step: [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+
+### Demo in 5 minutes
+
+Proposal Section 5 on the live site. Use two windows (or two devices): the child's tablet and a teacher window. Start
+from fresh demo data (see the tips below).
+
+| Step | What to do |
+|---|---|
+| **1. Configuration** | Teacher: **Students** → **Adam** → *Settings*. Show low volume, 3 matching choices, 2 × 2 board, labels on, Fruit assigned (change one to show it saves). |
+| **2. Child login** | Tablet: tap **Adam**. Only Fruit is under Learn, and only his own board is under Talk. |
+| **3. Practice** | **Learn** → *"Find the banana"*: tap orange (it sways, *"Let's try again"*), then banana. Then grape, **apple**, orange, papaya, each right the first time (glow, check mark, star). |
+| **4. Mastery Bridge** | *All done!* (4 of 5 first time). Teacher dashboard: **apple**, *"3 of 3 first try"* → **Approve**. |
+| **5. Communicate** | Tablet: **Home** → **Talk**. Apple is now in *Food & Drinks*. **I want** + **apple** → **Speak** → *"I want apple"*. |
+| **6. Offline** | See below: **I want** + **water** → **Speak** with no connection; the sentence reaches the teacher once the tablet is back online. |
+
+**Trying offline mode on a phone or tablet:**
+
+1. Open the live site on the device **while it is online**, tap **Adam**, and open **Learn** and **Talk** once. The
+   app and all of Adam's pictures and recordings are now saved on the device. (Optional: *Add to Home Screen*, below.)
+2. Turn on **Airplane Mode**.
+3. On **Talk**, tap **I want** + **water** → **Speak**: the recording plays at once. Back on the home screen it says
+   *"Offline · 1 saved on this tablet"*. The app even starts again with no connection.
+4. Turn Airplane Mode off: within a few seconds the home screen says *"All saved"*, and the teacher's *Progress* tab
+   for Adam shows *"I want water"* within 15 seconds.
+
+### Tips
+
+- **Install it as an app:** on an iPad or iPhone open the site in Safari → **Share** → **Add to Home Screen**; on
+  Android in Chrome → **⋮** → **Add to Home screen** / **Install app**. It then opens full screen, like an app, and
+  works offline.
+- **Devices:** made for **tablets** (landscape or portrait) and **classroom smartboards**; teachers often use a laptop.
+  **Phones** are supported too: the screens rearrange so everything fits and every button stays at least 64 px.
+- **Demo data:** the live demo data is reset by the maintainers (steps in
+  [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#resetting-the-production-data)); the first Learn session after a reset is
+  the scripted Section 5 order. Locally, `npm run db:reset` does the same. Please don't enter real children's data.
 
 ## Overview
 
@@ -96,7 +202,7 @@ control** (no card reaches a board without a teacher's approval). It also keeps 
 
 ## Screenshots
 
-Captured from the built app with the seeded demo data, at tablet size (1180 × 820).
+Captured from the built app with the seeded demo data, at tablet size (1180 × 820), plus one phone.
 
 ### Child screens
 
@@ -110,8 +216,12 @@ Captured from the built app with the seeded demo data, at tablet size (1180 × 8
     <td valign="top"><img src="docs/screenshots/04-learn-hint.png" alt="Learn: after two wrong taps the other cards fade and banana glows" width="100%"><br><b>Learn: errorless hint</b><br><sub>After a second wrong tap, the right card glows.</sub></td>
   </tr>
   <tr>
+    <td valign="top"><img src="docs/screenshots/13-learn-correct.png" alt="Learn: the correct card has a soft glow ring and a check mark, a star lands on the This session counter" width="100%"><br><b>Learn: a right answer</b><br><sub>Glow ring, check mark, and one star floating to "This session".</sub></td>
     <td valign="top"><img src="docs/screenshots/05-all-done.png" alt="All done screen with Echo the bird and the stars of this session" width="100%"><br><b>All done</b><br><sub>A calm, clear end to every session.</sub></td>
+  </tr>
+  <tr>
     <td valign="top"><img src="docs/screenshots/06-talk-board.png" alt="Talk board with I want and water in the sentence strip, core words and the Food and Drinks folder" width="100%"><br><b>Talk board</b><br><sub>Core words, folders, and the sentence strip.</sub></td>
+    <td valign="top" align="center"><img src="docs/screenshots/12-phone-talk.png" alt="The Talk board on a phone: Clear and Speak in the top bar, the strip, core words, folder tabs and the grid" width="56%"><br><b>Talk board on a phone</b><br><sub>Every screen rearranges to fit; all buttons stay at least 64 px.</sub></td>
   </tr>
 </table>
 
@@ -124,6 +234,10 @@ Captured from the built app with the seeded demo data, at tablet size (1180 × 8
   <tr>
     <td width="50%" valign="top"><img src="docs/screenshots/08-students.png" alt="Students table with search and sortable columns" width="100%"><br><b>Students</b><br><sub>Search and sort by unit, last active, accuracy, stars.</sub></td>
     <td width="50%" valign="top"><img src="docs/screenshots/09-student-progress.png" alt="Student progress page with profile header, summary cards and accuracy chart" width="100%"><br><b>Student progress</b><br><sub>Accuracy per session against the mastery threshold.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/screenshots/14-student-settings.png" alt="A student's sensory settings and assigned units" width="100%"><br><b>Sensory settings</b><br><sub>Per child: volume, animations, labels, grid, language, units.</sub></td>
+    <td valign="top"><img src="docs/screenshots/15-new-card.png" alt="New card form: the photo upload area with Take photo and Choose from device, and the voice recording buttons" width="100%"><br><b>New card</b><br><sub>Tap, take or drag a photo; record your own voice.</sub></td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/screenshots/10-content-library.png" alt="Content library with the new card form, photo and voice recording" width="100%"><br><b>Content library</b><br><sub>New cards from a photo and the teacher's own voice.</sub></td>
@@ -219,18 +333,19 @@ npm run dev            # development: API on http://localhost:4000, app on http:
 | `npm run preview` | the demo: builds the PWA, app on http://localhost:4173 with offline mode |
 | `npm run preview:https` | a real tablet on the same Wi-Fi: `https://<laptop-LAN-IP>:4443`, see [docs/TABLET_SETUP.md](docs/TABLET_SETUP.md) |
 | `npm run db:reset` | wipe and re-seed the database, e.g. to repeat the demo |
-| `npm test` | all 326 tests (backend + frontend) |
+| `npm test` | all 341 tests (backend + frontend) |
 | `npm run typecheck` | TypeScript in both workspaces |
 
 Only one EchoLink API can use port 4000: stop `npm run dev` before `npm run preview`. More commands and team notes:
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
+Test accounts and the demo steps: [Try it live](#try-it-live) (locally the passwords are `teacher123` and `admin123`).
 Nothing else is needed locally: no database server, no cloud account. PostgreSQL and Cloudinary are only used by the
 deployed version.
 
 ## Deployment
 
-**Live demo:** _added after the first deploy_
+**Live demo:** [echolink-t9c0.onrender.com](https://echolink-t9c0.onrender.com) (test accounts and a 5-minute demo: [Try it live](#try-it-live))
 
 > [!NOTE]
 > The live demo runs on Render's free plan, which **sleeps after 15 minutes without visitors**. The first visit after
@@ -251,33 +366,6 @@ is in [`backend/.env.example`](backend/.env.example).
 
 Setting it up step by step, resetting the demo data, and running the tests on PostgreSQL:
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-
-## Demo walkthrough
-
-Proposal Section 5, end to end. Use the built app (`npm run preview`, or the live demo) and start from fresh data
-(`npm run db:reset`; on the live demo see [resetting the production data](docs/DEPLOYMENT.md#resetting-the-production-data)).
-Use two windows: the child's tablet and a teacher window. Step by step with what to look for:
-[docs/USER_GUIDE.md](docs/USER_GUIDE.md).
-
-| Step | What to do |
-|---|---|
-| **1. Configuration** | Teacher logs in → **Students** → **Adam** → *Settings*. Show low volume, 3 matching choices, 2×2 board, labels on, Fruit assigned (change one to show it saves). |
-| **2. Child login** | On the tablet, tap **Adam**. Only Fruit is under Learn, and only his own board is under Talk. |
-| **3. Practice** | Learn → *"Find the banana"*: tap orange (it sways, *"Let's try again"*), then banana (chime + star). Then grape, **apple**, orange, papaya, each first time. |
-| **4. Mastery Bridge** | *All done* (4 of 5 first time). Teacher dashboard: apple, *"3 of 3 first try"* → **Approve**. |
-| **5. Communicate** | Tablet: Home → Talk. Apple is in *Food & Drinks*. Tap **I want** + **apple** → **Speak** → *"I want apple"*. |
-| **6. Offline** | Tablet into Airplane Mode. **I want** + **water** → **Speak**: the recording plays at once; the home screen says *"Offline · 1 saved on this tablet"*. Wi-Fi back on → *"All saved"*, and the teacher's Progress tab shows the sentence within 15 s. |
-
-**Test accounts** (seeded demo data, locally and on the live demo)
-
-| Role | Login |
-|---|---|
-| Child | tap **Adam** or **Siti** on the picture login screen |
-| Teacher | `teacher@echolink.test` / `teacher123` (Cikgu Aina, teaches Adam and Siti) |
-| Admin | `admin@echolink.test` / `admin123` |
-
-Adam's seeded profile is the one in Section 5, with two earlier Fruit sessions in which he got "apple" right on the
-first try. Siti uses Bahasa Melayu, a 2×3 board and animations off.
 
 ## Project structure
 

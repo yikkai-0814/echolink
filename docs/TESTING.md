@@ -5,7 +5,7 @@ npm test             # backend + frontend (Vitest)
 npm run typecheck    # TypeScript, both workspaces
 ```
 
-326 tests: 191 backend (Vitest + Supertest against the real Express app) and 135 frontend (Vitest; IndexedDB tests use
+341 tests: 195 backend (Vitest + Supertest against the real Express app) and 146 frontend (Vitest; IndexedDB tests use
 fake-indexeddb). The backend tests use their own throwaway database (`backend/prisma/test.db`), rebuilt from the
 migrations on every run, and their own uploads folder (`backend/tests/.uploads/`). They never touch the development
 data.
@@ -44,7 +44,9 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
 - **`avatarAnimals.test.ts`** and the avatar tests in `admin.test.ts`: seeded children keep the animal named in the
   seed data (Adam a cat, Siti a dog) after every reset; a newly enrolled child gets an animal no other child has yet,
   stored with them and the same everywhere they appear; backend and frontend know the same animals.
-- **`deployment.test.ts`**: the production setup. `/api/health` is public and checks the database; with
+- **`deployment.test.ts`**: the production setup. Seed passwords: local development keeps the demo passwords;
+  production takes SEED_TEACHER_PASSWORD / SEED_ADMIN_PASSWORD, refuses to seed without them (or with under 12
+  characters), and the seeded accounts really get them. `/api/health` is public and checks the database; with
   `SERVE_FRONTEND` the built app is served for app routes (never cached) while `/api` and `/media` errors stay JSON
   404s, hashed assets are cached for a year, and the server refuses to start without a built app; malformed JSON gets
   400; production settings are refused with the development JWT secret, no database URL or missing Cloudinary keys;
@@ -80,6 +82,15 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
 - **`features/content/content.test.ts`**: recording format per browser, file extensions, photo scaling to 800 px.
 - **`components/useCalmTap.test.ts`**: the 300 ms repeat-tap guard.
 - **`components/holdGesture.test.ts`**: the press-and-hold adult buttons.
+- **`features/rewards/AllDone.test.tsx`** (jsdom): "All done" is shown and spoken exactly once, also when the screen
+  re-renders with a new speak function (the child's data reloading after the upload, the cause of the old double
+  "All done") and under React StrictMode.
+- **`features/rewards/celebrate.test.ts`** (jsdom): the reward takes under 800 ms and fits inside the pause before the
+  next question; without motion (animations off / reduced motion) the counter updates at once and nothing moves; with
+  motion one star flies, the counter counts once on arrival and pops once.
+- **`features/content/PhotoPicker.test.tsx`** (jsdom): the upload area is a keyboard-reachable button (Enter opens the
+  file picker); "Take photo" and "Choose from device"; a wrong file type and a file over 20 MB are explained next to
+  the area.
 - **`components/avatar.test.ts`**: photo or animal; the animal stored with the child is used whatever their id (so the
   same after a database reset), with the id only as a fallback for older data.
 

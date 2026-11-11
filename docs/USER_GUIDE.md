@@ -1,7 +1,7 @@
 # User guide
 
 A walk through every part of EchoLink with the seeded demo data. The short version of the demo is in the
-[README](../README.md#demo-walkthrough); this guide adds what to look for at each step.
+[README](../README.md#demo-in-5-minutes); this guide adds what to look for at each step.
 
 Start with fresh data (`npm run db:reset`), then `npm run dev` (http://localhost:5173) or, for offline mode,
 `npm run preview` (http://localhost:4173). Use two windows: the child's tablet and a teacher window (a private window
@@ -41,16 +41,19 @@ Passwords are for local development only.
 2. Tap **Learn**. The scripted session:
    - Task 1: *"Find the banana"* with orange, banana, grape. The word "banana" is highlighted in the prompt panel
      (labels are on). Tap **orange** first: it sways gently, *"Let's try again"* plays, then the prompt repeats. Tap
-     **banana**: a soft chime, and a star joins "This session".
+     **banana**: a soft chime, a soft glow ring and a check mark on the card, and a star floats from the card to
+     "This session", which counts it with a small pop (under a second, before the next question; with animations
+     off nothing moves and the counter just updates).
    - Task 2 grape, task 3 **apple**, task 4 orange, task 5 papaya: tap the right card each time.
-   - *All done!* with Echo and 6 stars this session (5 answers + 1 for finishing).
+   - *All done!* with Echo and 6 stars this session (5 answers + 1 for finishing). "All done" is said once.
 3. A second wrong tap on the same question fades the other cards and makes the correct one glow, so every question
    ends in success.
 4. **Replay** plays the prompt again at any time.
 
-To leave a lesson early, **press and hold** the Home button (top left) until the ring around it fills (1.2 s). A tap
-does nothing on purpose, so a child can't leave by accident; it only shows a "Hold to go home" hint. *Hold to log
-out* on the home screen works the same way.
+To leave a lesson early, **press and hold** the **Hold for home** button (top left, an outlined button with a house)
+until the ring around the icon fills (1.2 s); while holding, the label says *Keep holding…*. A tap does nothing on
+purpose, so a child can't leave by accident; it only shows a "Hold to go home" hint. **Hold to log out** (top right
+of the home screen) works the same way. On a phone both show only their icon; the hint still names them.
 
 The scripted plan is used once. To repeat the demo, run `npm run db:reset` (or `npm run db:seed -w backend`).
 
@@ -108,9 +111,12 @@ Click **Students**, then **Adam**. His page has a profile header and three tabs:
 
 ## Content library
 
-1. **New card:** choose or take a photo (big camera photos are scaled to 800 px), type the name (English, and Bahasa
-   Melayu if you have it), pick the board folder and, optionally, a unit. **Record** the word and the prompt
-   (*"Find the water bottle"*) with the microphone (8 s maximum), listen back, and **Save card**. A card with a unit is
+1. **New card:** add the photo: tap the dashed picture box (or use **Choose from device**), **Take photo** with the
+   tablet's camera, or drag a photo onto the box on a computer. JPG, PNG or WebP up to 20 MB; big photos are scaled to
+   800 px. The preview has **Replace** and **Remove**; a wrong file type or a too-big file is explained right under the
+   box. Type the name (English, and Bahasa Melayu if you have it), pick the board folder and, optionally, a unit.
+   **Record** the word and the prompt (*"Find the water bottle"*) with the microphone (a red dot and a timer show while
+   recording, 8 s maximum), **Stop**, **Play** to listen back, and **Save card**. A card with a unit is
    practised by every child who has that unit; a "board only" card is added from the student's Board tab.
 2. **New unit:** e.g. *Classroom / Bilik darjah*, then assign it on a student's Settings tab.
 3. **Card library:** every card with its recordings (▶ to listen). A card without a recording is read by the tablet's

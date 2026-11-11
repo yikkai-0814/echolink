@@ -325,12 +325,15 @@ with the production build, run `localStorage.setItem('echolink.perf', '1')` in i
 | Talk: core and board cards | 1.0–2.6 ms | 9.3–14.1 ms |
 | Talk: Speak (sentence) | 0.6–0.8 ms | 9.2–14.0 ms |
 
-| Measured on a phone-sized screen (Chrome, built app, 390 × 844, touch) | Tap → audio | Tap → screen |
+| Measured with the reward animation (Chrome, built app, touch) | Tap → audio | Tap → screen |
 |---|---|---|
-| Learn: card | 0.7–3.5 ms | 8.0–12.6 ms |
-| Talk: core and board cards | 1.4–1.8 ms | 8.0–12.4 ms |
-| Talk: Speak (sentence) | 0.6 ms | 7.4 ms |
-| Same, CPU slowed 4× (a mid-range phone): Learn / Talk cards / Speak | 2.2–10.0 / 7.4–8.5 / 4.9 ms | 11.2–23.0 / 17.1–20.7 / 10.1 ms |
+| Phone 390 × 844: Learn card / Talk cards / Speak | 0.8–2.4 / 1.3–9.9 / 0.6 ms | 14.3–16.4 / 15.0–23.6 / 14.9 ms |
+| Phone, CPU slowed 4× (a mid-range phone) | 2.3–11.1 / 6.2–8.3 / 6.1 ms | 15.4–25.6 / 15.5–24.6 / 13.6 ms |
+| Tablet 1024 × 768: Learn card / Talk cards / Speak | 0.7–2.4 / 1.4–1.7 / 1.2 ms | 15.0–16.2 / 14.6–17.0 / 14.2 ms |
+| Tablet, CPU slowed 4× | 2.2–11.0 / 5.4–8.7 / 3.8 ms | 15.3–27.7 / 15.2–21.2 / 13.6 ms |
+
+The reward (glow, check mark, the star flying to the counter) runs after the tap's first paint and inside the existing
+1.1 s pause before the next question, so it adds nothing to the wait for the next question.
 
 Target: under 100 ms. Every picture and recording of a session or board is preloaded and decoded before the first
 tap, so a tap only has to start an already-decoded sound.
