@@ -30,7 +30,7 @@ export function ChildTopBar({ start, center, end, greeting = false, avatarOnly =
     <header className="child-gutter safe-top flex h-24 shrink-0 items-center gap-4 stacked:h-20 stacked:gap-2 compact:h-[4.5rem] compact:gap-3">
       {start}
       <div className="flex min-w-0 items-center gap-3 stacked:gap-2">
-        <ChildAvatar id={student.id} avatarUrl={student.avatarUrl} className="h-16 w-16 shadow-soft stacked:h-12 stacked:w-12 compact:h-12 compact:w-12" />
+        <ChildAvatar id={student.id} avatarUrl={student.avatarUrl} animal={student.avatarAnimal} className="h-16 w-16 shadow-soft stacked:h-12 stacked:w-12 compact:h-12 compact:w-12" />
         {!avatarOnly && (
           <>
             <span className="min-w-0 truncate text-3xl font-extrabold stacked:text-[clamp(1.125rem,5.5vw,1.5rem)] compact:text-2xl">

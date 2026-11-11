@@ -71,7 +71,7 @@ export function StudentPage() {
     >
       {/* Profile header */}
       <section className="mb-6 flex flex-wrap items-center gap-4 rounded-tile border border-calm-line bg-calm-surface p-4 shadow-soft sm:gap-5 sm:p-5">
-        <ChildAvatar id={student.id} avatarUrl={student.avatarUrl} className="h-20 w-20" />
+        <ChildAvatar id={student.id} avatarUrl={student.avatarUrl} animal={student.avatarAnimal} className="h-20 w-20" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-2xl font-semibold tracking-tight">{student.name}</h2>

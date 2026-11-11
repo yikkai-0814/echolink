@@ -118,3 +118,23 @@ describe('students', () => {
     expect(svg).toContain('>S</text>');
   });
 });
+
+describe('avatar animals (stay with the child)', () => {
+  it('seeded children have the animal from the seed data, so it is the same after every reset', async () => {
+    const avatars = (await request(app).get('/api/auth/avatars')).body as Array<{ firstName: string; avatarAnimal: string | null }>;
+    expect(avatars.find((a) => a.firstName === 'Adam')?.avatarAnimal).toBe('cat');
+    expect(avatars.find((a) => a.firstName === 'Siti')?.avatarAnimal).toBe('dog');
+  });
+
+  it('a newly enrolled child gets an animal no other child has yet, stored with them', async () => {
+    const before = (await request(app).get('/api/auth/avatars')).body as Array<{ avatarAnimal: string | null }>;
+    const taken = new Set(before.map((a) => a.avatarAnimal));
+    const res = await asAdmin.post('/api/admin/students', { name: 'Lina' });
+    expect(res.status).toBe(201);
+    expect(res.body.avatarAnimal).toBeTruthy();
+    expect(taken.has(res.body.avatarAnimal)).toBe(false);
+    // The same animal everywhere the child is shown.
+    const again = (await request(app).get(`/api/students/${res.body.id}`).set(bearer(admin))).body;
+    expect(again.avatarAnimal).toBe(res.body.avatarAnimal);
+  });
+});

@@ -11,6 +11,7 @@
       "key": "adam",
       "name": "Adam",
       "avatar": "adam.svg",
+      "animal": "cat",
       "teacherEmail": "teacher@echolink.test",
       "settings": {
         "volume": 0.3,
@@ -29,6 +30,7 @@
       "key": "siti",
       "name": "Siti",
       "avatar": "siti.svg",
+      "animal": "dog",
       "teacherEmail": "teacher@echolink.test",
       "settings": {
         "volume": 0.5,

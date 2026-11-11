@@ -77,10 +77,10 @@ describe('authentication', () => {
     expect(res.status).toBe(401);
   });
 
-  it('only exposes first name and photo on the picture login screen', async () => {
+  it('only exposes first name and picture (photo or animal) on the picture login screen', async () => {
     const res = await request(app).get('/api/auth/avatars');
     expect(res.status).toBe(200);
-    expect(Object.keys(res.body[0]).sort()).toEqual(['avatarUrl', 'firstName', 'id']);
+    expect(Object.keys(res.body[0]).sort()).toEqual(['avatarAnimal', 'avatarUrl', 'firstName', 'id']);
   });
 
   it('rejects a tampered token with 401', async () => {

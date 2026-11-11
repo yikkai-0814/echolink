@@ -242,7 +242,9 @@ The UI has two looks for two very different user groups (`frontend/src/component
 
 - Every child screen has the same top bar: picture, name and star total (`ChildTopBar.tsx`). The adult-only
   hold-for-home and hold-to-log-out buttons need a 1.2 s press, shown by a filling ring (`HoldButton.tsx`).
-- A child without a photo gets an illustrated animal chosen from their id, so it never changes (`avatarChoice.ts`).
+- A child without a photo gets an illustrated animal, stored with them (`User.avatarAnimal`: named in the seed data,
+  or the least-used animal at enrolment), so it never changes, not even after a database reset (`avatarChoice.ts`,
+  `backend/src/services/avatarAnimals.ts`).
   The login tiles show no stars: the screen is public, and stars are a personal reward, not a score to compare.
 - Home: with **Background pictures** on (a sensory setting), soft clouds and hills sit at the edges only, never behind
   a tile or text (`HomeBackground.tsx`).
@@ -286,9 +288,11 @@ resized, never while the child is using a screen.
   that is left, never below 64 px.
 - Large screens: above 1920 × 1080 every size (all in rem) scales up in proportion, so a 4K smartboard shows the same
   layout as a 1920 × 1080 screen instead of tiny cards; content keeps a maximum width and stays centred.
-- Limit: a **3 × 3 board on the smallest phones** (320 × 568, 360 × 640, and landscape phones under 400 px tall) needs
-  more height than the screen has at 64 px a card. There the board area scrolls; the strip with Speak and Clear stays
-  in view.
+- **Fewer cards per page instead of scrolling.** Where the teacher's grid doesn't fit at 64 px a card, the board shows
+  the largest smaller grid that does (`pageGrid` in `boardArrangement.ts`), with the existing paging for the rest:
+  a 3 × 3 board is 2 × 3 per page at 360 × 640 and on landscape phones under 400 px tall, and 2 × 2 at 320 × 568. Cards
+  keep their order, and positions are fixed on each page. The board never scrolls. The teacher's Settings tab says so
+  under "Board grid size".
 
 **Staff portal.** Full sidebar from 1024 px, an icon rail from 768 px, and below that a top bar with a menu button that
 opens the links in a drawer. Tables turn into stacked cards when their box is narrower than 44rem (a container query,

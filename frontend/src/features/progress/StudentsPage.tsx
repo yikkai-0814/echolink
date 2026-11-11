@@ -77,7 +77,7 @@ export function StudentsPage() {
                 <tr key={r.id} onClick={() => navigate(`/teacher/students/${r.id}`)} className="cursor-pointer border-t border-calm-line hover:bg-calm-bg">
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-3">
-                      <ChildAvatar id={r.id} avatarUrl={r.avatarUrl} className="h-9 w-9" />
+                      <ChildAvatar id={r.id} avatarUrl={r.avatarUrl} animal={r.avatarAnimal} className="h-9 w-9" />
                       <Link to={`/teacher/students/${r.id}`} className="inline-block min-w-6 py-1 font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
                         {r.name}
                       </Link>

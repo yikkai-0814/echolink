@@ -104,7 +104,7 @@ export function ReportsPage() {
                 <tr key={student.id} className="border-t border-calm-line align-top">
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-3">
-                      <ChildAvatar id={student.id} avatarUrl={student.avatarUrl} className="h-8 w-8" />
+                      <ChildAvatar id={student.id} avatarUrl={student.avatarUrl} animal={student.avatarAnimal} className="h-8 w-8" />
                       <Link to={`/teacher/students/${student.id}`} className="inline-block min-w-6 py-1 font-medium hover:underline">
                         {student.name}
                       </Link>

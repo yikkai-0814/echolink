@@ -104,6 +104,10 @@ export function SettingsForm({ student, onSaved }: { student: StudentDetail; onS
             options={(['2x2', '2x3', '3x3'] as const).map((g) => ({ value: g, label: g.replace('x', ' × ') }))}
             onChange={(v) => set('boardGrid', v)}
           />
+          <p className="-mt-3 text-xs text-calm-muted">
+            Small phones show fewer cards per page when the grid doesn't fit (for example 3 × 3 as 2 × 3). The cards keep their
+            order and positions; the rest are on the next page.
+          </p>
           <Field
             label={`Mastery threshold: ${toPercent(edited.masteryThreshold)}%`}
             hint="A word is suggested for the board when first-try accuracy over its last 3 sessions reaches this."

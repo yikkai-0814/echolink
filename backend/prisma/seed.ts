@@ -33,6 +33,8 @@ type StudentSeed = {
   key: string;
   name: string;
   avatar: string;
+  /** The child's illustrated animal (avatarAnimals.ts), so it is the same after every reset. */
+  animal: string;
   teacherEmail: string;
   settings: Record<string, unknown>;
   units: string[];
@@ -182,6 +184,7 @@ export async function seedDatabase(prisma: PrismaClient, options: { demoMode: bo
         role: 'CHILD',
         name: s.name,
         avatarUrl: `/media/avatars/${s.avatar}`,
+        avatarAnimal: s.animal,
         studentProfile: { create: { teacherId: staffIds[s.teacherEmail], ...s.settings } },
       },
     });

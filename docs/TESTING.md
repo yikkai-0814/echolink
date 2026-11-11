@@ -5,7 +5,7 @@ npm test             # backend + frontend (Vitest)
 npm run typecheck    # TypeScript, both workspaces
 ```
 
-319 tests: 187 backend (Vitest + Supertest against the real Express app) and 132 frontend (Vitest; IndexedDB tests use
+326 tests: 191 backend (Vitest + Supertest against the real Express app) and 135 frontend (Vitest; IndexedDB tests use
 fake-indexeddb). The backend tests use their own throwaway database (`backend/prisma/test.db`), rebuilt from the
 migrations on every run, and their own uploads folder (`backend/tests/.uploads/`). They never touch the development
 data.
@@ -41,6 +41,9 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
 - **`admin.test.ts`**: create a teacher who can log in; duplicate email 409, short password 400; deactivate /
   reactivate at once; password reset; enrolling a student; moving a student between teachers; a deactivated or
   non-teacher account can't be assigned; placeholder avatars contain no markup from the name.
+- **`avatarAnimals.test.ts`** and the avatar tests in `admin.test.ts`: seeded children keep the animal named in the
+  seed data (Adam a cat, Siti a dog) after every reset; a newly enrolled child gets an animal no other child has yet,
+  stored with them and the same everywhere they appear; backend and frontend know the same animals.
 - **`deployment.test.ts`**: the production setup. `/api/health` is public and checks the database; with
   `SERVE_FRONTEND` the built app is served for app routes (never cached) while `/api` and `/media` errors stay JSON
   404s, hashed assets are cached for a year, and the server refuses to start without a built app; malformed JSON gets
@@ -62,7 +65,8 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
   portrait and landscape, 200% zoom) gets the expected layout; CSS and JavaScript use the same media queries; on every
   size and every grid (2 × 2, 2 × 3, 3 × 3) the strip chips, core cards and grid columns are at least 64 px; phones get
   fewer strip slots; the core row goes 3 + 2 only when 5 don't fit; the page buttons move below the grid only when the
-  grid needs the width; a full phone strip takes no more cards.
+  grid needs the width; a grid that doesn't fit shows fewer cards per page (3 × 3 as 2 × 3, never fewer than 4, never
+  more than the teacher's grid) and the teacher's grid where it fits; a full phone strip takes no more cards.
 - **`features/learning/errorless.test.ts`**: the errorless protocol always ends in success.
 - **`features/learning/promptHighlight.test.ts`**: the highlighted word in the prompt (English and BM).
 - **`features/learning/activities/pictureMatching/pictureMatching.test.ts`**: question planning (2/3/4 choices, no
@@ -76,7 +80,8 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
 - **`features/content/content.test.ts`**: recording format per browser, file extensions, photo scaling to 800 px.
 - **`components/useCalmTap.test.ts`**: the 300 ms repeat-tap guard.
 - **`components/holdGesture.test.ts`**: the press-and-hold adult buttons.
-- **`components/avatar.test.ts`**: photo or animal, and the same animal for the same child every time.
+- **`components/avatar.test.ts`**: photo or animal; the animal stored with the child is used whatever their id (so the
+  same after a database reset), with the id only as a fallback for older data.
 
 ## Checks done in a real browser
 
@@ -90,6 +95,5 @@ and 4 cards, All done, Talk with 2 × 2, 2 × 3 and 3 × 3 boards, and the nine 
 1366 × 650; 1280 × 800; 1920 × 1080; 2560 × 1440; 3840 × 2160; and 1280 × 800 at 200% zoom. Phone and iPad sizes are
 checked in WebKit (Safari's engine) too. On every screen and size it checks: no horizontal scrolling, nothing past a
 screen edge, no cut-off text, child targets at least 64 px (strip remove buttons 48 px), staff targets at least 24 px,
-no overlapping controls, no layout shift (CLS) while loading, and on child screens nothing below the fold. The one
-expected finding is the 3 × 3 board on the smallest phones (see
-[ARCHITECTURE.md](ARCHITECTURE.md#screen-sizes)).
+no overlapping controls, no layout shift (CLS) while loading, and on child screens nothing below the fold and no area
+that scrolls. Every screen passes at every size.

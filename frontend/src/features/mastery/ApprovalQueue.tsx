@@ -91,7 +91,7 @@ export function ApprovalQueue({ onDecided }: { onDecided?: () => void }) {
             <img src={s.card.imageUrl} alt="" className="h-24 w-24 shrink-0 rounded-lg bg-calm-bg object-contain p-1" />
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex items-center gap-2">
-                <ChildAvatar id={s.student.id} avatarUrl={s.student.avatarUrl} className="h-7 w-7" />
+                <ChildAvatar id={s.student.id} avatarUrl={s.student.avatarUrl} animal={s.student.avatarAnimal} className="h-7 w-7" />
                 <span className="truncate text-sm font-medium">{s.student.name}</span>
               </div>
               <p className="mt-1 text-lg font-semibold leading-tight">“{s.card.label}”</p>

@@ -111,7 +111,7 @@ export function sessionsPerDay(rows: StudentOverview[], now: Date) {
 export interface Activity {
   id: string;
   at: string;
-  student: { id: string; name: string; avatarUrl: string | null };
+  student: { id: string; name: string; avatarUrl: string | null; avatarAnimal?: string | null };
   kind: 'session' | 'sentence';
   text: string;
 }
@@ -120,7 +120,7 @@ export interface Activity {
 export function activityFeed(rows: StudentOverview[], limit = 10): Activity[] {
   const items: Activity[] = [];
   for (const { student, report } of rows) {
-    const who = { id: student.id, name: student.name, avatarUrl: student.avatarUrl };
+    const who = { id: student.id, name: student.name, avatarUrl: student.avatarUrl, avatarAnimal: student.avatarAnimal };
     for (const s of report?.sessions ?? []) {
       items.push({
         id: `s-${s.id}`,
@@ -145,6 +145,7 @@ export interface StudentRow {
   id: string;
   name: string;
   avatarUrl: string | null;
+  avatarAnimal?: string | null;
   active: boolean;
   units: string;
   lastActive: string | null;
@@ -160,6 +161,7 @@ export function toRows(rows: StudentOverview[]): StudentRow[] {
     id: student.id,
     name: student.name,
     avatarUrl: student.avatarUrl,
+    avatarAnimal: student.avatarAnimal,
     active: student.active,
     units: units.join(', '),
     lastActive: lastActive(report),

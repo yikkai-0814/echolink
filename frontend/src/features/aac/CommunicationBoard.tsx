@@ -47,18 +47,20 @@ export function CommunicationBoard() {
   const { bundle, refresh } = useProfile();
   const { settings, coreCards, boardCards, folders } = bundle;
   const lang = settings.language;
-  const grid = parseGrid(settings.boardGrid);
+  const teacherGrid = parseGrid(settings.boardGrid);
 
   const shelves = useMemo(() => boardFolders(folders, boardCards), [folders, boardCards]);
   const [folderId, setFolderId] = useState<string | null>(null);
   const folder = shelves.find((f) => f.id === folderId) ?? shelves[0] ?? null;
+  const viewport = useChildLayout();
+  const arr = boardArrangement(viewport.layout, viewport.width, viewport.height, teacherGrid, shelves.length);
+  const { layout, stripSlots } = arr;
+  // Cards per page on this screen: the teacher's grid, or fewer on a small phone (boardArrangement.ts).
+  const grid = arr.pageGrid;
+
   const [page, setPage] = useState(0);
   const pages = folder ? pageCount(folder.cards.length, grid) : 1;
   const currentPage = Math.min(page, pages - 1);
-
-  const viewport = useChildLayout();
-  const arr = boardArrangement(viewport.layout, viewport.width, viewport.height, grid);
-  const { layout, stripSlots } = arr;
 
   const [strip, setStrip] = useState<StripItem[]>([]);
   // A rotation to a smaller strip keeps the first cards of the sentence.
@@ -236,7 +238,7 @@ export function CommunicationBoard() {
         <div className="child-gutter pb-2">
           <SentenceStrip {...stripProps} small withButtons={false} />
         </div>
-        {/* On the smallest phones with a big grid the board scrolls; the strip and its buttons stay. */}
+        {/* The board always fits (a big grid shows fewer cards per page on a small phone). */}
         <div className="child-gutter child-bottom flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pt-1">
           {core}
           {tabs}

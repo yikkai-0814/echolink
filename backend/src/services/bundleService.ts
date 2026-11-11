@@ -47,7 +47,7 @@ export async function getChildBundle(studentId: string) {
   const profile = await prisma.studentProfile.findUnique({
     where: { userId: studentId },
     include: {
-      user: { select: { id: true, name: true, avatarUrl: true } },
+      user: { select: { id: true, name: true, avatarUrl: true, avatarAnimal: true } },
       assignments: { include: { unit: { include: { cards: { orderBy: { createdAt: 'asc' } } } } }, orderBy: { unit: { sortOrder: 'asc' } } },
       unlockedCards: { include: { card: true }, orderBy: { unlockedAt: 'asc' } },
     },

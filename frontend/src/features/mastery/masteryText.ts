@@ -17,7 +17,7 @@ export interface MasteryEvidence {
 export interface Suggestion {
   id: string;
   createdAt: string;
-  student: { id: string; name: string; avatarUrl: string | null };
+  student: { id: string; name: string; avatarUrl: string | null; avatarAnimal?: string | null };
   card: { id: string; key: string; label: string; imageUrl: string };
   folderName: string | null;
   evidence: MasteryEvidence;

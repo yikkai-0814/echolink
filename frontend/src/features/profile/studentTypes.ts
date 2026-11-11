@@ -5,6 +5,7 @@ export interface StudentSummary {
   id: string;
   name: string;
   avatarUrl: string | null;
+  avatarAnimal?: string | null;
   active: boolean;
   teacher: { id: string; name: string } | null;
   starTotal: number;
@@ -15,6 +16,7 @@ export interface StudentDetail {
   id: string;
   name: string;
   avatarUrl: string | null;
+  avatarAnimal?: string | null;
   active: boolean;
   teacher: { id: string; name: string } | null;
   settings: ChildSettings;

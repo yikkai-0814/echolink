@@ -69,7 +69,7 @@ export function TeacherDashboard() {
           <ol className="space-y-3">
             {feed.map((a) => (
               <li key={a.id} className="flex items-start gap-3">
-                <ChildAvatar id={a.student.id} avatarUrl={a.student.avatarUrl} className="h-8 w-8" />
+                <ChildAvatar id={a.student.id} avatarUrl={a.student.avatarUrl} animal={a.student.avatarAnimal} className="h-8 w-8" />
                 <div className="min-w-0 flex-1">
                   <Link to={`/teacher/students/${a.student.id}`} className="inline-block py-1 text-sm leading-snug hover:underline">
                     {a.text}

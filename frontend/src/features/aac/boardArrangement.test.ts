@@ -44,10 +44,14 @@ describe('Talk board arrangement', () => {
       // core cards: the row's width shared by its columns (minus the section padding and gaps)
       const coreWidth = Math.min(inner - 12, 768);
       expect((coreWidth - (a.coreCols - 1) * 6) / a.coreCols).toBeGreaterThanOrEqual(TOUCH);
+      // cards per page: never more than the teacher's grid, never fewer than 4
+      expect(a.pageGrid.rows).toBeLessThanOrEqual(grid.rows);
+      expect(a.pageGrid.cols).toBeLessThanOrEqual(grid.cols);
+      expect(a.pageGrid.rows * a.pageGrid.cols).toBeGreaterThanOrEqual(4);
       // grid columns on a phone (beside the page buttons when they sit at the side)
       if (a.layout === 'stacked') {
-        const room = inner - (a.pager === 'side' ? 2 * TOUCH + 16 : 0) - (grid.cols - 1) * 8;
-        expect(room / grid.cols).toBeGreaterThanOrEqual(TOUCH);
+        const room = inner - (a.pager === 'side' ? 2 * TOUCH + 16 : 0) - (a.pageGrid.cols - 1) * 8;
+        expect(room / a.pageGrid.cols).toBeGreaterThanOrEqual(TOUCH);
       }
     }
   });
@@ -93,5 +97,19 @@ describe('Talk board arrangement', () => {
     let strip: StripItem[] = [];
     for (const id of ['a', 'b', 'c', 'd', 'e']) strip = addToStrip(strip, card(id), 3);
     expect(strip.map((i) => i.card.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('shows fewer cards per page where the grid does not fit, so the board never scrolls', () => {
+    const g33 = GRIDS[2];
+    const page = (w: number, h: number, g = g33) => boardArrangement(layoutFor(w, h), w, h, g).pageGrid;
+    expect(page(360, 640)).toEqual({ rows: 2, cols: 3 });
+    expect(page(568, 320)).toEqual({ rows: 2, cols: 3 });
+    expect(page(640, 360)).toEqual({ rows: 2, cols: 3 });
+    expect(page(320, 568)).toEqual({ rows: 2, cols: 2 });
+    // where it fits, the teacher's grid as it is
+    for (const [w, h] of [[390, 844], [412, 915], [844, 390], [915, 412], [640, 400], [1024, 768], [1366, 650], [3840, 2160]]) {
+      expect(page(w, h)).toEqual(g33);
+    }
+    expect(page(390, 844, GRIDS[0])).toEqual(GRIDS[0]);
   });
 });

@@ -56,8 +56,8 @@ export async function loginChild(studentId: string) {
 export async function listAvatars() {
   const children = await prisma.user.findMany({
     where: { role: 'CHILD', active: true },
-    select: { id: true, name: true, avatarUrl: true },
+    select: { id: true, name: true, avatarUrl: true, avatarAnimal: true },
     orderBy: { name: 'asc' },
   });
-  return children.map((c) => ({ id: c.id, firstName: c.name.split(' ')[0], avatarUrl: c.avatarUrl }));
+  return children.map((c) => ({ id: c.id, firstName: c.name.split(' ')[0], avatarUrl: c.avatarUrl, avatarAnimal: c.avatarAnimal }));
 }

@@ -24,7 +24,7 @@ export async function listStudents(caller: AuthUser) {
   const profiles = await prisma.studentProfile.findMany({
     where: caller.role === 'TEACHER' ? { teacherId: caller.id } : {},
     include: {
-      user: { select: { id: true, name: true, avatarUrl: true, active: true } },
+      user: { select: { id: true, name: true, avatarUrl: true, avatarAnimal: true, active: true } },
       teacher: { select: { id: true, name: true } },
       _count: { select: { suggestions: { where: { status: 'PENDING' } } } },
     },
@@ -35,6 +35,7 @@ export async function listStudents(caller: AuthUser) {
     id: p.userId,
     name: p.user.name,
     avatarUrl: p.user.avatarUrl,
+    avatarAnimal: p.user.avatarAnimal,
     active: p.user.active,
     teacher: p.teacher,
     starTotal: stars[p.userId] ?? 0,
@@ -46,7 +47,7 @@ export async function getStudent(studentId: string) {
   const p = await prisma.studentProfile.findUnique({
     where: { userId: studentId },
     include: {
-      user: { select: { id: true, name: true, avatarUrl: true, active: true } },
+      user: { select: { id: true, name: true, avatarUrl: true, avatarAnimal: true, active: true } },
       teacher: { select: { id: true, name: true } },
       assignments: { include: { unit: true } },
     },
@@ -58,6 +59,7 @@ export async function getStudent(studentId: string) {
     id: userId,
     name: user.name,
     avatarUrl: user.avatarUrl,
+    avatarAnimal: user.avatarAnimal,
     active: user.active,
     teacher,
     settings,

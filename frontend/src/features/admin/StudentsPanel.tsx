@@ -73,7 +73,7 @@ export function StudentsPanel({ students, teachers, onChanged }: { students: Stu
               <tr key={s.id} className="border-t border-calm-line">
                 <td className="py-2 pr-3">
                   <div className="flex items-center gap-3">
-                    <ChildAvatar id={s.id} avatarUrl={s.avatarUrl} className="h-10 w-10" />
+                    <ChildAvatar id={s.id} avatarUrl={s.avatarUrl} animal={s.avatarAnimal} className="h-10 w-10" />
                     <Link to={`/teacher/students/${s.id}`} className="inline-block min-w-6 font-medium underline-offset-4 hover:underline">
                       {s.name}
                     </Link>

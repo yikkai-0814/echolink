@@ -14,6 +14,7 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '../db';
 import { HttpError } from '../middleware/errorHandler';
 import { saveGeneratedSvg, saveUpload } from './mediaStore';
+import { pickAnimal } from './avatarAnimals';
 
 export async function listTeachers() {
   const teachers = await prisma.user.findMany({
@@ -72,15 +73,18 @@ export function placeholderAvatarSvg(name: string): string {
 export async function createStudent(input: { name: string; teacherId?: string }, photo?: Express.Multer.File) {
   if (input.teacherId) await assertActiveTeacher(input.teacherId);
   const avatarUrl = photo ? await saveUpload(photo, 'image') : await saveGeneratedSvg(placeholderAvatarSvg(input.name));
+  // Their own animal, stored with them (shown when there is no photo).
+  const taken = await prisma.user.findMany({ where: { role: 'CHILD', active: true }, select: { avatarAnimal: true } });
   const user = await prisma.user.create({
     data: {
       role: 'CHILD',
       name: input.name,
       avatarUrl,
+      avatarAnimal: pickAnimal(taken.map((t) => t.avatarAnimal)),
       studentProfile: { create: { teacherId: input.teacherId ?? null } },
     },
   });
-  return { id: user.id, name: user.name, avatarUrl: user.avatarUrl };
+  return { id: user.id, name: user.name, avatarUrl: user.avatarUrl, avatarAnimal: user.avatarAnimal };
 }
 
 export async function updateStudent(studentId: string, patch: { name?: string; teacherId?: string | null; active?: boolean }) {

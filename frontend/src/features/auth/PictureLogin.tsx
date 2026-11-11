@@ -24,6 +24,7 @@ interface Avatar {
   id: string;
   firstName: string;
   avatarUrl: string | null;
+  avatarAnimal?: string | null;
 }
 
 const AVATAR = 'size-[clamp(5rem,min(28vw,24vh),10rem)]';
@@ -38,7 +39,7 @@ function AvatarTile({ avatar, onChoose }: { avatar: Avatar; onChoose: (a: Avatar
       {...tap}
       className={`${TILE} rounded-big bg-calm-bg active:shadow-none`}
     >
-      <ChildAvatar id={avatar.id} avatarUrl={avatar.avatarUrl} className={`${AVATAR} shadow-soft`} />
+      <ChildAvatar id={avatar.id} avatarUrl={avatar.avatarUrl} animal={avatar.avatarAnimal} className={`${AVATAR} shadow-soft`} />
       <span className={NAME}>{avatar.firstName}</span>
     </button>
   );

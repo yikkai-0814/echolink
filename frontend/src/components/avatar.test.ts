@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANIMALS, animalFor, hasPhoto } from './avatarChoice';
+import { ANIMALS, animalFor, childAnimal, hasPhoto } from './avatarChoice';
 
 describe('child avatar choice', () => {
   it('uses an enrolled photo (JPG / PNG / WebP)', () => {
@@ -23,5 +23,16 @@ describe('child avatar choice', () => {
   it('spreads children over the different animals', () => {
     const used = new Set(Array.from({ length: 40 }, (_, i) => animalFor(`student-${i}`)));
     expect(used.size).toBeGreaterThanOrEqual(6);
+  });
+
+  it('uses the animal stored with the child, whatever their id (same after a database reset)', () => {
+    expect(childAnimal('id-before-reset', 'fox')).toBe('fox');
+    expect(childAnimal('a-new-id-after-reset', 'fox')).toBe('fox');
+  });
+
+  it('falls back to the id only for older data without a stored animal', () => {
+    expect(childAnimal('student-1', null)).toBe(animalFor('student-1'));
+    expect(childAnimal('student-1', undefined)).toBe(animalFor('student-1'));
+    expect(childAnimal('student-1', 'dragon')).toBe(animalFor('student-1'));
   });
 });
