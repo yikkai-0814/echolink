@@ -18,6 +18,7 @@ import { homeFor } from '../../app/RequireRole';
 import { SymbolCredit } from '../../components/SymbolCredit';
 import { ChildAvatar } from '../../components/ChildAvatar';
 import { Mascot } from '../../components/Mascot';
+import { SceneBand } from '../../components/HomeBackground';
 import { applyUpdateAtSafePoint } from '../../services/pwa';
 
 interface Avatar {
@@ -27,8 +28,8 @@ interface Avatar {
   avatarAnimal?: string | null;
 }
 
-const AVATAR = 'size-[clamp(5rem,min(28vw,24vh),10rem)]';
-const TILE = 'flex w-[clamp(7rem,min(38vw,34vh),14rem)] flex-col items-center gap-2 p-[clamp(0.5rem,2vmin,1.25rem)]';
+const AVATAR = 'size-[clamp(4.5rem,min(26vw,22vh),10rem)]';
+const TILE = 'flex w-[clamp(7rem,min(38vw,34vh),14rem)] flex-col items-center gap-1 p-[clamp(0.5rem,2vmin,1.25rem)]';
 const NAME = 'max-w-full truncate text-[clamp(1.25rem,4vmin,1.875rem)] font-extrabold';
 
 function AvatarTile({ avatar, onChoose }: { avatar: Avatar; onChoose: (a: Avatar) => void }) {
@@ -72,7 +73,8 @@ export function PictureLogin() {
   };
 
   return (
-    <div className="child-gutter flex min-h-full flex-col items-center gap-[clamp(0.25rem,1.5vh,1rem)] pt-[max(clamp(0.75rem,4vh,5rem),env(safe-area-inset-top))] pb-[clamp(0.25rem,2vh,2rem)]">
+    // --scene-h: the strip along the bottom kept for the background scene (the links sit above it).
+    <div className="child-gutter relative flex min-h-full flex-col items-center gap-[clamp(0.25rem,1.5vh,1rem)] pt-[max(clamp(0.5rem,3vh,5rem),env(safe-area-inset-top))] pb-[calc(var(--scene-h)+clamp(0.25rem,1vh,1rem))] [--scene-h:clamp(1.5rem,6vh,5rem)]">
       <section className="flex w-full max-w-4xl flex-col items-center gap-[clamp(0.5rem,3vh,1.5rem)] rounded-big bg-calm-surface px-[clamp(1rem,4vw,2rem)] py-[clamp(1rem,3vh,2rem)] shadow-soft">
         <div className="flex items-center gap-[clamp(0.5rem,2vw,1rem)]">
           <Mascot size={88} className="size-[clamp(3rem,9vh,5.5rem)] shrink-0" />
@@ -98,12 +100,12 @@ export function PictureLogin() {
       {/* Adult links (not for the child): normal link size, 44 px high. Pinned to the
           bottom (mt-auto), so they don't move when the pictures arrive above them. */}
       <div className="mt-auto flex flex-col items-center gap-1 compact:flex-row compact:gap-4">
-        <Link to="/staff/login" data-adult-link className="rounded-lg px-4 py-3 text-sm compact:py-2 text-calm-muted underline underline-offset-4">
+        <Link to="/staff/login" data-adult-link className="rounded-lg px-4 py-2 text-sm text-calm-muted underline underline-offset-4">
           Teacher / Admin login
         </Link>
         <SymbolCredit />
-
       </div>
+      <SceneBand tone="login" />
     </div>
   );
 }

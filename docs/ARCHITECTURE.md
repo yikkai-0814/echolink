@@ -246,8 +246,12 @@ The UI has two looks for two very different user groups (`frontend/src/component
   or the least-used animal at enrolment), so it never changes, not even after a database reset (`avatarChoice.ts`,
   `backend/src/services/avatarAnimals.ts`).
   The login tiles show no stars: the screen is public, and stars are a personal reward, not a score to compare.
-- Home: with **Background pictures** on (a sensory setting), soft clouds and hills sit at the edges only, never behind
-  a tile or text (`HomeBackground.tsx`).
+- Background scene (`HomeBackground.tsx`): soft rolling hills, a gentle sun, a few clouds and two simple trees in pale
+  tints of the palette, in a strip kept free along the bottom (and clouds in the empty middle of the home top bar),
+  never behind a tile, picture or text. Static, plain shapes, scaled with the screen. Contrast against the page:
+  home 1.34–1.59:1 (turned off by the **Background pictures** sensory setting), login 1.32–1.48:1 (always shown: no
+  child is chosen yet). Text contrast is unchanged (ink 10.9:1, muted 5.9:1 on the page); the screen-size audit
+  checks that no scene shape overlaps a control, picture or text.
 - Learn: "Task X of 5", a prompt panel with a labelled Replay button, the target word highlighted (accent blue,
   extra bold, underlined; only when labels are on), stars labelled "This session". Talk is reached from home only.
 - Talk: strip chips with a remove button each (48 px, the one target under 64 px), Clear and Speak, a "Core words"

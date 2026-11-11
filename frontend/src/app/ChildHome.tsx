@@ -22,7 +22,7 @@ import { HoldButton } from '../components/HoldButton';
 import { LogoutIcon } from '../components/icons';
 import { ChildTopBar } from '../components/ChildTopBar';
 import { SyncStatusLine } from '../components/SyncStatusLine';
-import { HomeClouds, HomeHills } from '../components/HomeBackground';
+import { HomeClouds, SceneBand } from '../components/HomeBackground';
 import { applyUpdateAtSafePoint } from '../services/pwa';
 import { LearnIllustration, TalkIllustration } from '../components/illustrations';
 import { audioService } from '../services/audioService';
@@ -63,7 +63,8 @@ export function ChildHome() {
   const scene = bundle.settings.backgroundPictures !== false;
 
   return (
-    <div className="relative flex h-full flex-col">
+    // --scene-h: the strip along the bottom kept for the background scene.
+    <div className="relative flex h-full flex-col [--scene-h:clamp(2.25rem,10vh,6.5rem)]">
       <ChildTopBar
         greeting
         center={scene && layout !== 'stacked' ? <HomeClouds /> : undefined}
@@ -84,9 +85,9 @@ export function ChildHome() {
       <div className="child-gutter flex h-5 shrink-0 justify-end">
         <SyncStatusLine />
       </div>
-      {/* pb-16 keeps a strip under the tiles for the hills. It is kept with
-          the background off too, so the tiles never move when it is switched. */}
-      <main className="child-gutter mx-auto grid min-h-0 w-full max-w-6xl flex-1 grid-cols-2 gap-6 pt-2 pb-16 stacked:grid-cols-1 stacked:grid-rows-2 stacked:gap-4 stacked:pb-12 compact:gap-4 compact:pb-9">
+      {/* The bottom padding keeps the scene strip free. It is kept with the
+          background off too, so the tiles never move when it is switched. */}
+      <main className="child-gutter mx-auto grid min-h-0 w-full max-w-6xl flex-1 grid-cols-2 gap-6 pt-2 pb-[calc(var(--scene-h)+0.5rem)] stacked:grid-cols-1 stacked:grid-rows-2 stacked:gap-4 compact:gap-4">
         <BigChoice
           label="Learn"
           detail={units.length ? `Today: ${units.join(', ')}` : undefined}
@@ -107,7 +108,7 @@ export function ChildHome() {
           }}
         />
       </main>
-      {scene && <HomeHills className="absolute inset-x-0 bottom-0 h-14 w-full stacked:h-10 compact:h-8" />}
+      {scene && <SceneBand tone="home" />}
     </div>
   );
 }
