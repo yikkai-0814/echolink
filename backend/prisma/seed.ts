@@ -66,7 +66,16 @@ function imageCreditFor(card: CardSeed): string {
   return 'EchoLink placeholder';
 }
 
-export async function seedDatabase(prisma: PrismaClient, options: { demoMode: boolean }) {
+/**
+ * `passwords`: replace the demo passwords of the seeded teacher and admin
+ * accounts (production: from SEED_TEACHER_PASSWORD / SEED_ADMIN_PASSWORD, see
+ * src/services/autoSeed.ts). Without it the demo passwords from users.json
+ * are used (local development and tests).
+ */
+export async function seedDatabase(
+  prisma: PrismaClient,
+  options: { demoMode: boolean; passwords?: { teacher: string; admin: string } },
+) {
   // 1. Clear existing rows (children first) so the seed can be re-run safely.
   await prisma.$transaction([
     prisma.attempt.deleteMany(),
@@ -172,7 +181,12 @@ export async function seedDatabase(prisma: PrismaClient, options: { demoMode: bo
   for (const [role, list] of [['ADMIN', users.admins], ['TEACHER', users.teachers]] as const) {
     for (const s of list) {
       const user = await prisma.user.create({
-        data: { role, name: s.name, email: s.email, passwordHash: await bcrypt.hash(s.password, 10) },
+        data: {
+          role,
+          name: s.name,
+          email: s.email,
+          passwordHash: await bcrypt.hash(options.passwords ? (role === 'ADMIN' ? options.passwords.admin : options.passwords.teacher) : s.password, 10),
+        },
       });
       staffIds[s.email] = user.id;
     }

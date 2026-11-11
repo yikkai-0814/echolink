@@ -16,6 +16,7 @@ import { config, productionProblems } from '../src/config';
 import { LocalStorage } from '../src/services/storage/localStorage';
 import { CloudinaryStorage, cloudinarySignature } from '../src/services/storage/cloudinaryStorage';
 import { POSTGRES_SCHEMA, SQLITE_SCHEMA, toPostgresSchema } from '../scripts/postgres-schema';
+import { seedPasswords } from '../src/services/autoSeed';
 
 describe('health check', () => {
   it('is public and says the database is up', async () => {
@@ -200,4 +201,46 @@ describe('storage: Cloudinary (fake HTTP, no real calls)', () => {
     await expect(storage.save(Buffer.from('png'), 'abc', 'png', 'image')).rejects.toMatchObject({ status: 502 });
     err.mockRestore();
   });
+});
+
+describe('production seed passwords (SEED_TEACHER_PASSWORD / SEED_ADMIN_PASSWORD)', () => {
+  it('local development and tests keep the demo passwords', () => {
+    expect(seedPasswords({}, false)).toBeUndefined();
+  });
+
+  it('production uses the passwords from the environment', () => {
+    expect(seedPasswords({ SEED_TEACHER_PASSWORD: 'teacher-secret-123', SEED_ADMIN_PASSWORD: 'admin-secret-4567' }, true)).toEqual({
+      teacher: 'teacher-secret-123',
+      admin: 'admin-secret-4567',
+    });
+  });
+
+  it('production refuses to seed with missing or short passwords, naming what to set', () => {
+    expect(() => seedPasswords({}, true)).toThrow(/SEED_TEACHER_PASSWORD and SEED_ADMIN_PASSWORD/);
+    expect(() => seedPasswords({ SEED_TEACHER_PASSWORD: 'short', SEED_ADMIN_PASSWORD: 'admin-secret-4567' }, true)).toThrow(/SEED_TEACHER_PASSWORD \(at least 12/);
+  });
+
+  it('the seeded staff accounts get those passwords, not the demo ones', async () => {
+    const bcrypt = (await import('bcryptjs')).default;
+    const { PrismaClient } = await import('@prisma/client');
+    const { seedDatabase } = await import('../prisma/seed');
+    const { execSync } = await import('node:child_process');
+    // A separate throwaway SQLite database, so the shared test data is untouched.
+    const url = 'file:./test-seed-passwords.db';
+    execSync('npx prisma migrate deploy', { env: { ...process.env, DATABASE_URL: url }, stdio: 'pipe' });
+    const db = new PrismaClient({ datasourceUrl: url });
+    try {
+      await seedDatabase(db, { demoMode: false, passwords: { teacher: 'teacher-secret-123', admin: 'admin-secret-4567' } });
+      const teacher = await db.user.findFirstOrThrow({ where: { role: 'TEACHER' } });
+      const admin = await db.user.findFirstOrThrow({ where: { role: 'ADMIN' } });
+      expect(await bcrypt.compare('teacher-secret-123', teacher.passwordHash!)).toBe(true);
+      expect(await bcrypt.compare('teacher123', teacher.passwordHash!)).toBe(false);
+      expect(await bcrypt.compare('admin-secret-4567', admin.passwordHash!)).toBe(true);
+    } finally {
+      await db.$disconnect();
+      const { rmSync } = await import('node:fs');
+      rmSync('prisma/test-seed-passwords.db', { force: true });
+      rmSync('prisma/test-seed-passwords.db-journal', { force: true });
+    }
+  }, 60_000);
 });

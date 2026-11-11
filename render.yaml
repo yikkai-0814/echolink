@@ -31,6 +31,12 @@ services:
       # or after `npm run db:reset:prod`).
       - key: AUTO_SEED
         value: "true"
+      # Passwords for the seeded teacher and admin accounts (the live site is
+      # public: no demo passwords). Used when the server seeds an empty database.
+      - key: SEED_TEACHER_PASSWORD
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
       - key: DEMO_MODE
         value: "true"
       - key: STORAGE
