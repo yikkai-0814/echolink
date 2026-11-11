@@ -19,6 +19,7 @@ import { useAuth } from './AuthProvider';
 import { useProfile } from './ProfileProvider';
 import { useCalmTap } from '../components/useCalmTap';
 import { HoldButton } from '../components/HoldButton';
+import { LogoutIcon } from '../components/icons';
 import { ChildTopBar } from '../components/ChildTopBar';
 import { SyncStatusLine } from '../components/SyncStatusLine';
 import { HomeClouds, HomeHills } from '../components/HomeBackground';
@@ -69,9 +70,8 @@ export function ChildHome() {
         end={
           <HoldButton
             label="Hold to log out"
-            hint="Keep holding to log out"
-            // On a phone the ring alone (the hint explains it), so the name fits.
-            showLabel={layout !== 'stacked'}
+            hint="Hold to log out"
+            icon={<LogoutIcon className="h-6 w-6" />}
             align="end"
             onHold={() => {
               logout();

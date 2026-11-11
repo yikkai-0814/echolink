@@ -16,7 +16,7 @@ import type { MatchingQuestion } from './planQuestions';
 
 export function PictureMatching(props: QuestionProps<MatchingQuestion>) {
   const { question, settings } = props;
-  const { tap, cardState, cardMotion } = useErrorlessPrompt({ targetId: question.target.id, props });
+  const { tap, cardState, cardMotion, isCorrect } = useErrorlessPrompt({ targetId: question.target.id, props });
   const { layout } = useChildLayout();
   const n = question.choices.length;
   const cols = layout === 'stacked' && n > 3 ? 2 : n;
@@ -33,12 +33,13 @@ export function PictureMatching(props: QuestionProps<MatchingQuestion>) {
           card={card}
           showLabel={settings.labelsOn}
           state={cardState(card.id)}
+          correct={isCorrect(card.id)}
           {...cardMotion(card.id)}
           fill
           className="h-full"
           onTap={(c, e) => {
             perfLog.tap(c.id === question.target.id ? 'match: correct' : 'match: wrong', e.timeStamp);
-            tap(c.id);
+            tap(c.id, e.currentTarget);
           }}
         />
       ))}

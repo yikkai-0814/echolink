@@ -28,6 +28,7 @@ import { HomeIcon, ReplayIcon, SpeakerIcon } from '../../components/icons';
 import { ChildTopBar } from '../../components/ChildTopBar';
 import { StarTray } from '../rewards/StarTray';
 import { AllDone } from '../rewards/AllDone';
+import { celebrate } from '../rewards/celebrate';
 import { SESSION_COMPLETE_BONUS } from '../rewards/starRules';
 import { DEFAULT_ACTIVITY_ID, getActivity } from './activityRegistry';
 import { splitPrompt } from './promptHighlight';
@@ -78,6 +79,7 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
   const [index, setIndex] = useState(0);
   const indexRef = useRef(0);
   const [stars, setStars] = useState(0);
+  const trayRef = useRef<HTMLDivElement>(null);
   /**
    * Response time is measured from when the question's prompt STARTS playing
    * to the first tap. (Measuring from the prompt's end would give 0 ms or
@@ -182,7 +184,8 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
       playPhrase,
       msSincePrompt: () => performance.now() - questionStartedAt.current,
       onAnswered,
-      onStar: () => setStars((s) => s + 1),
+      // The star floats from the card to the counter, which counts it on arrival.
+      onStar: (from?: Element | null) => celebrate({ from, to: trayRef.current, onCount: () => setStars((s) => s + 1) }),
     }),
     [settings, playPrompt, playPhrase, onAnswered],
   );
@@ -200,7 +203,7 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
 
   // Talk is reached from the home screen only (no shortcut here), so a
   // session can't be left by an accidental tap.
-  const homeButton = <HoldButton onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-7 w-7" />} />;
+  const homeButton = <HoldButton onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-6 w-6" />} />;
 
   if (questions.length === 0) {
     return (
@@ -256,7 +259,7 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
       {stacked && (
         <div className="child-gutter flex shrink-0 items-center gap-3 pb-2">
           {progress}
-          <StarTray count={stars} />
+          <StarTray count={stars} trayRef={trayRef} />
         </div>
       )}
 
@@ -279,7 +282,7 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
             <span className="max-lg:sr-only compact:sr-only">Replay</span>
           </CalmButton>
         </div>
-        {!stacked && <StarTray count={stars} />}
+        {!stacked && <StarTray count={stars} trayRef={trayRef} />}
       </section>
 
       {/* A size container: the activity sizes its cards from the space left here. */}

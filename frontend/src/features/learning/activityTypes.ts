@@ -52,8 +52,12 @@ export interface QuestionProps<Q> {
   msSincePrompt(): number;
   /** Call exactly once when the child has answered (after the reward). */
   onAnswered(result: QuestionResult): void;
-  /** Call when a star is earned (the engine shows it in the star tray). */
-  onStar(): void;
+  /**
+   * Call when a star is earned. `from`: the tapped card, so the star can float
+   * from it to the "This session" counter (optional; without it the counter
+   * just counts up).
+   */
+  onStar(from?: Element | null): void;
 }
 
 export interface ActivityPlugin<Q = unknown> {

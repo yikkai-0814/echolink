@@ -130,7 +130,7 @@ export function CommunicationBoard() {
   }, [navigate]);
 
   const wide = layout === 'wide';
-  const homeButton = <HoldButton onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-7 w-7" />} />;
+  const homeButton = <HoldButton onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-6 w-6" />} />;
   const stripProps = {
     strip,
     slots: stripSlots,

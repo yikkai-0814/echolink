@@ -12,30 +12,39 @@
  * smoothly when the child's profile has animations off (theme.css switches
  * off all transitions there).
  *
+ * Look (the same for Home and Log out): a calm outlined pill with an icon
+ * and its label ("Hold to log out"), 48 px tall inside a 64 px touch area,
+ * in a neutral colour so it reads as an adult control, not a game button.
+ * While held, a thick ring fills around the icon and the label says
+ * "Keep holding…". On phones only the icon shows (the top bar needs the
+ * width); the hint bubble and the accessible name still say what it is.
+ *
  * Touch details: `touch-action: none` and pointer capture stop the browser
  * from cancelling the hold when the finger drifts. Sliding well off the
  * button cancels. Keyboard / switch access: hold Enter or Space.
  */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { HOLD_MS, createHold, slidOff } from './holdGesture';
+import { useChildLayout } from '../app/childLayout';
 
 const HINT_MS = 2500;
 
 interface Props {
   onHold: () => void;
-  /** Accessible name, e.g. "Hold for home". Shown next to the ring when `showLabel`. */
+  /** Accessible name and visible label, e.g. "Hold for home". */
   label: string;
   /** Shown in a bubble after a short tap. Defaults to `label`. */
   hint?: string;
-  /** Drawn inside the ring. Without one, a small ring sits next to the label. */
-  icon?: ReactNode;
-  showLabel?: boolean;
+  /** Drawn inside the ring (home or log-out icon). */
+  icon: ReactNode;
   /** Which edge the hint bubble lines up with (use "end" near the right edge of the screen). */
   align?: 'start' | 'end';
   holdMs?: number;
 }
 
-export function HoldButton({ onHold, label, hint = label, icon, showLabel = false, align = 'start', holdMs = HOLD_MS }: Props) {
+export function HoldButton({ onHold, label, hint = label, icon, align = 'start', holdMs = HOLD_MS }: Props) {
+  // Phones (stacked / compact): the icon only, so the top bar fits.
+  const showLabel = useChildLayout().layout === 'wide';
   const onHoldRef = useRef(onHold);
   onHoldRef.current = onHold;
 
@@ -118,9 +127,6 @@ export function HoldButton({ onHold, label, hint = label, icon, showLabel = fals
   };
   const isHoldKey = (e: KeyboardEvent) => e.key === 'Enter' || e.key === ' ';
 
-  const ringSize = icon ? 'h-14 w-14' : 'h-7 w-7';
-  const ringStroke = icon ? 4 : 6;
-
   return (
     <span className="relative inline-flex">
       <button
@@ -141,35 +147,48 @@ export function HoldButton({ onHold, label, hint = label, icon, showLabel = fals
         onKeyUp={(e) => isHoldKey(e) && end(true)}
         onBlur={() => end(false)}
         style={{ touchAction: 'none' }}
-        className={`inline-flex min-h-touch min-w-touch items-center justify-center gap-2 rounded-xl px-1 text-sm text-calm-muted ${
-          holding ? 'bg-calm-sky/70' : ''
-        }`}
+        // 64 px touch area around a 48 px outlined pill
+        className="group inline-flex min-h-touch min-w-touch items-center justify-center rounded-full"
       >
-        <span className={`relative grid shrink-0 place-items-center ${ringSize}`}>
-          <svg viewBox="0 0 48 48" aria-hidden className="absolute inset-0 h-full w-full -rotate-90">
-            <circle cx="24" cy="24" r={24 - ringStroke / 2} fill="none" strokeWidth={ringStroke} className="stroke-calm-line" />
-            <circle
-              ref={ringRef}
-              data-testid="hold-ring"
-              cx="24"
-              cy="24"
-              r={24 - ringStroke / 2}
-              fill="none"
-              strokeWidth={ringStroke}
-              strokeLinecap="round"
-              pathLength={100}
-              strokeDasharray="100"
-              className="stroke-calm-accent"
-              style={{ strokeDashoffset: 100, opacity: 0 }}
-            />
-          </svg>
-          {icon}
+        <span
+          className={`inline-flex h-12 items-center rounded-full border-2 text-base font-bold text-calm-muted transition-colors ${
+            showLabel ? 'gap-2 pr-4 pl-1' : 'w-12 justify-center'
+          } ${holding ? 'border-calm-accent/60 bg-calm-sky' : 'border-calm-muted/40 bg-calm-surface/90'}`}
+        >
+          <span className="relative grid h-10 w-10 shrink-0 place-items-center">
+            <svg viewBox="0 0 48 48" aria-hidden className="absolute inset-0 h-full w-full -rotate-90">
+              <circle cx="24" cy="24" r="21" fill="none" strokeWidth="6" className="stroke-calm-line" style={{ opacity: holding ? 1 : 0 }} />
+              <circle
+                ref={ringRef}
+                data-testid="hold-ring"
+                cx="24"
+                cy="24"
+                r="21"
+                fill="none"
+                strokeWidth="6"
+                strokeLinecap="round"
+                pathLength={100}
+                strokeDasharray="100"
+                className="stroke-calm-accent"
+                style={{ strokeDashoffset: 100, opacity: 0 }}
+              />
+            </svg>
+            {icon}
+          </span>
+          {showLabel && (
+            // Both texts take the same space, so the pill never changes width.
+            <span className="grid whitespace-nowrap">
+              <span className={`[grid-area:1/1] ${holding ? 'invisible' : ''}`}>{label}</span>
+              <span aria-hidden className={`[grid-area:1/1] ${holding ? '' : 'invisible'}`}>
+                Keep holding…
+              </span>
+            </span>
+          )}
         </span>
-        {showLabel && <span className="pr-3">{label}</span>}
       </button>
       <span
         role="status"
-        className={`pointer-events-none absolute top-full z-20 mt-2 whitespace-nowrap ${align === 'end' ? 'right-0' : 'left-0'}`}
+        className={`pointer-events-none absolute top-full z-20 mt-1 whitespace-nowrap ${align === 'end' ? 'right-0' : 'left-0'}`}
       >
         {hintVisible && (
           <span className="block animate-calm-appear rounded-xl bg-calm-ink px-3 py-2 text-sm font-semibold text-white shadow-soft">

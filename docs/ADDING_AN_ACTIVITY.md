@@ -44,7 +44,7 @@ questions are** and **how one question looks**.
 | `question`, `settings` | The question and the child's sensory settings (labels on/off, choices, ...). |
 | `playPrompt()`, `playPhrase(key)` | Speak the prompt again, or a shared phrase such as `"try_again"`. |
 | `msSincePrompt()` | Response time for the answer. |
-| `onStar()` | Call when the child earns a star. |
+| `onStar(from?)` | Call when the child earns a star. Pass the tapped card element as `from` so the star floats from it to the "This session" counter (optional). |
 | `onAnswered(result)` | Call **once** when the question is finished. The engine saves it and moves on. |
 
 `result` is `{ targetCardId, firstSelectedCardId, wrongTaps, responseMs }`. The server decides "first-try correct"

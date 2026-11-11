@@ -174,3 +174,37 @@ export const CloseIcon = ({ className = 'h-6 w-6' }: IconProps) => (
     <path d="M6 6l12 12M18 6 6 18" />
   </svg>
 );
+export const CheckIcon = ({ className = 'h-6 w-6' }: IconProps) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden {...line} strokeWidth={3}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+);
+export const ImageIcon = ({ className = 'h-6 w-6' }: IconProps) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
+    <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+    <circle cx="9" cy="10" r="1.6" />
+    <path d="M4 17l5-5 3.5 3.5L15 13l5 4.5" />
+  </svg>
+);
+export const CameraIcon = ({ className = 'h-5 w-5' }: IconProps) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
+    <path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z" />
+    <circle cx="12" cy="13" r="3.4" />
+  </svg>
+);
+export const MicIcon = ({ className = 'h-5 w-5' }: IconProps) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
+    <rect x="9" y="3.5" width="6" height="11" rx="3" />
+    <path d="M6 11.5a6 6 0 0012 0M12 17.5V21" />
+  </svg>
+);
+export const StopIcon = ({ className = 'h-5 w-5' }: IconProps) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden fill="currentColor">
+    <rect x="6.5" y="6.5" width="11" height="11" rx="2" />
+  </svg>
+);
+export const PlayIcon = ({ className = 'h-5 w-5' }: IconProps) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden fill="currentColor">
+    <path d="M8 5.5v13l10.5-6.5z" />
+  </svg>
+);

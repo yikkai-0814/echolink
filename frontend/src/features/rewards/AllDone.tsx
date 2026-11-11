@@ -5,7 +5,7 @@
  * Home. "All done!" is spoken once from the voice pack.
  * On a landscape phone the two halves sit side by side, so it all fits.
  */
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Mascot } from '../../components/Mascot';
 import { CalmButton } from '../../components/CalmButton';
 import { StarIcon, HomeIcon } from '../../components/icons';
@@ -19,9 +19,16 @@ interface Props {
 }
 
 export function AllDone({ stars, onHome, speak, top }: Props) {
-  // Speak once when the screen appears. (In dev, React StrictMode runs this
-  // twice; the audio service's single voice channel keeps it to one phrase.)
-  useEffect(() => speak(), [speak]);
+  // Speak exactly once when the screen appears. `speak` gets a new identity
+  // when the child's data reloads after the session is uploaded; without the
+  // guard that re-ran this effect and "All done" was heard twice. (The ref
+  // also covers React StrictMode's double effect run in development.)
+  const spoken = useRef(false);
+  useEffect(() => {
+    if (spoken.current) return;
+    spoken.current = true;
+    speak();
+  }, [speak]);
 
   return (
     <div className="flex h-full flex-col">
