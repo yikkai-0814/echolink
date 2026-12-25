@@ -1,7 +1,7 @@
 /**
  * Errorless Learning Protocol (Proposal Module 1), as a pure state machine.
  *
- *   tap correct card ............ "correct": calm chime + star, then next question
+ *   tap correct card ............ "correct": calm chime + star, then the Next button
  *   1st wrong tap ............... "hint1":   that card sways softly, the prompt
  *                                            repeats ("Let's try again")
  *   2nd wrong tap ............... "hint2":   the other cards fade, the correct

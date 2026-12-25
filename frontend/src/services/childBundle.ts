@@ -24,12 +24,19 @@ export interface CardData {
   promptText: string;
 }
 
+/** When the word is shown in Learn (profile setting). */
+export type ShowWord = 'after' | 'always' | 'never';
+
 export interface ChildSettings {
   volume: number;
   maxVolume: number;
   animationsOn: boolean;
+  /** Pictures to choose from in Learn: 2, 3 or 4; 0 = automatic (follows the level). */
   matchingChoices: number;
+  /** Missing in bundles stored before it existed = 'after'. */
+  showWord?: ShowWord;
   boardGrid: '2x2' | '2x3' | '3x3';
+  /** Names under the pictures in Talk. */
   labelsOn: boolean;
   /** Calm hills and clouds on the home screen. Missing in bundles stored before it existed = on. */
   backgroundPictures?: boolean;

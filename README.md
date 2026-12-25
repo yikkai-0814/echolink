@@ -78,9 +78,9 @@ Cikgu Aina (the teacher) teaches both.
 <img src="docs/screenshots/12-phone-talk.png" alt="The Talk board on a phone: I want and water in the sentence strip" width="200" align="right">
 
 1. **Log in:** tap your own picture on *Who is here today?*.
-2. **Learn:** tap **Learn**. Listen to *"Find the banana"* and tap the right picture. A right answer gets a soft
-   glow, a check mark and a star that floats to *This session*. A wrong tap makes the card sway and the question
-   repeats; after a second wrong tap the right card glows. After five pictures: *All done!*
+2. **Learn:** tap **Learn**. Listen to *"Find the banana"* and tap the right picture. A right answer
+   turns the card over to show its word and earns a star; tap **Next** to go on. A wrong tap makes the card sway and
+   the question repeats; after a second wrong tap the right card glows. After five pictures: *All done!*
 3. **Talk:** tap **Talk**. Tap **I want**, then a picture (e.g. **water**): each word is spoken and added to the
    sentence strip. Tap **Speak** to hear the whole sentence; **Clear** empties the strip. Folders hold the cards the
    child has learned; the core words (*I want, Help, Toilet, More, Stop*) are always in the same place.

@@ -70,7 +70,9 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
   grid needs the width; a grid that doesn't fit shows fewer cards per page (3 × 3 as 2 × 3, never fewer than 4, never
   more than the teacher's grid) and the teacher's grid where it fits; a full phone strip takes no more cards.
 - **`features/learning/errorless.test.ts`**: the errorless protocol always ends in success.
-- **`features/learning/promptHighlight.test.ts`**: the highlighted word in the prompt (English and BM).
+- **`features/learning/LearnCard.test.tsx`**: "Show the word". After: the word is nowhere on the page (text or accessible
+  name) before the right answer, then only that word; Always; Never; long words fit the card.
+- **`services/serverReady.test.ts`**: what counts as "the server is waking up", and waiting until it is ready.
 - **`features/learning/activities/pictureMatching/pictureMatching.test.ts`**: question planning (2/3/4 choices, no
   repeats in a row, scripted plan) and first-try scoring.
 - **`features/mastery/masteryText.test.ts`**: the wording of the approval suggestion.

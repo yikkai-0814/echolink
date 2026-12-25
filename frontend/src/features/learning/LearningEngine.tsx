@@ -6,8 +6,10 @@
  *   2. preload every image + sound of the session  (Performance: no loading
  *              once the child starts tapping)
  *   3. run     show activity.Component for each question, play its prompt,
- *              save every answer immediately (recordWriter)
- *   4. finish  save the session end, show the "All done" screen
+ *              save every answer immediately (recordWriter), then wait for
+ *              the child to tap Next
+ *   4. finish  the session end is saved with the last answer; "All done"
+ *              opens the last screen
  *
  * The engine never imports a specific activity: it gets one from the registry
  * by id (?activity=picture-matching is the default).
@@ -15,7 +17,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useProfile } from '../../app/ProfileProvider';
-import { useChildLayout } from '../../app/childLayout';
 import { audioService } from '../../services/audioService';
 import { preloadImages } from '../../services/imagePreloader';
 import { saveRecord, flushRecords } from '../../services/recordWriter';
@@ -23,19 +24,20 @@ import { uuid } from '../../services/uuid';
 import type { UnitData } from '../../services/childBundle';
 import { CalmButton } from '../../components/CalmButton';
 import { HoldButton } from '../../components/HoldButton';
-import { ProgressBar } from '../../components/ProgressBar';
-import { HomeIcon, ReplayIcon, SpeakerIcon } from '../../components/icons';
+import { HomeIcon, NextIcon, SpeakerIcon } from '../../components/icons';
+import { useCalmTap } from '../../components/useCalmTap';
 import { ChildTopBar } from '../../components/ChildTopBar';
-import { StarTray } from '../rewards/StarTray';
+import { StarRow } from '../rewards/StarRow';
 import { AllDone } from '../rewards/AllDone';
 import { celebrate } from '../rewards/celebrate';
 import { SESSION_COMPLETE_BONUS } from '../rewards/starRules';
 import { DEFAULT_ACTIVITY_ID, getActivity } from './activityRegistry';
-import { splitPrompt } from './promptHighlight';
 import type { ActivityPlugin, QuestionProps, QuestionResult } from './activityTypes';
 
 /** Proposal: "Each session has a fixed number of questions (default 5)". */
 export const SESSION_LENGTH = 5;
+/** The word is said after the chime, while the card turns over. */
+const SAY_ANSWER_AFTER_MS = 650;
 
 export function LearningEngine() {
   const { unitId = '' } = useParams();
@@ -54,12 +56,12 @@ type Phase = 'preparing' | 'ready' | 'running' | 'done';
 function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin }) {
   const navigate = useNavigate();
   const { bundle, refresh } = useProfile();
-  const { layout } = useChildLayout();
-  const { settings, phrases } = bundle;
-  const lang = settings.language;
+  const { phrases } = bundle;
 
-  // 1. Plan once per session.
+  // 1. Plan once per session. The settings are kept too: a bundle that arrives
+  // later must not change the cards in the middle of a question.
   const [plan] = useState(() => {
+    const { settings } = bundle;
     const scripted = bundle.scriptedPlans.find((p) => p.unitId === unit.id) ?? null;
     const questions = activity.buildQuestions({
       cards: unit.cards,
@@ -68,9 +70,10 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
       scriptedPlan: scripted?.questions ?? null,
       random: Math.random,
     });
-    return { questions, scriptedPlanId: scripted?.id ?? null };
+    return { questions, settings, scriptedPlanId: scripted?.id ?? null };
   });
-  const { questions } = plan;
+  const { questions, settings } = plan;
+  const lang = settings.language;
 
   const sessionId = useRef(uuid());
   const startedAt = useRef('');
@@ -79,7 +82,9 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
   const [index, setIndex] = useState(0);
   const indexRef = useRef(0);
   const [stars, setStars] = useState(0);
-  const trayRef = useRef<HTMLDivElement>(null);
+  const [answered, setAnswered] = useState(false);
+  const answerTimer = useRef<number | undefined>(undefined);
+  const starRowRef = useRef<HTMLDivElement>(null);
   /**
    * Response time is measured from when the question's prompt STARTS playing
    * to the first tap. (Measuring from the prompt's end would give 0 ms or
@@ -151,13 +156,22 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
     void playPrompt();
   }, [phase, index, playPrompt]);
 
-  const finish = useCallback(() => {
+  useEffect(() => () => window.clearTimeout(answerTimer.current), []);
+
+  /** The green button: the next question, or the last screen. */
+  const next = useCallback(() => {
+    window.clearTimeout(answerTimer.current);
+    if (indexRef.current + 1 < questions.length) {
+      indexRef.current += 1;
+      setAnswered(false);
+      setIndex(indexRef.current);
+      return;
+    }
     setStars((s) => s + SESSION_COMPLETE_BONUS);
-    saveRecord({ id: sessionId.current, type: 'session', payload: sessionPayload(new Date().toISOString()) });
     setPhase('done');
     // After the upload, reload the bundle (e.g. a scripted demo plan is used up).
     void flushRecords().then(refresh);
-  }, [sessionPayload, refresh]);
+  }, [questions.length, refresh]);
 
   const onAnswered = useCallback(
     (result: QuestionResult) => {
@@ -166,15 +180,15 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
         type: 'attempt',
         payload: { sessionId: sessionId.current, ...result, createdAt: new Date().toISOString() },
       });
-      const next = indexRef.current + 1;
-      if (next < questions.length) {
-        indexRef.current = next;
-        setIndex(next);
-      } else {
-        finish();
+      // The last answer ends the session, even if nobody taps "All done".
+      if (indexRef.current + 1 === questions.length) {
+        saveRecord({ id: sessionId.current, type: 'session', payload: sessionPayload(new Date().toISOString()) });
       }
+      setAnswered(true);
+      const word = activity.answerFor?.(questions[indexRef.current]);
+      if (word) answerTimer.current = window.setTimeout(() => void audioService.say(word, lang), SAY_ANSWER_AFTER_MS);
     },
-    [questions.length, finish],
+    [questions, activity, lang, sessionPayload],
   );
 
   const questionProps: Omit<QuestionProps<unknown>, 'question'> = useMemo(
@@ -184,8 +198,9 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
       playPhrase,
       msSincePrompt: () => performance.now() - questionStartedAt.current,
       onAnswered,
-      // The star floats from the card to the counter, which counts it on arrival.
-      onStar: (from?: Element | null) => celebrate({ from, to: trayRef.current, onCount: () => setStars((s) => s + 1) }),
+      // The star floats from the card to its place in the row, which fills on arrival.
+      onStar: (from?: Element | null) =>
+        celebrate({ from, to: starRowRef.current?.children[indexRef.current], onCount: () => setStars((s) => s + 1) }),
     }),
     [settings, playPrompt, playPhrase, onAnswered],
   );
@@ -241,75 +256,52 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
   }
 
   const Activity = activity.Component;
-  const task = Math.min(index + 1, questions.length);
-  const progress = (
-    <div className="flex w-full max-w-sm items-center gap-4 stacked:max-w-none stacked:gap-3 compact:gap-3">
-      <ProgressBar total={questions.length} done={index} />
-      <span className="shrink-0 text-2xl font-extrabold tabular-nums stacked:text-lg compact:text-lg">
-        Task {task} of {questions.length}
-      </span>
-    </div>
-  );
-  // Portrait phone: progress and this session's stars get their own row
-  // under the top bar; elsewhere they sit in the top bar / beside the prompt.
-  const stacked = layout === 'stacked';
+  const last = index + 1 === questions.length;
   return (
     <div className="flex h-full flex-col">
-      <ChildTopBar start={homeButton} center={stacked ? undefined : progress} />
-      {stacked && (
-        <div className="child-gutter flex shrink-0 items-center gap-3 pb-2">
-          {progress}
-          <StarTray count={stars} trayRef={trayRef} />
-        </div>
-      )}
+      <header className="child-gutter safe-top grid h-24 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 stacked:h-20 compact:h-[4.5rem]">
+        <div>{homeButton}</div>
+        <StarRow total={questions.length} earned={stars} rowRef={starRowRef} />
+      </header>
 
-      {/* Prompt panel: what to find, and a big Replay button (labelled, or an icon on a phone). Fixed height per screen size. */}
-      <section className="child-gutter mx-auto flex w-full max-w-5xl shrink-0 items-center gap-4 compact:gap-3">
-        <div className="flex h-24 min-w-0 flex-1 items-center gap-4 rounded-big bg-calm-butter/70 px-6 py-3 stacked:h-20 stacked:gap-2 stacked:px-3 stacked:py-2 compact:h-16 compact:gap-3 compact:px-4 compact:py-0">
-          <SpeakerIcon className="h-12 w-12 shrink-0 stacked:h-8 stacked:w-8 compact:h-9 compact:w-9" />
-          {/* The prompt as text only when the child's labels are on. Up to two lines on a phone. */}
-          <p className="min-w-0 flex-1 truncate text-[clamp(1.75rem,3.2vw,2.25rem)] font-extrabold stacked:line-clamp-2 stacked:text-[clamp(1.25rem,6vw,1.5rem)] stacked:leading-tight stacked:whitespace-normal compact:text-[clamp(1.125rem,3.5vw,1.5rem)]">
-            {settings.labelsOn ? <PromptText activity={activity} question={questions[index]} /> : ''}
-          </p>
-          <CalmButton
-            variant="soft"
-            onTap={() => void playPrompt()}
-            label="Replay"
-            // Below 1024 px a round icon button (still 64 px+), so the prompt has room.
-            className="flex h-18 shrink-0 items-center justify-center gap-3 rounded-full! bg-calm-surface! px-7! text-2xl! font-extrabold! max-lg:w-18 max-lg:px-0! stacked:h-16 stacked:w-16 compact:h-16 compact:w-16 compact:px-0!"
-          >
-            <ReplayIcon className="h-9 w-9" />
-            <span className="max-lg:sr-only compact:sr-only">Replay</span>
-          </CalmButton>
+      {/*
+        Speaker, cards, Next: one under the other, or side by side on a landscape
+        phone. Next has its place from the start, so nothing moves when it appears.
+      */}
+      <div className="child-gutter child-bottom grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)_auto] justify-items-center gap-[clamp(0.5rem,2.4vh,1.25rem)] compact:grid-cols-[auto_minmax(0,1fr)_auto] compact:grid-rows-1 compact:items-center">
+        <SpeakerButton onTap={() => void playPrompt()} />
+        {/* A size container: the activity sizes its cards from the space left here. */}
+        <main className="flex h-full min-h-0 w-full items-center justify-center [container-type:size]">
+          <Activity key={index} question={questions[index]} {...questionProps} />
+        </main>
+        <div className="flex h-20 items-center justify-center stacked:h-18 compact:w-40">
+          {answered && (
+            <CalmButton
+              onTap={next}
+              className="flex h-full animate-calm-appear items-center gap-4 rounded-full! bg-[#2f6b4a]! px-11! text-3xl! font-extrabold! whitespace-nowrap shadow-none! compact:h-16 compact:gap-2 compact:px-5! compact:text-xl!"
+            >
+              {last ? 'All done' : 'Next'}
+              {!last && <NextIcon className="h-6 w-8" />}
+            </CalmButton>
+          )}
         </div>
-        {!stacked && <StarTray count={stars} trayRef={trayRef} />}
-      </section>
-
-      {/* A size container: the activity sizes its cards from the space left here. */}
-      <main className="child-gutter child-bottom flex min-h-0 flex-1 items-center justify-center pt-6 [container-type:size] stacked:pt-3 compact:pt-2">
-        <Activity key={index} question={questions[index]} {...questionProps} />
-      </main>
+      </div>
     </div>
   );
 }
 
-/**
- * "Find the papaya" with the target word highlighted: the calm accent blue
- * (4.7:1 on the prompt panel), heavier weight and a soft underline, so it
- * never relies on colour alone. Same font size as the rest of the prompt,
- * and the underline takes no space, so nothing moves.
- */
-function PromptText<Q>({ activity, question }: { activity: ActivityPlugin<Q>; question: Q }) {
-  const { text } = activity.promptFor(question);
-  const parts = splitPrompt(text, activity.promptWord?.(question));
-  if (!parts) return <>{text}</>;
-  const [before, word, after] = parts;
+/** Says the question again. The question is never written: that would show the word. */
+function SpeakerButton({ onTap }: { onTap(): void }) {
+  const tap = useCalmTap(onTap);
   return (
-    <>
-      {before}
-      <span className="font-black text-calm-accent underline decoration-calm-accent/40 decoration-[0.12em] underline-offset-[0.18em]">{word}</span>
-      {after}
-    </>
+    <button
+      type="button"
+      {...tap}
+      aria-label="Listen again"
+      className="ledge grid h-[clamp(4.5rem,14vh,7.25rem)] w-[clamp(7.5rem,24vh,12.5rem)] place-items-center rounded-[3rem] bg-[#ffe7a8] [--ledge:#ebcb7a] compact:h-24 compact:w-24 compact:rounded-[2rem]"
+    >
+      <SpeakerIcon className="size-[clamp(2.5rem,8vh,4rem)]" />
+    </button>
   );
 }
 

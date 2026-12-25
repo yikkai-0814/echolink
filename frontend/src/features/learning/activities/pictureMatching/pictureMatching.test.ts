@@ -74,7 +74,7 @@ describe('picture matching plan', () => {
     const [q] = planMatchingQuestions(ctx());
     const assets = pictureMatching.assetsFor(q);
     expect(assets.images).toEqual(q.choices.map((c) => c.imageUrl));
-    expect(assets.audio).toEqual([q.target.promptAudioUrl]);
+    expect(assets.audio).toEqual([q.target.promptAudioUrl, q.target.wordAudioUrl]);
   });
 });
 

@@ -5,7 +5,6 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { COUNTER_POP_MS, STAR_FLIGHT_MS, celebrate, motionAllowed } from './celebrate';
-import { SUCCESS_PAUSE_MS } from '../learning/useErrorlessPrompt';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -20,9 +19,8 @@ function box() {
 }
 
 describe('reward star', () => {
-  it('takes under 800 ms in total and never delays the next question', () => {
+  it('takes under 800 ms in total', () => {
     expect(STAR_FLIGHT_MS + COUNTER_POP_MS).toBeLessThan(800);
-    expect(STAR_FLIGHT_MS + COUNTER_POP_MS).toBeLessThan(SUCCESS_PAUSE_MS);
   });
 
   it('without motion: counts at once, and nothing moves', () => {

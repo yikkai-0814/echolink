@@ -20,7 +20,7 @@ frontend/src/features/learning/
     <yourActivity>/       plug-in #2: just add this folder
 ```
 
-The engine owns everything shared: preloading, the progress bar, the replay button, the star tray, saving every
+The engine owns everything shared: preloading, the speaker button, the row of stars, the Next button, saving every
 answer (offline-safe), the "All done" screen, and the profile settings. A plug-in only decides **what the
 questions are** and **how one question looks**.
 
@@ -32,8 +32,8 @@ questions are** and **how one question looks**.
 | `name` | `{ en, ms }` display names. |
 | `buildQuestions(ctx)` | Plan the session. `ctx` gives the unit's cards (already in the child's language), the child's settings, `questionCount` and a `random()` source. |
 | `assetsFor(q)` | The images and audio URLs one question needs. The engine preloads them all **before** question 1 (Performance). |
-| `promptFor(q)` | What the replay button and the engine say: `{ url, text }`. `text` is the text-to-speech fallback, and is shown in the prompt panel when the child's labels are on. |
-| `promptWord(q)` | *Optional.* The word in `text` to highlight on screen (e.g. `"papaya"` in "Find the papaya"). Leave it out and the prompt is shown without a highlight. |
+| `promptFor(q)` | What the replay button and the engine say: `{ url, text }`. `text` is the text-to-speech fallback; it is never shown, because it contains the answer. |
+| `answerFor(q)` | *Optional.* What is said after the right answer, e.g. the word: `{ url, text }`. |
 | `Component` | React component that renders **one** question. It receives `QuestionProps` (below). |
 | `score(results)` | A 0..1 summary for the session. |
 
@@ -41,11 +41,11 @@ questions are** and **how one question looks**.
 
 | Prop | Use |
 |---|---|
-| `question`, `settings` | The question and the child's sensory settings (labels on/off, choices, ...). |
+| `question`, `settings` | The question and the child's sensory settings (when to show the word, choices, ...). |
 | `playPrompt()`, `playPhrase(key)` | Speak the prompt again, or a shared phrase such as `"try_again"`. |
 | `msSincePrompt()` | Response time for the answer. |
-| `onStar(from?)` | Call when the child earns a star. Pass the tapped card element as `from` so the star floats from it to the "This session" counter (optional). |
-| `onAnswered(result)` | Call **once** when the question is finished. The engine saves it and moves on. |
+| `onStar(from?)` | Call when the child earns a star. Pass the tapped card element as `from` so the star floats from it to the row at the top (optional). |
+| `onAnswered(result)` | Call **once**, as soon as the answer is right. The engine saves it, says the word and shows **Next**. |
 
 `result` is `{ targetCardId, firstSelectedCardId, wrongTaps, responseMs }`. The server decides "first-try correct"
 from it (the first card tapped must be the target), so the Mastery Bridge works for every activity automatically.
@@ -74,17 +74,19 @@ The child hears a **sound** (e.g. a cat meowing) and taps the matching picture.
 3. **Render one question** in `SoundToPicture.tsx`. To get the same errorless behaviour, reuse the hook:
 
    ```tsx
-   import { CardTile } from '../../../../components/CardTile';
+   import { LearnCard } from '../../LearnCard';
    import { useErrorlessPrompt } from '../../useErrorlessPrompt';
    import type { QuestionProps } from '../../activityTypes';
 
    export function SoundToPicture(props: QuestionProps<SoundQuestion>) {
-     const { tap, cardState, cardMotion } = useErrorlessPrompt({ targetId: props.question.target.id, props });
+     const { state, tap, cardState, cardMotion, isCorrect } = useErrorlessPrompt({ targetId: props.question.target.id, props });
      return (
        <div className="grid grid-cols-3 gap-6">
-         {props.question.choices.map((card) => (
-           <CardTile key={card.id} card={card} showLabel={props.settings.labelsOn}
-                     state={cardState(card.id)} {...cardMotion(card.id)} onTap={() => tap(card.id)} />
+         {props.question.choices.map((card, i) => (
+           <LearnCard key={card.id} card={card} position={i + 1} showWord={props.settings.showWord ?? 'after'}
+                      state={cardState(card.id)} correct={isCorrect(card.id)}
+                      gone={state.phase === 'correct' && !isCorrect(card.id)}
+                      {...cardMotion(card.id)} onTap={() => tap(card.id)} />
          ))}
        </div>
      );
@@ -122,7 +124,7 @@ The child hears a **sound** (e.g. a cat meowing) and taps the matching picture.
 
 ## Rules for a calm activity
 
-- Use `CardTile` and `useCalmTap` (64 px targets, first-tap response, 300 ms repeat guard).
+- Use `LearnCard` and `useCalmTap` (64 px targets, first-tap response, 300 ms repeat guard).
 - Only the gentle animations in `theme.css` (`animate-calm-bounce`, `animate-calm-sway`, `animate-calm-appear`).
   They switch off automatically when the child's profile turns animations off.
 - No error sounds. Wrong answers lead to a hint, never to a failure screen.

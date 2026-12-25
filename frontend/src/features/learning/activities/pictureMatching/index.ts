@@ -16,12 +16,12 @@ const pictureMatching: ActivityPlugin<MatchingQuestion> = {
 
   assetsFor: (q) => ({
     images: q.choices.map((c) => c.imageUrl),
-    audio: [q.target.promptAudioUrl],
+    audio: [q.target.promptAudioUrl, q.target.wordAudioUrl],
   }),
 
   promptFor: (q) => ({ url: q.target.promptAudioUrl, text: q.target.promptText }),
 
-  promptWord: (q) => q.target.label,
+  answerFor: (q) => ({ url: q.target.wordAudioUrl, text: q.target.label }),
 
   Component: PictureMatching,
 

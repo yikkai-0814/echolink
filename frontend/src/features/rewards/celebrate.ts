@@ -1,17 +1,14 @@
 /**
- * The reward after a correct answer (the card's glow ring and check mark are
- * drawn by CardTile; this file moves the star):
- *
- *   one star floats from the tapped card to the "This session" counter,
- *   the counter does one small pop when it arrives and only then counts up.
+ * The reward after a correct answer: one star floats from the tapped card to
+ * its place in the row at the top (StarRow), which is filled in when it
+ * arrives and does one small pop.
  *
  * Calm by design: one star, one path, played once, under 800 ms in total
- * (STAR_FLIGHT_MS + COUNTER_POP_MS), well inside the pause before the next
- * question (SUCCESS_PAUSE_MS), so it never delays the session. No confetti,
- * flashing, spinning, shaking or looping.
+ * (STAR_FLIGHT_MS + COUNTER_POP_MS), and the child never has to wait for it.
+ * No confetti, flashing, spinning, shaking or looping.
  *
  * With animations off (the child's profile) or "reduce motion" (the device),
- * nothing moves: the counter updates at once. The Web Animations API is used,
+ * nothing moves: the star is filled in at once. The Web Animations API is used,
  * and it is not switched off by the CSS rules in theme.css, so this checks
  * the two settings itself.
  */
@@ -32,7 +29,7 @@ const STAR_SVG =
 interface Options {
   /** The tapped card (where the star starts). */
   from?: Element | null;
-  /** The "This session" counter (where it lands). */
+  /** The star's place in the row (where it lands). */
   to?: Element | null;
   motion?: boolean;
   /** Count the star (called once: on arrival, or at once without motion). */
@@ -45,7 +42,6 @@ export function celebrate({ from, to, motion = motionAllowed(), onCount }: Optio
     return;
   }
   const a = from.getBoundingClientRect();
-  // Land on the counter's own star icon, not over its number.
   const b = (to.querySelector('svg') ?? to).getBoundingClientRect();
   const size = Math.max(32, Math.min(64, a.width * 0.35));
   const star = document.createElement('div');

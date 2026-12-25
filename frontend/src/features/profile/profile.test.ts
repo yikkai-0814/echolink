@@ -6,7 +6,8 @@ const adam: ChildSettings = {
   volume: 0.3,
   maxVolume: 0.6,
   animationsOn: true,
-  matchingChoices: 3,
+  matchingChoices: 0,
+  showWord: 'after',
   boardGrid: '2x2',
   labelsOn: true,
   backgroundPictures: true,
@@ -37,7 +38,7 @@ describe('sensory settings form', () => {
   });
 
   it('drops fields that are not settings (the server would refuse them)', () => {
-    const fromServer = { ...adam, userId: 'x', teacherId: 'y' } as ChildSettings;
+    const fromServer = { ...adam, userId: 'x', teacherId: 'y', learnLevel: 2, numbersLevel: 1 } as ChildSettings;
     expect(Object.keys(pickSettings(fromServer)).sort()).toEqual(Object.keys(adam).sort());
   });
 

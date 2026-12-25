@@ -32,6 +32,7 @@ export function changedSettings(original: ChildSettings, edited: ChildSettings):
 /** The fields of ChildSettings, in the order the server stores them (drops anything else). */
 export function pickSettings(s: ChildSettings): ChildSettings {
   const { volume, maxVolume, animationsOn, matchingChoices, boardGrid, labelsOn, language, masteryThreshold } = s;
+  const showWord = s.showWord ?? 'after';
   const backgroundPictures = s.backgroundPictures !== false; // default on
-  return { volume, maxVolume, animationsOn, matchingChoices, boardGrid, labelsOn, backgroundPictures, language, masteryThreshold };
+  return { volume, maxVolume, animationsOn, matchingChoices, showWord, boardGrid, labelsOn, backgroundPictures, language, masteryThreshold };
 }

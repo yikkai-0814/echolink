@@ -74,7 +74,7 @@ export function SettingsForm({ student, onSaved }: { student: StudentDetail; onS
             />
           </Field>
           <Toggle label="Animations" hint="Off = no bounce, sway or fade anywhere." checked={edited.animationsOn} onChange={(v) => set('animationsOn', v)} />
-          <Toggle label="Text labels under pictures" checked={edited.labelsOn} onChange={(v) => set('labelsOn', v)} />
+          <Toggle label="Names under pictures (Talk)" checked={edited.labelsOn} onChange={(v) => set('labelsOn', v)} />
           <Toggle
             label="Background pictures"
             hint="Soft hills and clouds at the edges of the home screen. Off = plain background."
@@ -93,11 +93,23 @@ export function SettingsForm({ student, onSaved }: { student: StudentDetail; onS
         </div>
         <div className="space-y-5">
           <Segmented
-            label="Matching choices (Learn)"
+            label="Pictures to choose from (Learn)"
             value={edited.matchingChoices}
-            options={[2, 3, 4].map((n) => ({ value: n, label: `${n} cards` }))}
+            options={[0, 2, 3, 4].map((n) => ({ value: n, label: n === 0 ? 'Automatic' : String(n) }))}
             onChange={(v) => set('matchingChoices', v)}
           />
+          <p className="-mt-3 text-xs text-calm-muted">Automatic follows the child's Learn level.</p>
+          <Segmented
+            label="Show the word (Learn)"
+            value={edited.showWord ?? 'after'}
+            options={[
+              { value: 'after', label: 'After' },
+              { value: 'always', label: 'Always' },
+              { value: 'never', label: 'Never' },
+            ]}
+            onChange={(v) => set('showWord', v)}
+          />
+          <p className="-mt-3 text-xs text-calm-muted">After = only once the child has chosen the right picture.</p>
           <Segmented
             label="Board grid size (Talk)"
             value={edited.boardGrid}

@@ -39,16 +39,15 @@ Passwords are for local development only.
 1. On the tablet, tap **Adam**. The home screen greets him with his picture and star total (12). Only Fruit is
    under Learn ("Today: Fruit").
 2. Tap **Learn**. The scripted session:
-   - Task 1: *"Find the banana"* with orange, banana, grape. The word "banana" is highlighted in the prompt panel
-     (labels are on). Tap **orange** first: it sways gently, *"Let's try again"* plays, then the prompt repeats. Tap
-     **banana**: a soft chime, a soft glow ring and a check mark on the card, and a star floats from the card to
-     "This session", which counts it with a small pop (under a second, before the next question; with animations
-     off nothing moves and the counter just updates).
-   - Task 2 grape, task 3 **apple**, task 4 orange, task 5 papaya: tap the right card each time.
+   - Task 1: *"Find the banana"* with orange, banana, grape. The word is only heard, not shown. Tap
+     **orange** first: it sways gently, *"Let's try again"* plays, then the prompt repeats. Tap **banana**: a soft
+     chime, the other cards fade, and the card moves to the centre and turns over to show and say its word. A star
+     floats to the row at the top (with animations off nothing moves; the word just appears). Tap **Next**.
+   - Task 2 grape, task 3 **apple**, task 4 orange, task 5 papaya: tap the right card, then **Next** (**All done** after the last one).
    - *All done!* with Echo and 6 stars this session (5 answers + 1 for finishing). "All done" is said once.
 3. A second wrong tap on the same question fades the other cards and makes the correct one glow, so every question
    ends in success.
-4. **Replay** plays the prompt again at any time.
+4. The yellow **speaker** button plays the prompt again at any time.
 
 To leave a lesson early, **press and hold** the **Hold for home** button (top left, an outlined button with a house)
 until the ring around the icon fills (1.2 s); while holding, the label says *Keep holding…*. A tap does nothing on

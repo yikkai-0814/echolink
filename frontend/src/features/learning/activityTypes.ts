@@ -50,12 +50,15 @@ export interface QuestionProps<Q> {
   playPhrase(key: string): Promise<void>;
   /** Milliseconds since this question's prompt started (response time). */
   msSincePrompt(): number;
-  /** Call exactly once when the child has answered (after the reward). */
+  /**
+   * Call exactly once, as soon as the child has the right answer. The engine
+   * saves it, says the word and shows the Next button.
+   */
   onAnswered(result: QuestionResult): void;
   /**
    * Call when a star is earned. `from`: the tapped card, so the star can float
-   * from it to the "This session" counter (optional; without it the counter
-   * just counts up).
+   * from it to the row of stars at the top (optional; without it the star is just
+   * filled in).
    */
   onStar(from?: Element | null): void;
 }
@@ -67,12 +70,8 @@ export interface ActivityPlugin<Q = unknown> {
   buildQuestions(ctx: ActivityContext): Q[];
   assetsFor(question: Q): { images: string[]; audio: Array<string | null> };
   promptFor(question: Q): Clip;
-  /**
-   * Optional: the word in the prompt text to highlight on screen (e.g.
-   * "papaya" in "Find the papaya"). Shown only when the child's labels are
-   * on. Leave it out and the prompt is shown without a highlight.
-   */
-  promptWord?(question: Q): string;
+  /** Optional: said after the right answer, e.g. the word on the card. */
+  answerFor?(question: Q): Clip;
   Component: ComponentType<QuestionProps<Q>>;
   /** Session summary, 0..1 (first-try accuracy for picture matching). */
   score(results: QuestionResult[]): number;
