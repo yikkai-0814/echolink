@@ -36,6 +36,8 @@ import type { ActivityPlugin, QuestionProps, QuestionResult } from './activityTy
 
 /** Proposal: "Each session has a fixed number of questions (default 5)". */
 export const SESSION_LENGTH = 5;
+/** A bundle stored on the tablet before levels existed: play as before (similar pictures). */
+const LEVEL_BEFORE_LEVELS = 2;
 /** The word is said after the chime, while the card turns over. */
 const SAY_ANSWER_AFTER_MS = 650;
 
@@ -62,15 +64,19 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
   // later must not change the cards in the middle of a question.
   const [plan] = useState(() => {
     const { settings } = bundle;
-    const scripted = bundle.scriptedPlans.find((p) => p.unitId === unit.id) ?? null;
+    const level = settings.learnLevel ?? LEVEL_BEFORE_LEVELS;
+    // The demo script is for level 2; at level 1 it stays unused.
+    const scripted = level > 1 ? (bundle.scriptedPlans.find((p) => p.unitId === unit.id) ?? null) : null;
     const questions = activity.buildQuestions({
       cards: unit.cards,
+      otherCards: [...bundle.units.filter((u) => u.id !== unit.id).flatMap((u) => u.cards), ...(bundle.contrastCards ?? [])],
+      level,
       settings,
       questionCount: SESSION_LENGTH,
       scriptedPlan: scripted?.questions ?? null,
       random: Math.random,
     });
-    return { questions, settings, scriptedPlanId: scripted?.id ?? null };
+    return { questions, settings, level, scriptedPlanId: scripted?.id ?? null };
   });
   const { questions, settings } = plan;
   const lang = settings.language;
@@ -94,6 +100,8 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
 
   const sessionPayload = useCallback(
     (endedAt: string | null) => ({
+      area: 'learn',
+      level: plan.level,
       unitId: unit.id,
       activityId: activity.id,
       startedAt: startedAt.current,
@@ -101,7 +109,7 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
       questionCount: questions.length,
       scriptedPlanId: plan.scriptedPlanId,
     }),
-    [unit.id, activity.id, questions.length, plan.scriptedPlanId],
+    [unit.id, activity.id, questions.length, plan.level, plan.scriptedPlanId],
   );
 
   const begin = useCallback(() => {

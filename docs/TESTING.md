@@ -73,8 +73,8 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
 - **`features/learning/LearnCard.test.tsx`**: "Show the word". After: the word is nowhere on the page (text or accessible
   name) before the right answer, then only that word; Always; Never; long words fit the card.
 - **`services/serverReady.test.ts`**: what counts as "the server is waking up", and waiting until it is ready.
-- **`features/learning/activities/pictureMatching/pictureMatching.test.ts`**: question planning (2/3/4 choices, no
-  repeats in a row, scripted plan) and first-try scoring.
+- **`features/learning/activities/pictureMatching/pictureMatching.test.ts`**: question planning (levels 1 and 2,
+  automatic or 2/3/4 pictures, no repeats in a row, scripted plan) and first-try scoring.
 - **`features/mastery/masteryText.test.ts`**: the wording of the approval suggestion.
 - **`features/progress/classOverview.test.ts`**: dashboard figures (week starts Monday, pooled accuracy, daily trend,
   sessions per day, activity feed) and the Students table search and sort.

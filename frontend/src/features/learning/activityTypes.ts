@@ -23,6 +23,10 @@ import type { Clip } from '../../services/audioService';
 export interface ActivityContext {
   /** The unit's cards, already in the child's language. */
   cards: CardData[];
+  /** Cards from other units, for very different pictures at level 1. */
+  otherCards: CardData[];
+  /** The child's level in this area (1 = easiest). */
+  level: number;
   settings: ChildSettings;
   questionCount: number;
   /** Demo only: a fixed question order (null for normal, random sessions). */

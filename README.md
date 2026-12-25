@@ -67,7 +67,7 @@
 | Teacher | **Teacher / Admin login** → `teacher@echolink.test` | password: `<live teacher password>` | `teacher123` |
 | Admin | **Teacher / Admin login** → `admin@echolink.test` | password: `<live admin password>` | `admin123` |
 
-Adam is the child from Proposal Section 5 (low volume, 3 matching choices, 2 × 2 board, labels on, Fruit unit, two
+Adam is the child from Proposal Section 5 (low volume, Learn level 2 with 3 pictures, 2 × 2 board, names on, Fruit unit, two
 earlier Fruit sessions with "apple" right the first time). Siti uses Bahasa Melayu, a 2 × 3 board and animations off.
 Cikgu Aina (the teacher) teaches both.
 
@@ -99,8 +99,8 @@ Cikgu Aina (the teacher) teaches both.
    reaches their mastery threshold (80% by default), the word appears here. **Approve** puts the card on the child's Talk board; **Keep practising** leaves it in Learn.
 4. **Student progress:** **Students** → a child → *Progress*: accuracy per session and per word, hints, response
    time, sentences spoken. **Reports** prints a summary for every child.
-5. **Sensory settings:** the child's page → *Settings*: volume and its maximum, animations, labels, background
-   pictures, language, matching choices, board grid size, mastery threshold → **Save settings**.
+5. **Sensory settings:** the child's page → *Settings*: volume and its maximum, animations, names in Talk, background
+   pictures, language, pictures to choose from and when the word shows in Learn, board grid size, mastery threshold → **Save settings**.
 6. **Units:** on the same tab, tick the units the child practises → **Save units**.
 7. **A new card:** **Content library** → *New card*: **Take photo** or **Choose from device** (or drag a photo onto
    the box), type the name, pick the folder and unit, **Record** the word and the learning prompt in your own voice
@@ -129,7 +129,7 @@ from fresh demo data (see the tips below).
 
 | Step | What to do |
 |---|---|
-| **1. Configuration** | Teacher: **Students** → **Adam** → *Settings*. Show low volume, 3 matching choices, 2 × 2 board, labels on, Fruit assigned (change one to show it saves). |
+| **1. Configuration** | Teacher: **Students** → **Adam** → *Settings*. Show low volume, Automatic pictures (3 at level 2), 2 × 2 board, names on, Fruit assigned (change one to show it saves). |
 | **2. Child login** | Tablet: tap **Adam**. Only Fruit is under Learn, and only his own board is under Talk. |
 | **3. Practice** | **Learn** → *"Find the banana"*: tap orange (it sways, *"Let's try again"*), then banana. Then grape, **apple**, orange, papaya, each right the first time (glow, check mark, star). |
 | **4. Mastery Bridge** | *All done!* (4 of 5 first time). Teacher dashboard: **apple**, *"3 of 3 first try"* → **Approve**. |

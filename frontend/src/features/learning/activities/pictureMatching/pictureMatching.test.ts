@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CardData, ChildSettings } from '../../../../services/childBundle';
 import type { ActivityContext } from '../../activityTypes';
-import { planMatchingQuestions } from './planQuestions';
+import { pictureCount, planMatchingQuestions } from './planQuestions';
 import { firstTryAccuracy } from './scoring';
 import pictureMatching from './index';
 
@@ -20,7 +20,9 @@ const card = (key: string): CardData => ({
 
 const FRUIT = ['apple', 'banana', 'orange', 'grape', 'mango', 'pear', 'watermelon', 'pineapple', 'papaya'].map(card);
 
-const settings = { matchingChoices: 3 } as ChildSettings;
+const DRINKS = ['water', 'milk', 'orange-juice', 'tea'].map(card);
+
+const settings = { matchingChoices: 0 } as ChildSettings;
 
 /** Small deterministic random source. */
 function seeded(seed: number) {
@@ -32,6 +34,8 @@ function seeded(seed: number) {
 
 const ctx = (over: Partial<ActivityContext> = {}): ActivityContext => ({
   cards: FRUIT,
+  otherCards: DRINKS,
+  level: 2,
   settings,
   questionCount: 5,
   scriptedPlan: null,
@@ -75,6 +79,51 @@ describe('picture matching plan', () => {
     const assets = pictureMatching.assetsFor(q);
     expect(assets.images).toEqual(q.choices.map((c) => c.imageUrl));
     expect(assets.audio).toEqual([q.target.promptAudioUrl, q.target.wordAudioUrl]);
+  });
+});
+
+describe('Learn levels', () => {
+  const isFruit = (c: CardData) => FRUIT.some((f) => f.id === c.id);
+  const many = (over: Partial<ActivityContext>) => planMatchingQuestions(ctx({ questionCount: 200, ...over }));
+
+  it('level 1: two very different pictures, the word asked for is always from the unit', () => {
+    for (const q of many({ level: 1 })) {
+      expect(q.choices).toHaveLength(2);
+      expect(isFruit(q.target)).toBe(true);
+      expect(q.choices.filter(isFruit)).toEqual([q.target]);
+    }
+  });
+
+  it('level 1: never an orange next to orange juice', () => {
+    const oranges = many({ level: 1 }).filter((q) => q.target.key === 'orange');
+    expect(oranges.length).toBeGreaterThan(0);
+    for (const q of oranges) expect(q.choices.map((c) => c.key)).not.toContain('orange-juice');
+  });
+
+  it('level 1 with no other unit (an older stored bundle): two pictures from the same unit', () => {
+    for (const q of many({ level: 1, otherCards: [] })) {
+      expect(new Set(q.choices.map((c) => c.id)).size).toBe(2);
+      expect(q.choices.every(isFruit)).toBe(true);
+    }
+  });
+
+  it('level 2: three similar pictures from the same unit', () => {
+    for (const q of many({ level: 2 })) {
+      expect(q.choices).toHaveLength(3);
+      expect(q.choices.every(isFruit)).toBe(true);
+    }
+  });
+
+  it('the number of pictures: automatic follows the level, the teacher’s number wins', () => {
+    expect([1, 2].map((level) => pictureCount(0, level))).toEqual([2, 3]);
+    for (const n of [2, 3, 4]) expect([pictureCount(n, 1), pictureCount(n, 2)]).toEqual([n, n]);
+    for (const q of many({ level: 1, settings: { matchingChoices: 4 } as ChildSettings })) expect(new Set(q.choices.map((c) => c.id)).size).toBe(4);
+  });
+
+  it('level 1 does not follow the scripted demo plan (it is for level 2)', () => {
+    const scriptedPlan = [{ targetKey: 'banana', choiceKeys: ['orange', 'banana', 'grape'] }];
+    expect(planMatchingQuestions(ctx({ level: 1, scriptedPlan }))).toHaveLength(5);
+    expect(planMatchingQuestions(ctx({ level: 2, scriptedPlan }))).toHaveLength(1);
   });
 });
 

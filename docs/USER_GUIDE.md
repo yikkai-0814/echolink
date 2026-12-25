@@ -27,10 +27,10 @@ keeps both logged in).
 | Teacher | `teacher@echolink.test` / `teacher123` (Cikgu Aina, teaches Adam and Siti) |
 | Admin | `admin@echolink.test` / `admin123` |
 
-- **Adam** is the child from Proposal Section 5: low volume, 3 matching choices, 2×2 board, labels on, the Fruit unit,
+- **Adam** is the child from Proposal Section 5: low volume, Learn level 2 (3 pictures), 2×2 board, names on, the Fruit unit,
   and two earlier 5-question Fruit sessions in which he got "apple" right on the first try. His next Fruit session is
   scripted (`DEMO_MODE=true`), so the demo is repeatable.
-- **Siti** speaks Bahasa Melayu, has a 2×3 board, 2 matching choices and animations off.
+- **Siti** speaks Bahasa Melayu, has a 2×3 board, Learn level 1 (2 pictures) and animations off.
 
 Passwords are for local development only.
 
@@ -55,6 +55,13 @@ purpose, so a child can't leave by accident; it only shows a "Hold to go home" h
 of the home screen) works the same way. On a phone both show only their icon; the hint still names them.
 
 The scripted plan is used once. To repeat the demo, run `npm run db:reset` (or `npm run db:seed -w backend`).
+
+### Learn levels
+
+- **Level 1**: two very different pictures. The other picture comes from another unit (a banana and a glass of milk).
+- **Level 2**: three similar pictures from the same unit.
+
+If the teacher sets *Pictures to choose from* to 2, 3 or 4, that number is used at every level.
 
 ## Teacher: Mastery Bridge (step 4)
 
@@ -88,8 +95,8 @@ Click **Students**, then **Adam**. His page has a profile header and three tabs:
   sentences spoken), a first-try accuracy chart per session with the mastery threshold, accuracy per word and per
   unit, recent sessions, and board use (most-used cards and the sentence log). Choose the last 7 days, 30 days or all
   time. "–" means no data yet, not 0%.
-- **Settings**: volume and maximum volume, animations, labels, background pictures, language, matching choices, board
-  grid size, mastery threshold, and which units the child practises. Adam's seed values are already the Section 5
+- **Settings**: volume and maximum volume, animations, names under pictures in Talk, background pictures, language,
+  pictures to choose from (*Automatic* follows the Learn level), when Learn shows the word, board grid size, mastery threshold, and which units the child practises. Adam's seed values are already the Section 5
   ones, so for the demo change one (e.g. 2×2 → 3×3), save, and show it on the tablet. The tablet picks changes up when
   it next shows the home screen or opens the board.
 - **Board**: the cards on the child's board in board order, **Remove**, and **Add a card directly** (for example a

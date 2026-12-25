@@ -36,6 +36,9 @@ export interface ChildSettings {
   /** Missing in bundles stored before it existed = 'after'. */
   showWord?: ShowWord;
   boardGrid: '2x2' | '2x3' | '3x3';
+  /** Set by the teacher only. Missing in bundles stored before levels existed. */
+  learnLevel?: number;
+  numbersLevel?: number;
   /** Names under the pictures in Talk. */
   labelsOn: boolean;
   /** Calm hills and clouds on the home screen. Missing in bundles stored before it existed = on. */
@@ -67,6 +70,8 @@ export interface ChildBundle {
   starTotal?: number;
   settings: ChildSettings;
   units: UnitData[];
+  /** Pictures from units the child does not have, only shown as the other picture at Learn level 1. */
+  contrastCards?: CardData[];
   coreCards: CardData[];
   boardCards: CardData[];
   folders: Array<{ id: string; key: string; name: string }>;
@@ -114,6 +119,7 @@ export function bundleMediaUrls(b: ChildBundle): string[] {
   const urls = [
     b.student.avatarUrl,
     ...cards.flatMap((c) => [c.imageUrl, c.wordAudioUrl, c.promptAudioUrl]),
+    ...(b.contrastCards ?? []).map((c) => c.imageUrl), // never spoken
     ...Object.values(b.phrases).map((p) => p.audioUrl),
   ];
   return [...new Set(urls.filter((u): u is string => !!u))];
