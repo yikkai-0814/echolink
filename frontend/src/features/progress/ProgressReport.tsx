@@ -106,7 +106,8 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
         title="Accuracy per word"
         description={
           <>
-            First-try accuracy: answers right on the first tap (answers after a hint don't count). The dark tick marks {studentName}'s mastery
+            First-try accuracy: answers right on the first tap (answers after a hint don't count). Level 1 answers are
+            included here, but they never suggest a word for the board. The dark tick marks {studentName}'s mastery
             threshold ({pct(threshold)}). Hover a bar for details.
           </>
         }

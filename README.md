@@ -96,7 +96,7 @@ Cikgu Aina (the teacher) teaches both.
 1. **Log in:** on the picture login screen tap **Teacher / Admin login**.
 2. **Dashboard:** this week's figures, accuracy and sessions charts, and recent activity.
 3. **Approval queue** (on the dashboard): when a child's first-try accuracy for a word over its last 3 sessions
-   reaches their mastery threshold (80% by default), the word appears here. **Approve** puts the card on the child's Talk board; **Keep practising** leaves it in Learn.
+   reaches their mastery threshold (80% by default) at Learn level 2, the word appears here. **Approve** puts the card on the child's Talk board; **Keep practising** leaves it in Learn.
 4. **Student progress:** **Students** → a child → *Progress*: accuracy per session and per word, hints, response
    time, sentences spoken. **Reports** prints a summary for every child.
 5. **Sensory settings:** the child's page → *Settings*: volume and its maximum, animations, names in Talk, background

@@ -26,7 +26,7 @@ type Answer = [target: string, firstSelected: string, wrongTaps: number];
 type Rec = { id: string; type: string; payload: Record<string, unknown> };
 
 /** A whole session as sync records: the session, then one record per answer. */
-function sessionBatch(unitKey: string, answers: Answer[], opts: { finished: boolean; startedAt?: Date }): Rec[] {
+function sessionBatch(unitKey: string, answers: Answer[], opts: { finished: boolean; startedAt?: Date; level?: number }): Rec[] {
   const id = randomUUID();
   const startedAt = (opts.startedAt ?? new Date()).toISOString();
   return [
@@ -39,6 +39,7 @@ function sessionBatch(unitKey: string, answers: Answer[], opts: { finished: bool
         startedAt,
         endedAt: opts.finished ? new Date().toISOString() : null,
         questionCount: answers.length,
+        ...(opts.level && { area: 'learn', level: opts.level }),
       },
     },
     ...answers.map(([target, firstSelected, wrongTaps]) => ({
@@ -184,6 +185,52 @@ describe('"Not yet" (reject)', () => {
   it('suggests it again after a new session that still meets the rule', async () => {
     await sync(siti.token, teaSession(new Date(Date.now() + 1000)));
     expect((await pendingFor(siti.id)).map((s) => s.card.key)).toEqual(['tea']);
+  });
+});
+
+describe('Learn level 1 answers and word mastery', () => {
+  const play = (level: number, day: number, answers: Answer[]) =>
+    sync(siti.token, sessionBatch('drinks', answers, { finished: true, startedAt: daysAgo(day), level }));
+  const suggested = async () => (await pendingFor(siti.id)).map((s) => s.card.key);
+
+  it('are saved, scored and reported, but never suggest a word', async () => {
+    // Five perfect sessions, each also asking for a picture from a unit Siti does not have.
+    const answers: Answer[] = [['hot-chocolate', 'hot-chocolate', 0], ['mango', 'mango', 0]];
+    for (const day of [9, 8, 7, 6, 5]) expect((await play(1, day, answers)).body.rejected).toEqual([]);
+    expect(await suggested()).not.toContain('hot-chocolate');
+    expect(await suggested()).not.toContain('mango');
+
+    // The other-unit answer counts for the session (the level 1 score).
+    const sessions = await prisma.learningSession.findMany({ where: { studentId: siti.id, level: 1, attempts: { some: { targetCardId: card.mango } } } });
+    expect(sessions.map((s) => s.firstTryCorrect)).toEqual([2, 2, 2, 2, 2]);
+
+    const report = await request(app).get(`/api/students/${siti.id}/progress`).set(bearer(teacher));
+    const word = (label: string) => report.body.words.find((w: { label: string }) => w.label === label);
+    expect(word('hot chocolate')).toMatchObject({ answers: 5, firstTryCorrect: 5, pendingSuggestion: false });
+    expect(word('mango')).toMatchObject({ answers: 5, firstTryCorrect: 5, unitName: 'Fruit', pendingSuggestion: false });
+  });
+
+  it('do not fill the gap: two level 2 sessions are still not enough, the third is', async () => {
+    await play(2, 4, [['hot-chocolate', 'hot-chocolate', 0]]);
+    await play(2, 3, [['hot-chocolate', 'hot-chocolate', 0]]);
+    expect(await suggested()).not.toContain('hot-chocolate');
+    await play(2, 2, [['hot-chocolate', 'hot-chocolate', 0]]);
+    const s = (await pendingFor(siti.id)).find((x) => x.card.key === 'hot-chocolate')!;
+    expect(JSON.parse(s.evidence)).toMatchObject({ answers: 3, firstTryCorrect: 3 }); // level 2 answers only
+  });
+
+  it('do not spoil it either: level 1 mistakes are left out', async () => {
+    for (const day of [9, 8, 7]) await play(2, day, [['lime-juice', 'lime-juice', 0]]);
+    await prisma.masterySuggestion.deleteMany({ where: { studentId: siti.id, cardId: card['lime-juice'] } });
+    await play(1, 1, [['lime-juice', 'apple', 1]]);
+    expect(await suggested()).toContain('lime-juice');
+  });
+
+  it('a teacher can still add the word to Talk directly', async () => {
+    const res = await request(app).post(`/api/students/${siti.id}/board-cards`).set(bearer(teacher)).send({ cardId: card.mango });
+    expect(res.status).toBeLessThan(300);
+    const bundle = await request(app).get('/api/me/bundle').set(bearer(siti.token));
+    expect(bundle.body.boardCards.map((c: { key: string }) => c.key)).toContain('mango');
   });
 });
 

@@ -122,7 +122,7 @@ export function SettingsForm({ student, onSaved }: { student: StudentDetail; onS
           </p>
           <Field
             label={`Mastery threshold: ${toPercent(edited.masteryThreshold)}%`}
-            hint="A word is suggested for the board when first-try accuracy over its last 3 sessions reaches this."
+            hint="A word is suggested for the board when first-try accuracy over its last 3 sessions at level 2 or higher reaches this."
           >
             <input
               type="range"

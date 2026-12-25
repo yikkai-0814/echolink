@@ -119,8 +119,9 @@ export function buildProgressReport(input: ReportInput) {
   });
   words.sort((a, b) => a.unitName.localeCompare(b.unitName) || a.label.localeCompare(b.label));
 
+  // By the unit of the word asked: a level 1 session also asks for a few words from other units.
   const sessionUnit = new Map(sessions.map((s) => [s.id, s.unitId]));
-  const units = [...groupBy(attempts, (a) => sessionUnit.get(a.sessionId) ?? 'unknown')]
+  const units = [...groupBy(attempts, (a) => cards.get(a.targetCardId)?.unitId ?? sessionUnit.get(a.sessionId) ?? 'unknown')]
     .map(([unitId, list]) => ({ unitId, name: unitName(unitId), ...tally(list) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 

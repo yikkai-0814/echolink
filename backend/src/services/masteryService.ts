@@ -13,6 +13,7 @@
 import { prisma } from '../db';
 import type { AuthUser } from '../models/roles';
 import { HttpError } from '../middleware/errorHandler';
+import { MASTERY_FROM_LEVEL } from './levelRules';
 import { evaluateCard, type MasteryEvidence } from './masteryRule';
 
 /**
@@ -41,7 +42,10 @@ export async function evaluateMastery(studentId: string, cardIds: string[]): Pro
       select: { cardId: true, status: true, decidedAt: true },
     }),
     prisma.attempt.findMany({
-      where: { targetCardId: { in: cardIds }, session: { studentId } },
+      where: {
+        targetCardId: { in: cardIds },
+        session: { studentId, OR: [{ level: null }, { level: { gte: MASTERY_FROM_LEVEL } }] },
+      },
       select: { targetCardId: true, firstTryCorrect: true, session: { select: { id: true, startedAt: true } } },
     }),
   ]);
