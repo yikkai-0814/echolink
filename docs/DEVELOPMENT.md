@@ -68,22 +68,21 @@ no Malay voice, so the browser reads Malay text with an English voice.
 
 All 22 built-in cards are shown with EchoLink's own pictures (`backend/media/pictures/`). The database keeps the
 address each card was seeded with, and `backend/src/services/builtInPictures.ts` exchanges it when a card is sent to
-the app.
+the app. The old address itself also returns the new picture, for an older app version saved on a tablet.
 
-The seeded files in `backend/media/images/` are **ARASAAC** pictograms (21 of the 22). They are no longer shown on
-up-to-date tablets, but they are still in the repository, so the credit stays. The pictograms are the property of the
+The earlier card pictures are **ARASAAC** pictograms (21 files). They are kept in `backend/arasaac/`, which the server
+never hands out, so the app no longer shows them or their credit line. They are still in the repository, so the credit
+stays here and in the README. If one is ever shown again, its credit must go back in the app. The pictograms are the property of the
 Government of Aragón and were created by Sergio Palao for ARASAAC (https://arasaac.org), distributed under
 **CC BY-NC-SA 4.0** (Attribution, NonCommercial, ShareAlike).
 
-- **In the app:** a credit line on the picture-login screen and in the staff portal footer
-  (`frontend/src/components/SymbolCredit.tsx`), kept off the child's learning and board screens.
-- **In the data:** every card stores its source in `Card.imageCredit` (e.g. `ARASAAC #2462 (Sergio Palao, Gobierno de
+- **In the data:** every seeded card still stores its original source in `Card.imageCredit` (e.g. `ARASAAC #2462 (Sergio Palao, Gobierno de
   Aragón, CC BY-NC-SA 4.0)`). Pictogram ids are pinned in `cards.json` (`symbol` field);
-  `backend/media/images/LICENSE-ARASAAC.txt` holds the full notice.
+  `backend/arasaac/LICENSE-ARASAAC.txt` holds the full notice.
 - **Scope:** used unmodified, for non-commercial use: fine for this university prototype. A commercial deployment would
   need other symbols, for example Mulberry Symbols (CC BY-SA 2.0 UK) or the school's own photos.
-- **Exception:** *soy milk* has no matching pictogram, so it keeps an EchoLink placeholder (`soy-milk.svg`).
-- **The "More" card** uses ARASAAC #5508, the general "more" (a big group next to a small one), instead of the earlier
+- **Exception:** *soy milk* has no matching pictogram, so its earlier picture was an EchoLink placeholder (`soy-milk.svg`).
+- **The "More" card** used ARASAAC #5508, the general "more" (a big group next to a small one), instead of the earlier
   spoon-and-bowl picture, which read as "more food".
 
 ## Changing the database schema

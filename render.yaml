@@ -1,6 +1,6 @@
 # Render Blueprint: one free web service runs everything on one HTTPS origin.
 #   /api/*    REST API (Express)
-#   /media/*  seeded pictograms and audio (static, in the repo)
+#   /media/*  built-in pictures and audio (static, in the repo)
 #   /*        the built PWA (frontend/dist), served by the same Express app
 # Database: Neon PostgreSQL. Uploads: Cloudinary. See docs/DEPLOYMENT.md.
 #

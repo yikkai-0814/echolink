@@ -1,9 +1,9 @@
 /** The new built-in pictures: the same one everywhere, and never in place of a teacher's own. */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { backendRoot } from '../src/config';
+import { backendRoot, config } from '../src/config';
 import { prisma } from '../src/db';
 import { pictureUrl } from '../src/services/builtInPictures';
 import { app, bearer, childToken, teacherToken } from './helpers';
@@ -61,6 +61,44 @@ describe('built-in pictures', () => {
     expect(stored.imageUrl).toBe('/media/images/apple.png');
     const bundle = await get('/api/me/bundle', adam.token);
     expect(bundle.units[0].cards.find((c: Shown) => c.key === 'apple').id).toBe(stored.id);
+  });
+
+  describe('old ARASAAC files', () => {
+    const arasaac = join(backendRoot, 'arasaac');
+    const oldFiles = readdirSync(arasaac);
+    const oldPictures = oldFiles.filter((f) => f.endsWith('.png'));
+    const get = (url: string) => request(app).get(url).buffer(true).parse((res, done) => {
+      const parts: Buffer[] = [];
+      res.on('data', (d: Buffer) => parts.push(d)).on('end', () => done(null, Buffer.concat(parts)));
+    });
+
+    it('an app version saved before the change still gets a picture at every old address: the new one', async () => {
+      expect(oldPictures).toHaveLength(21);
+      for (const file of [...oldPictures, 'core-more.png', 'soy-milk.svg']) {
+        const url = pictureUrl(`/media/images/${file}`);
+        expect(url, file).toMatch(/^\/media\/pictures\/.+\.svg$/);
+        const res = await get(`/media/images/${file}`);
+        expect(res.status, file).toBe(200);
+        expect(res.headers['content-type'], file).toMatch(/image\/svg/);
+        expect(readFileSync(join(backendRoot, url)).equals(res.body), file).toBe(true);
+      }
+    });
+
+    it('none is in a folder the server or the website hands out', () => {
+      const old = new Set(oldFiles.map((f) => readFileSync(join(arasaac, f)).toString('base64')));
+      const served = [config.mediaDir, join(backendRoot, '..', 'frontend', 'public')].flatMap((dir) =>
+        readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)),
+      );
+      expect(served.length).toBeGreaterThan(50);
+      expect(served.filter((f) => old.has(readFileSync(f).toString('base64')))).toEqual([]);
+    });
+
+    it('cannot be reached by another spelling of the address', async () => {
+      for (const url of ['/media/images/LICENSE-ARASAAC.txt', '/media/images/APPLE.PNG', '/media//images/apple.png', '/media/images//apple.png', '/media/x/../images/apple.png', '/media/images/..%2F..%2Farasaac%2Fapple.png', '/media/..%2Farasaac/apple.png', '/arasaac/apple.png', '/media/images/constructor']) {
+        const res = await get(url);
+        expect(res.status === 200 && !/svg/.test(res.headers['content-type']), url).toBe(false);
+      }
+    });
   });
 
   it('are served as pictures', async () => {

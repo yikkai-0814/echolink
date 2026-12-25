@@ -1,5 +1,5 @@
 {
-  "_comment": "Cards are data. `symbol` pins an open-licensed AAC pictogram (ARASAAC id); `npm run assets:symbols -w backend` downloads it to backend/media/images/<image>. Cards without a symbol use a generated placeholder (`emoji` is only used by that placeholder generator). To use a REAL PHOTO instead, put it in backend/media/images/, set `image` to its file name, remove `symbol`, and re-seed.",
+  "_comment": "Cards are data. `symbol` pins an open-licensed AAC pictogram (ARASAAC id); `npm run assets:symbols -w backend` downloads it to backend/arasaac/<image> (not served; see src/services/builtInPictures.ts). Cards without a symbol use a generated placeholder (`emoji` is only used by that placeholder generator). To use a REAL PHOTO instead, put it in backend/media/images/, set `image` to its file name, remove `symbol`, and re-seed.",
   "core": [
     { "key": "core-i-want", "labelEn": "I want", "labelMs": "Saya mahu", "coreOrder": 1, "image": "core-i-want.png", "symbol": { "source": "arasaac", "id": 5441 } },
     { "key": "core-help", "labelEn": "Help", "labelMs": "Tolong", "coreOrder": 2, "image": "core-help.png", "symbol": { "source": "arasaac", "id": 32648 } },

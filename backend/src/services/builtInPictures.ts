@@ -12,6 +12,10 @@
  * - tablets get the new pictures even with old ones saved: the service worker
  *   keeps a picture by its address, and the address is new
  *
+ * The old address itself also returns the new picture (app.ts), for an app
+ * version saved on a tablet before this change. The old ARASAAC files are in
+ * backend/arasaac/, which is never served.
+ *
  * An address that is not listed here is shown as it is.
  */
 const NEW_PICTURE: Record<string, string> = {
@@ -36,12 +40,14 @@ const NEW_PICTURE: Record<string, string> = {
   'core-help.png': 'help',
   'core-toilet.png': 'toilet',
   'core-more-5508.png': 'more',
+  'core-more.png': 'more', // the address before 5508
   'core-stop.png': 'stop',
 };
 const SEEDED = '/media/images/';
 
 /** The picture to show for a card's stored address. */
 export function pictureUrl(stored: string): string {
-  const name = stored.startsWith(SEEDED) ? NEW_PICTURE[stored.slice(SEEDED.length)] : undefined;
+  const file = stored.startsWith(SEEDED) ? stored.slice(SEEDED.length) : '';
+  const name = Object.hasOwn(NEW_PICTURE, file) && NEW_PICTURE[file];
   return name ? `/media/pictures/${name}.svg` : stored;
 }

@@ -423,10 +423,10 @@ The full layout with every module is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE
 - **Pictures:** the built-in cards, profile animals and home tiles use EchoLink's own picture set
   (`backend/media/pictures/`).
 - **Pictograms:** the earlier card pictures, still in the repository and in older screenshots, are **ARASAAC**
-  pictograms. *The pictographic symbols used are the property of the
+  pictograms (`backend/arasaac/`, not used by the app). *The pictographic symbols used are the property of the
   Government of Aragón and have been created by Sergio Palao for ARASAAC (https://arasaac.org), which distributes them
   under a Creative Commons licence [BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).* Used
-  unmodified and non-commercially; the credit is shown in the app and stored with every card. Details:
+  unmodified and non-commercially; the source is stored with every card. Details:
   [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#symbols-and-licences).
 - **Fonts:** [Nunito](https://fonts.google.com/specimen/Nunito) and [Inter](https://fonts.google.com/specimen/Inter),
   both under the SIL Open Font License 1.1, self-hosted through Fontsource. The banner text is drawn from Nunito.

@@ -17,4 +17,5 @@ Non-commercial use only. EchoLink is a university prototype. A commercial
 deployment would need different symbols (e.g. Mulberry Symbols, CC BY-SA)
 or the school's own photos.
 
-soy-milk.svg is an EchoLink placeholder (no matching pictogram), not ARASAAC.
+These files are kept for the record. The app no longer shows them, and the
+server does not hand them out.

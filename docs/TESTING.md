@@ -26,7 +26,8 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
   at 80% but passes at 60%; only the last 3 sessions count; answers after a hint are not first-try correct; a card asked
   twice in one session counts twice.
 - **`builtInPictures.test.ts`**: EchoLink's own pictures: the same one for a word in Learn, Talk, the content library, the
-  board editor and reports; never in place of a teacher's photo; card ids and stored addresses unchanged.
+  board editor and reports; never in place of a teacher's photo; card ids and stored addresses unchanged;
+  every old ARASAAC address returns the new picture and no ARASAAC file can be reached.
 - **`mastery.test.ts`**: the Mastery Bridge through the API, replaying Section 5 steps 3–5. No suggestion while the
   session is running, exactly one (apple) when it ends, none twice on re-sync; another teacher can't see or approve it
   (404); approving puts apple on the board after the existing cards; deciding twice gets 409; "Keep practising"

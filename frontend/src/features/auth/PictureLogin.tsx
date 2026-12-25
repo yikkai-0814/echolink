@@ -17,7 +17,6 @@ import { SLOW_MS, isConnectionProblem } from '../../services/serverReady';
 import { useCalmTap } from '../../components/useCalmTap';
 import { useAuth } from '../../app/AuthProvider';
 import { homeFor } from '../../app/RequireRole';
-import { SymbolCredit } from '../../components/SymbolCredit';
 import { ChildAvatar } from '../../components/ChildAvatar';
 import { LockIcon } from '../../components/icons';
 import { MeadowScene } from '../../components/MeadowScene';
@@ -103,8 +102,7 @@ export function PictureLogin() {
       </main>
 
       {/* For adults, at the bottom. */}
-      <div className="mt-auto flex w-full items-end justify-between gap-4">
-        <SymbolCredit className="max-w-md rounded-lg bg-[#fffdf8]/85 px-3 py-1.5" />
+      <div className="mt-auto flex w-full justify-end">
         <Link
           to="/staff/login"
           data-adult-link

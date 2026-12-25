@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import express, { type Response } from 'express';
 import cors from 'cors';
 import { config } from './config';
+import { pictureUrl } from './services/builtInPictures';
 import { apiRouter } from './routes';
 import { errorHandler } from './middleware/errorHandler';
 
@@ -42,6 +43,13 @@ export function createApp({ serveFrontend: withFrontend = config.serveFrontend, 
   // a separate folder; with STORAGE=cloudinary they live in Cloudinary instead.
   // Only files whose type was checked on upload (mediaStore.ts) end up there.
   app.use('/media/uploads', express.static(config.uploadsDir, { fallthrough: false }));
+  // An old built-in picture address gives the new picture (builtInPictures.ts).
+  app.get('/media/images/:file', (req, res, next) => {
+    const old = `/media/images/${req.params.file}`;
+    const url = pictureUrl(old);
+    if (url === old) return next();
+    res.sendFile(url.slice('/media/'.length), { root: config.mediaDir });
+  });
   app.use('/media', express.static(config.mediaDir, { fallthrough: false }));
 
   app.use('/api', apiRouter);

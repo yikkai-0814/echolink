@@ -8,7 +8,7 @@
  * the attribution that must stay with the app.
  *
  * Safety: downloads go into a fresh temporary folder first. Each file is only
- * copied into backend/media/images/ if it really is a PNG (checked by its
+ * copied into backend/arasaac/ (never served) if it really is a PNG (checked by its
  * signature) and is a sensible size. Nothing downloaded is ever executed.
  * The PNGs are committed, so teammates don't need to run this.
  */
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cardsFile = join(here, '..', 'prisma', 'seed-data', 'cards.json');
-const imagesDir = join(here, '..', 'media', 'images');
+const imagesDir = join(here, '..', 'arasaac');
 
 type Card = { key: string; image?: string; symbol?: { source: string; id: number } };
 const cards = JSON.parse(readFileSync(cardsFile, 'utf8')) as { core: Card[]; units: Record<string, Card[]> };
@@ -50,4 +50,4 @@ try {
 } finally {
   rmSync(downloadDir, { recursive: true, force: true });
 }
-console.log(`Downloaded ${ok} ARASAAC pictograms into backend/media/images/.`);
+console.log(`Downloaded ${ok} ARASAAC pictograms into backend/arasaac/.`);

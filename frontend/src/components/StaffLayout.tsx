@@ -27,7 +27,6 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../app/AuthProvider';
 import { useStaffZoom } from '../app/viewportZoom';
-import { SymbolCredit } from './SymbolCredit';
 import { Logo } from './Logo';
 import { AdminIcon, CloseIcon, DashboardIcon, LibraryIcon, LogoutIcon, MenuIcon, ReportsIcon, StudentsIcon } from './icons';
 import { applyUpdateAtSafePoint, isUpdateWaiting, subscribeUpdate } from '../services/pwa';
@@ -102,9 +101,8 @@ export function StaffLayout({ title, subtitle, actions, children }: Props) {
             </button>
           </p>
         )}
-        {/* At least a screen tall, so the footer starts below the fold and loading content never pushes it around. */}
-        <main className="mx-auto min-h-dvh w-full max-w-7xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-4 sm:px-6 sm:py-6">{children}</main>
-        <SymbolCredit className="no-print px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center" />
+        {/* At least a screen tall, so the page keeps its height while content loads. */}
+        <main className="mx-auto min-h-dvh w-full max-w-7xl flex-1 px-[max(1rem,env(safe-area-inset-left))] pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">{children}</main>
       </div>
 
       {menuOpen && (
