@@ -77,7 +77,7 @@ export function SettingsForm({ student, onSaved }: { student: StudentDetail; onS
           <Toggle label="Names under pictures (Talk)" checked={edited.labelsOn} onChange={(v) => set('labelsOn', v)} />
           <Toggle
             label="Background pictures"
-            hint="Soft hills and clouds at the edges of the home screen. Off = plain background."
+            hint="The meadow behind Home and All done. Off = plain background."
             checked={edited.backgroundPictures !== false}
             onChange={(v) => set('backgroundPictures', v)}
           />

@@ -1,6 +1,8 @@
 /**
- * The calm full-screen meadow behind the picture login and "Waking up":
- * sky, soft sun, three hills and a few plants. Decoration only, and still.
+ * The calm full-screen meadow behind the picture login, "Waking up", the
+ * child's home and (`garden`: higher hills, more plants) "All done": sky, soft
+ * sun, three hills and a few plants. Decoration only, and still.
+ * The child's "Background pictures" setting hides it on home and "All done".
  * It is anchored to the bottom and cropped at the sides on narrow screens.
  */
 const PETALS = [0, 45, 90, 135, 180, 225, 270, 315];
@@ -25,9 +27,9 @@ const Grass = ({ x, y }: { x: number; y: number }) => (
   <path transform={`translate(${x} ${y})`} d="M0 0q-3-20-14-30M4 0q0-24 2-38M8 0q4-18 16-26" fill="none" stroke="#8FAF8A" strokeWidth="3" strokeLinecap="round" />
 );
 
-function Bush({ x, y }: { x: number; y: number }) {
+function Bush({ x, y, size = 0.8 }: { x: number; y: number; size?: number }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(0.8)`}>
+    <g transform={`translate(${x} ${y}) scale(${size})`}>
       <ellipse cx="-26" cy="-20" rx="30" ry="22" fill="#86A884" />
       <ellipse cx="26" cy="-20" rx="32" ry="22" fill="#7E9F7D" />
       <ellipse cy="-32" rx="34" ry="28" fill="#94B38E" />
@@ -36,9 +38,9 @@ function Bush({ x, y }: { x: number; y: number }) {
   );
 }
 
-function Tree({ x, y }: { x: number; y: number }) {
+function Tree({ x, y, size = 0.68 }: { x: number; y: number; size?: number }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(0.68)`}>
+    <g transform={`translate(${x} ${y}) scale(${size})`}>
       <path d="M-8 0q5-34 2-70h12q-2 38 4 70z" fill="#A38A72" />
       <ellipse cy="-92" rx="54" ry="42" fill="#7E9F7D" />
       <ellipse cx="-28" cy="-106" rx="34" ry="30" fill="#8DAE89" />
@@ -57,7 +59,8 @@ const fade = (id: string, top: string, bottom: string) => (
   </linearGradient>
 );
 
-export function MeadowScene() {
+export function MeadowScene({ garden = false }: { garden?: boolean }) {
+  const hills = garden ? [410, 510, 596] : [490, 590, 676];
   return (
     <svg data-background aria-hidden viewBox="0 0 1180 820" preserveAspectRatio="xMidYMax slice" className="pointer-events-none fixed inset-0 -z-10 h-full w-full">
       <defs>
@@ -72,15 +75,29 @@ export function MeadowScene() {
       </defs>
       <rect width="1180" height="820" fill="url(#meadow-sky)" />
       <circle cx="900" cy="200" r="360" fill="url(#meadow-sun)" />
-      <path d="M0 490c180-70 330-50 500-10s420 20 680-60V820H0z" fill="url(#meadow-back)" />
-      <path d="M0 590c260-80 460-60 640-14s360 20 540-50V820H0z" fill="url(#meadow-middle)" />
-      <path d="M0 676c300-60 520-34 720-6s320 4 460-26V820H0z" fill="url(#meadow-front)" />
-      <Flower x={130} y={764} petal="#D99A8F" />
-      <Flower x={196} y={788} size={0.8} petal="#A99BC4" />
-      <Grass x={300} y={784} />
-      <Grass x={690} y={786} />
-      <Bush x={770} y={772} />
-      <Tree x={890} y={764} />
+      <path d={`M0 ${hills[0]}c180-70 330-50 500-10s420 20 680-60V820H0z`} fill="url(#meadow-back)" />
+      <path d={`M0 ${hills[1]}c260-80 460-60 640-14s360 20 540-50V820H0z`} fill="url(#meadow-middle)" />
+      <path d={`M0 ${hills[2]}c300-60 520-34 720-6s320 4 460-26V820H0z`} fill="url(#meadow-front)" />
+      {garden ? (
+        <>
+          <Tree x={1060} y={680} size={1.3} />
+          <Bush x={900} y={672} size={1} />
+          <Flower x={360} y={740} size={1.1} petal="#D99A8F" />
+          <Flower x={450} y={770} size={0.95} petal="#E3BE7E" />
+          <Flower x={760} y={742} petal="#A99BC4" />
+          <Grass x={850} y={772} />
+          <Grass x={520} y={784} />
+        </>
+      ) : (
+        <>
+          <Flower x={130} y={764} petal="#D99A8F" />
+          <Flower x={196} y={788} size={0.8} petal="#A99BC4" />
+          <Grass x={300} y={784} />
+          <Grass x={690} y={786} />
+          <Bush x={770} y={772} />
+          <Tree x={890} y={764} />
+        </>
+      )}
     </svg>
   );
 }

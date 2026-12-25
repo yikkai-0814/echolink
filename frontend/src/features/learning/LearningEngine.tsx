@@ -242,7 +242,7 @@ function Session({ unit, activity }: { unit: UnitData | null; activity: Activity
     );
   }
 
-  if (phase === 'done') return <AllDone stars={stars} onHome={goHome} speak={speakAllDone} top={<ChildTopBar start={homeButton} />} />;
+  if (phase === 'done') return <AllDone name={bundle.student.name} meadow={bundle.settings.backgroundPictures !== false} stars={stars} onHome={goHome} speak={speakAllDone} />;
 
   if (phase === 'preparing') {
     return (

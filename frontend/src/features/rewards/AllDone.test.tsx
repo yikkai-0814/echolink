@@ -23,14 +23,14 @@ afterEach(() => {
   container.remove();
 });
 
-const screen = (speak: () => void) => <AllDone stars={5} onHome={() => {}} speak={speak} top={null} />;
+const screen = (speak: () => void) => <AllDone name="Adam" meadow stars={5} onHome={() => {}} speak={speak} />;
 
 describe('All done', () => {
-  it('shows "All done!" once and speaks it once', () => {
+  it('shows "All done, Adam!" once and speaks it once', () => {
     const speak = vi.fn();
     act(() => root.render(screen(speak)));
     expect(container.querySelectorAll('h1')).toHaveLength(1);
-    expect(container.textContent).toContain('All done!');
+    expect(container.textContent).toContain('All done, Adam!');
     expect(speak).toHaveBeenCalledTimes(1);
   });
 

@@ -11,8 +11,9 @@
  * meanwhile (sensory settings, units, board cards) apply without logging out.
  * A small line under the top bar tells adults whether all records are uploaded.
  * Portrait phones stack the choices; everything else shows them side by side.
- * With "Background pictures" on (sensory settings), soft clouds and hills sit
- * at the edges only, never behind a tile or text (HomeBackground.tsx).
+ * With "Background pictures" on (sensory settings), the meadow of the picture
+ * login is behind it all (MeadowScene.tsx); a strip at the bottom stays free,
+ * so its plants can be seen.
  */
 import { useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -23,11 +24,10 @@ import { HoldButton } from '../components/HoldButton';
 import { LogoutIcon } from '../components/icons';
 import { ChildTopBar } from '../components/ChildTopBar';
 import { SyncStatusLine } from '../components/SyncStatusLine';
-import { HomeClouds, SceneBand } from '../components/HomeBackground';
+import { MeadowScene } from '../components/MeadowScene';
 import { applyUpdateAtSafePoint } from '../services/pwa';
 import { HOME_TILES } from '../components/pictures';
 import { audioService } from '../services/audioService';
-import { useChildLayout } from './childLayout';
 
 /** Tile pictures: as big as the tile allows, 4.5rem to 12.5rem. */
 const ART = 'size-[clamp(4rem,min(17vw,22vh),11rem)] shrink-0 stacked:size-[clamp(4rem,min(28vw,14vh),8rem)]';
@@ -59,7 +59,6 @@ export function ChildHome() {
   const { logout } = useAuth();
   const { bundle, refresh } = useProfile();
   const navigate = useNavigate();
-  const { layout } = useChildLayout();
 
   useEffect(() => {
     void refresh();
@@ -71,11 +70,11 @@ export function ChildHome() {
   const scene = bundle.settings.backgroundPictures !== false;
 
   return (
-    // --scene-h: the strip along the bottom kept for the background scene.
-    <div className="relative flex h-full flex-col [--scene-h:clamp(2.25rem,10vh,6.5rem)]">
+    // --scene-h: the strip along the bottom kept for the meadow's plants.
+    <div className="relative isolate flex h-full flex-col [--scene-h:clamp(5rem,20vh,12rem)] stacked:[--scene-h:10vh] compact:[--scene-h:12vh]">
+      {scene && <MeadowScene />}
       <ChildTopBar
         greeting
-        center={scene && layout !== 'stacked' ? <HomeClouds /> : undefined}
         end={
           <HoldButton
             label="Hold to log out"
@@ -125,7 +124,6 @@ export function ChildHome() {
           }}
         />
       </main>
-      {scene && <SceneBand tone="home" />}
     </div>
   );
 }
