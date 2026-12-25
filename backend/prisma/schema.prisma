@@ -40,6 +40,7 @@ model User {
   taughtStudents     StudentProfile[]    @relation("ProfileTeacher")
   createdCards       Card[]
   decidedSuggestions MasterySuggestion[] @relation("Decider")
+  decidedLevels      LevelSuggestion[]
 }
 
 // Per-child Sensory Profile (Proposal Module 5). One row per CHILD user.
@@ -51,19 +52,25 @@ model StudentProfile {
   volume             Float   @default(0.5) // 0..1
   maxVolume          Float   @default(0.8) // hard cap applied by the audio service
   animationsOn       Boolean @default(true)
-  matchingChoices    Int     @default(3) // 2 | 3 | 4
+  matchingChoices    Int     @default(0) // 0 = automatic (follows learnLevel) | 2 | 3 | 4
+  // Separate levels for Learn and Numbers. Only a teacher changes them (levelRules.ts has the highest level built).
+  learnLevel         Int     @default(1)
+  numbersLevel       Int     @default(1)
+  // When the word shows in Learn. labelsOn is for the Talk board only.
+  showWord           String  @default("after") // "after" | "always" | "never"
   boardGrid          String  @default("2x2") // "2x2" | "2x3" | "3x3"
   labelsOn           Boolean @default(true)
   backgroundPictures Boolean @default(true) // calm hills + clouds on the child home screen
   language           String  @default("en") // "en" | "ms"
   masteryThreshold   Float   @default(0.8) // 0..1
 
-  assignments   UnitAssignment[]
-  unlockedCards UnlockedCard[]
-  sessions      LearningSession[]
-  aacEvents     AacEvent[]
-  suggestions   MasterySuggestion[]
-  scriptedPlans ScriptedPlan[]
+  assignments      UnitAssignment[]
+  unlockedCards    UnlockedCard[]
+  sessions         LearningSession[]
+  aacEvents        AacEvent[]
+  suggestions      MasterySuggestion[]
+  levelSuggestions LevelSuggestion[]
+  scriptedPlans    ScriptedPlan[]
 }
 
 // -------------------------------------------------------------- Content -----
@@ -180,8 +187,10 @@ model LearningSession {
   id              String         @id // client-generated UUID
   studentId       String
   student         StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Cascade)
-  unitId          String
-  unit            Unit           @relation(fields: [unitId], references: [id])
+  unitId          String?
+  unit            Unit?          @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  area            String         @default("learn") // "learn" | "numbers" (a Numbers session has no unit)
+  level           Int? // level played; null = recorded before levels existed
   activityId      String // plug-in id, e.g. "picture-matching"
   scriptedPlanId  String?
   startedAt       DateTime
@@ -197,6 +206,7 @@ model Attempt {
   id                  String          @id // client-generated UUID
   sessionId           String
   session             LearningSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  // Learn: card ids. Numbers: "number:3" (no card, so there is no foreign key).
   targetCardId        String
   firstSelectedCardId String
   firstTryCorrect     Boolean
@@ -232,4 +242,20 @@ model AacEvent {
   sentenceText String
   language     String
   createdAt    DateTime
+}
+
+// "Ready for Learn level 2": the app suggests, only a teacher moves the child up.
+model LevelSuggestion {
+  id          String         @id @default(cuid())
+  studentId   String
+  student     StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  area        String // "learn" | "numbers"
+  fromLevel   Int
+  toLevel     Int
+  status      String         @default("PENDING") // "PENDING" | "APPROVED" | "REJECTED" | "SUPERSEDED" (teacher set a level directly)
+  evidence    String // JSON: { firstTryCorrect, answers, sessionIds }
+  createdAt   DateTime       @default(now())
+  decidedById String?
+  decidedBy   User?          @relation(fields: [decidedById], references: [id])
+  decidedAt   DateTime?
 }
