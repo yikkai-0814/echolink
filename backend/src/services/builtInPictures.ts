@@ -30,7 +30,7 @@ const NEW_PICTURE: Record<string, string> = {
   'tea.png': 'tea',
   'hot-chocolate.png': 'hot-chocolate',
   'coconut-water.png': 'coconut-water',
-  'lime-juice.png': 'lime-juice-2', // redrawn: a changed picture needs a new name, or tablets keep the old one
+  'lime-juice.png': 'lime-juice-2',
   'soy-milk.svg': 'soy-milk',
   'core-i-want.png': 'want',
   'core-help.png': 'help',
