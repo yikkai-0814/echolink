@@ -37,9 +37,9 @@ function input(overrides: Partial<ReportInput> = {}): ReportInput {
       attempt('s3', 'water', 0, 1500, 20),
     ],
     sessions: [
-      { id: 's1', unitId: 'fruit', activityId: 'picture-matching', startedAt: at(0), endedAt: at(5), questionCount: 2, answered: 2, firstTryCorrect: 1, starsEarned: 2 },
-      { id: 's2', unitId: 'fruit', activityId: 'picture-matching', startedAt: at(9), endedAt: null, questionCount: 5, answered: 2, firstTryCorrect: 1, starsEarned: 2 },
-      { id: 's3', unitId: 'drinks', activityId: 'picture-matching', startedAt: at(19), endedAt: at(21), questionCount: 1, answered: 1, firstTryCorrect: 1, starsEarned: 2 },
+      { id: 's1', area: 'learn', unitId: 'fruit', activityId: 'picture-matching', startedAt: at(0), endedAt: at(5), questionCount: 2, answered: 2, firstTryCorrect: 1, starsEarned: 2 },
+      { id: 's2', area: 'learn', unitId: 'fruit', activityId: 'picture-matching', startedAt: at(9), endedAt: null, questionCount: 5, answered: 2, firstTryCorrect: 1, starsEarned: 2 },
+      { id: 's3', area: 'learn', unitId: 'drinks', activityId: 'picture-matching', startedAt: at(19), endedAt: at(21), questionCount: 1, answered: 1, firstTryCorrect: 1, starsEarned: 2 },
     ],
     aacEvents: [
       { id: 'e1', cardIds: ['i-want', 'water'], sentenceText: 'I want water', createdAt: at(30) },
@@ -106,6 +106,14 @@ describe('progress report', () => {
     ]);
     expect(report.aac.sentences.map((s) => s.text)).toEqual(['I want apple', 'water', 'I want water']);
     expect(report.summary).toMatchObject({ sentences: 3, multiWordSentences: 2 });
+  });
+
+  it('lists numbers under "Numbers", not as deleted cards', () => {
+    const session = { id: 'n1', area: 'numbers', unitId: null, activityId: 'numbers', startedAt: at(0), endedAt: at(5), questionCount: 1, answered: 1, firstTryCorrect: 1, starsEarned: 2 };
+    const r = buildProgressReport(input({ attempts: [attempt('n1', 'number:3', 0, 1000)], sessions: [session] }));
+    expect(r.words).toEqual([expect.objectContaining({ label: 'Number 3', unitName: 'Numbers', imageUrl: null, accuracy: 1 })]);
+    expect(r.units).toEqual([expect.objectContaining({ name: 'Numbers', answers: 1 })]);
+    expect(r.sessions[0].unitName).toBe('Numbers');
   });
 
   it('gives "no data" (null), not 0%, for a child with no answers yet', () => {

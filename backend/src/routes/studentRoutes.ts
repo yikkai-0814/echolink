@@ -12,6 +12,7 @@ export const studentRoutes = Router();
 studentRoutes.get('/', students.list);
 studentRoutes.get('/:id', ownsStudent, students.getOne);
 studentRoutes.patch('/:id/settings', ownsStudent, students.updateSettings);
+studentRoutes.put('/:id/levels', ownsStudent, students.setLevel);
 studentRoutes.put('/:id/units', ownsStudent, students.setUnits);
 studentRoutes.get('/:id/progress', ownsStudent, students.progress);
 studentRoutes.get('/:id/board-cards', ownsStudent, students.boardCards);

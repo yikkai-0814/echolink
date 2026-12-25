@@ -25,6 +25,7 @@ const TEACHER_ENDPOINTS: Array<[method: Method, path: string]> = [
   ['get', '/api/students'],
   ['get', '/api/students/:id'],
   ['patch', '/api/students/:id/settings'],
+  ['put', '/api/students/:id/levels'],
   ['put', '/api/students/:id/units'],
   ['get', '/api/students/:id/progress'],
   ['get', '/api/students/:id/board-cards'],

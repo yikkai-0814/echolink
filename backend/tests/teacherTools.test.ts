@@ -100,6 +100,30 @@ describe('sensory settings (Step 1: configure the child)', () => {
   });
 });
 
+describe('levels set by the teacher', () => {
+  const setLevel = (body: object) => api().put(`/api/students/${studentId}/levels`, body);
+
+  it('changes one area only, and the child gets it', async () => {
+    expect((await setLevel({ area: 'numbers', level: 2 })).status).toBe(200);
+    expect((await bundle()).settings).toMatchObject({ learnLevel: 1, numbersLevel: 2 });
+    await setLevel({ area: 'numbers', level: 1 });
+    expect((await bundle()).settings.numbersLevel).toBe(1);
+  });
+
+  it('closes a waiting suggestion for that area', async () => {
+    const waiting = (area: string) => prisma.levelSuggestion.create({ data: { studentId, area, fromLevel: 1, toLevel: 2, evidence: '{}' } });
+    const [n, l] = [await waiting('numbers'), await waiting('learn')];
+    await setLevel({ area: 'numbers', level: 2 });
+    const status = async (id: string) => (await prisma.levelSuggestion.findUniqueOrThrow({ where: { id } })).status;
+    expect([await status(n.id), await status(l.id)]).toEqual(['SUPERSEDED', 'PENDING']);
+    await prisma.levelSuggestion.deleteMany({ where: { studentId } });
+  });
+
+  it.each([[{ area: 'learn', level: 3 }], [{ area: 'numbers', level: 0 }], [{ area: 'talk', level: 1 }]])('refuses %o', async (body) => {
+    expect((await setLevel(body)).status).toBe(400);
+  });
+});
+
 describe('pictures from other units (Learn level 1)', () => {
   it('come from units the child does not have, and never include a card made by a teacher', async () => {
     await api().put(`/api/students/${studentId}/units`, { unitIds: [unit.fruit] });

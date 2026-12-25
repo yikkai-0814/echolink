@@ -17,6 +17,7 @@
  */
 import { prisma } from '../db';
 import { computeSessionStars } from '../services/starRules';
+import { isNumberAnswer } from '../services/levelRules';
 import { evaluateMastery } from '../services/masteryService';
 import type { SyncRecord } from './syncSchemas';
 
@@ -64,11 +65,13 @@ async function storeSession(studentId: string, record: Extract<SyncRecord, { typ
   const existing = await prisma.learningSession.findUnique({ where: { id: record.id }, select: { studentId: true } });
   if (existing && existing.studentId !== studentId) throw new RejectRecord('session belongs to another student');
 
-  const assigned = await prisma.unitAssignment.findUnique({ where: { studentId_unitId: { studentId, unitId: p.unitId } } });
-  if (!assigned && !existing) throw new RejectRecord('unit is not assigned to this student');
+  if (p.area === 'learn') {
+    const assigned = await prisma.unitAssignment.findUnique({ where: { studentId_unitId: { studentId, unitId: p.unitId } } });
+    if (!assigned && !existing) throw new RejectRecord('unit is not assigned to this student');
+  }
 
   const data = {
-    unitId: p.unitId,
+    unitId: p.unitId ?? null,
     area: p.area,
     level: p.level ?? null,
     activityId: p.activityId,
@@ -88,13 +91,17 @@ async function storeSession(studentId: string, record: Extract<SyncRecord, { typ
 
 async function storeAttempt(studentId: string, record: Extract<SyncRecord, { type: 'attempt' }>) {
   const p = record.payload;
-  const session = await prisma.learningSession.findUnique({ where: { id: p.sessionId }, select: { studentId: true } });
+  const session = await prisma.learningSession.findUnique({ where: { id: p.sessionId }, select: { studentId: true, area: true } });
   if (!session) throw new RejectRecord('session not uploaded yet');
   if (session.studentId !== studentId) throw new RejectRecord('session belongs to another student');
 
-  const cards = await prisma.card.count({ where: { id: { in: [p.targetCardId, p.firstSelectedCardId] } } });
-  const expected = p.targetCardId === p.firstSelectedCardId ? 1 : 2;
-  if (cards !== expected) throw new RejectRecord('unknown card');
+  if (session.area === 'numbers') {
+    if (!isNumberAnswer(p.targetCardId) || !isNumberAnswer(p.firstSelectedCardId)) throw new RejectRecord('unknown number');
+  } else {
+    const cards = await prisma.card.count({ where: { id: { in: [p.targetCardId, p.firstSelectedCardId] } } });
+    const expected = p.targetCardId === p.firstSelectedCardId ? 1 : 2;
+    if (cards !== expected) throw new RejectRecord('unknown card');
+  }
 
   // Server-side scoring facts (see header comment).
   const firstTryCorrect = p.firstSelectedCardId === p.targetCardId;
@@ -133,8 +140,8 @@ async function storeAacEvent(studentId: string, record: Extract<SyncRecord, { ty
 
 /**
  * Re-derive a session's totals from its stored answers.
- * @returns the target card ids practised, if the session is now complete
- *          (null otherwise)
+ * @returns the target card ids practised, if a Learn session is now complete
+ *          (null otherwise: numbers are not words, so they are never mastered)
  */
 async function recomputeSession(sessionId: string): Promise<string[] | null> {
   const session = await prisma.learningSession.findUnique({
@@ -160,5 +167,5 @@ async function recomputeSession(sessionId: string): Promise<string[] | null> {
       data: { consumedAt: new Date() },
     });
   }
-  return completed ? [...new Set(session.attempts.map((a) => a.targetCardId))] : null;
+  return completed && session.area === 'learn' ? [...new Set(session.attempts.map((a) => a.targetCardId))] : null;
 }

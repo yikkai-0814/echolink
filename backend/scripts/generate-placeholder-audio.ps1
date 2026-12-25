@@ -64,6 +64,14 @@ foreach ($pack in $voice.packs) {
       Save-Clip $folder "prompt-$($c.key)" $prompt; $count++
     }
   }
+  # Numbers (frontend: activities/numbers/numberSounds.ts), in its own folder.
+  if ($lang -eq 'en') {
+    $numbers = Join-Path $root 'media/audio/numbers-en'
+    New-Item -ItemType Directory -Force $numbers | Out-Null
+    Save-Clip $numbers 'how-many' 'How many?'
+    $n = 0
+    foreach ($w in 'one', 'two', 'three', 'four', 'five') { $n++; Save-Clip $numbers "$n" $w; Save-Clip $numbers "find-$n" "Find $w" }
+  }
   foreach ($p in $voice.phrases.PSObject.Properties) {
     Save-Clip $folder "phrase-$($p.Name)" $p.Value.$lang; $count++
   }

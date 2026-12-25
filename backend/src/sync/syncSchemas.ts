@@ -15,16 +15,31 @@ const isoDate = z.string().datetime({ offset: true });
  * offline by an app version from before levels existed. They are stored as
  * Learn sessions without a level.
  */
-export const sessionPayload = z.object({
-  unitId: z.string().min(1),
-  area: z.literal('learn').default('learn'),
-  level: z.number().int().min(1).max(MAX_LEVEL.learn).nullable().optional(),
+const sessionFields = {
   activityId: z.string().min(1).max(64),
   startedAt: isoDate,
   endedAt: isoDate.nullable().optional(),
   questionCount: z.number().int().min(1).max(50),
   scriptedPlanId: z.string().nullable().optional(),
-});
+};
+export const sessionPayload = z.preprocess(
+  (p) => (p && typeof p === 'object' && !('area' in p) ? { ...p, area: 'learn' } : p),
+  z.discriminatedUnion('area', [
+    z.object({
+      ...sessionFields,
+      area: z.literal('learn'),
+      unitId: z.string().min(1),
+      level: z.number().int().min(1).max(MAX_LEVEL.learn).nullable().optional(),
+    }),
+    /** Numbers has no unit. */
+    z.object({
+      ...sessionFields,
+      area: z.literal('numbers'),
+      unitId: z.null().optional(),
+      level: z.number().int().min(1).max(MAX_LEVEL.numbers),
+    }),
+  ]),
+);
 
 export const attemptPayload = z.object({
   sessionId: z.string().min(1),

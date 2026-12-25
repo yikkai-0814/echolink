@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import * as studentService from '../services/studentService';
 import { getProgress } from '../services/progressService';
-import { boardCardSchema, progressQuerySchema, settingsPatchSchema, unitAssignmentSchema } from '../models/studentSchemas';
+import { boardCardSchema, levelSchema, progressQuerySchema, settingsPatchSchema, unitAssignmentSchema } from '../models/studentSchemas';
 
 type IdReq = Request<{ id: string }>;
 
@@ -16,6 +16,12 @@ export async function getOne(req: IdReq, res: Response) {
 /** PATCH /api/students/:id/settings: sensory settings (any subset of fields). */
 export async function updateSettings(req: IdReq, res: Response) {
   res.json(await studentService.updateSettings(req.params.id, settingsPatchSchema.parse(req.body)));
+}
+
+/** PUT /api/students/:id/levels { area, level }: the teacher sets a level directly. */
+export async function setLevel(req: IdReq, res: Response) {
+  const { area, level } = levelSchema.parse(req.body);
+  res.json(await studentService.setLevel(req.user!, req.params.id, area, level));
 }
 
 /** PUT /api/students/:id/units: the full list of assigned unit ids. */

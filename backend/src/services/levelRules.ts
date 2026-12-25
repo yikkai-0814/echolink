@@ -14,3 +14,6 @@ export const MAX_LEVEL: Record<Area, number> = { learn: 2, numbers: 2 };
  * Sessions with no level (from before levels existed) count as before.
  */
 export const MASTERY_FROM_LEVEL = 2;
+
+/** Numbers levels 1 and 2 ask for 1 to 5. An answer is stored as "number:3" where Learn stores a card id. */
+export const isNumberAnswer = (id: string) => /^number:[1-5]$/.test(id);

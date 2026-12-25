@@ -8,6 +8,7 @@
 import { prisma } from '../db';
 import type { AuthUser } from '../models/roles';
 import { HttpError } from '../middleware/errorHandler';
+import type { Area } from './levelRules';
 import type { SettingsPatch } from '../models/studentSchemas';
 
 /** Sum of stars per student (Rewards module), for the dashboard. */
@@ -86,6 +87,21 @@ export async function updateSettings(studentId: string, patch: SettingsPatch) {
   if (volume > maxVolume) throw new HttpError(400, 'Volume cannot be higher than the maximum volume');
 
   await prisma.studentProfile.update({ where: { userId: studentId }, data: patch });
+  return getStudent(studentId);
+}
+
+/**
+ * The teacher sets the Learn or Numbers level. A waiting "Move up" suggestion
+ * for that area is closed, because it was about the old level.
+ */
+export async function setLevel(caller: AuthUser, studentId: string, area: Area, level: number) {
+  await prisma.$transaction([
+    prisma.studentProfile.update({ where: { userId: studentId }, data: area === 'learn' ? { learnLevel: level } : { numbersLevel: level } }),
+    prisma.levelSuggestion.updateMany({
+      where: { studentId, area, status: 'PENDING' },
+      data: { status: 'SUPERSEDED', decidedById: caller.id, decidedAt: new Date() },
+    }),
+  ]);
   return getStudent(studentId);
 }
 

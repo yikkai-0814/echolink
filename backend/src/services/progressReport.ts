@@ -37,6 +37,8 @@ export interface ReportAttempt {
 
 export interface ReportSession {
   id: string;
+  /** "learn" | "numbers" */
+  area: string;
   unitId: string | null;
   activityId: string;
   startedAt: Date;
@@ -102,15 +104,17 @@ export function buildProgressReport(input: ReportInput) {
   const { cards, unitNames, attempts, sessions, aacEvents } = input;
   const unitName = (id: string | null) => (id ? (unitNames.get(id) ?? 'Unknown unit') : 'Board only');
 
-  // ---- receptive learning: per word, then per unit (category)
+  const numbers = new Set(sessions.filter((s) => s.area === 'numbers').map((s) => s.id));
+
+  // ---- receptive learning: per word (or number), then per unit (category)
   const words = [...groupBy(attempts, (a) => a.targetCardId)].map(([cardId, list]) => {
     const card = cards.get(cardId);
     const last = list.reduce((latest, a) => (a.createdAt > latest ? a.createdAt : latest), list[0].createdAt);
     return {
       cardId,
-      label: card?.label ?? 'Deleted card',
+      label: card?.label ?? (numbers.has(list[0].sessionId) ? cardId.replace('number:', 'Number ') : 'Deleted card'),
       imageUrl: card?.imageUrl ?? null,
-      unitName: unitName(card?.unitId ?? null),
+      unitName: numbers.has(list[0].sessionId) ? 'Numbers' : unitName(card?.unitId ?? null),
       ...tally(list),
       lastPractisedAt: last,
       onBoard: input.boardCardIds.has(cardId),
@@ -121,8 +125,10 @@ export function buildProgressReport(input: ReportInput) {
 
   // By the unit of the word asked: a level 1 session also asks for a few words from other units.
   const sessionUnit = new Map(sessions.map((s) => [s.id, s.unitId]));
-  const units = [...groupBy(attempts, (a) => cards.get(a.targetCardId)?.unitId ?? sessionUnit.get(a.sessionId) ?? 'unknown')]
-    .map(([unitId, list]) => ({ unitId, name: unitName(unitId), ...tally(list) }))
+  const units = [...groupBy(attempts, (a) =>
+    numbers.has(a.sessionId) ? 'numbers' : (cards.get(a.targetCardId)?.unitId ?? sessionUnit.get(a.sessionId) ?? 'unknown'),
+  )]
+    .map(([unitId, list]) => ({ unitId, name: unitId === 'numbers' ? 'Numbers' : unitName(unitId), ...tally(list) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   // ---- sessions, newest first
@@ -132,7 +138,7 @@ export function buildProgressReport(input: ReportInput) {
     .map((s) => ({
       id: s.id,
       startedAt: s.startedAt,
-      unitName: unitName(s.unitId),
+      unitName: s.area === 'numbers' ? 'Numbers' : unitName(s.unitId),
       activityId: s.activityId,
       questionCount: s.questionCount,
       answered: s.answered,

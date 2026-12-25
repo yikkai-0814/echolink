@@ -86,6 +86,30 @@ describe('POST /api/sync', () => {
     expect((await sync(siti.token, [sessionRecord(randomUUID(), { area: 'learn', level: 3 })])).status).toBe(400);
   });
 
+  it('stores a Numbers session: no unit, stars and score as usual, and never a mastery suggestion', async () => {
+    const answer = (sessionId: string, target: string, first: string) => ({
+      id: randomUUID(),
+      type: 'attempt',
+      payload: { sessionId, targetCardId: target, firstSelectedCardId: first, wrongTaps: target === first ? 0 : 1, responseMs: 900, createdAt: new Date().toISOString() },
+    });
+    const numbers = (id: string, extra = {}) =>
+      sessionRecord(id, { unitId: null, area: 'numbers', level: 2, activityId: 'numbers', endedAt: new Date().toISOString(), ...extra });
+    const suggestions = await prisma.masterySuggestion.count();
+    const s = randomUUID();
+    const res = await sync(siti.token, [numbers(s), answer(s, 'number:3', 'number:3'), answer(s, 'number:5', 'number:4')]);
+    expect(res.body.rejected).toEqual([]);
+    const stored = await prisma.learningSession.findUniqueOrThrow({ where: { id: s } });
+    expect(stored).toMatchObject({ area: 'numbers', level: 2, unitId: null, firstTryCorrect: 1, starsEarned: 3 });
+    expect(await prisma.masterySuggestion.count()).toBe(suggestions);
+
+    // Not a number that is built, and a card is not a number (nor the other way round).
+    const bad = await sync(siti.token, [answer(s, 'number:6', 'number:6'), answer(s, card.water, card.water)]);
+    expect(bad.body.rejected).toHaveLength(2);
+    const learn = randomUUID();
+    expect((await sync(siti.token, [sessionRecord(learn), answer(learn, 'number:3', 'number:3')])).body.rejected).toHaveLength(1);
+    expect((await sync(siti.token, [numbers(randomUUID(), { level: 3 })])).status).toBe(400);
+  });
+
   it('is idempotent: sending the same batch twice stores everything once', async () => {
     const s = randomUUID();
     const batch = [sessionRecord(s), attemptRecord(randomUUID(), s, 'water', 'water', 0)];

@@ -3,6 +3,7 @@
  * Student Profile & Sensory Settings).
  */
 import { z } from 'zod';
+import { MAX_LEVEL } from '../services/levelRules';
 
 /** Fraction 0..1 rounded to 2 decimals (sliders send e.g. 0.30000000000000004). */
 const fraction = z.number().min(0).max(1).transform((n) => Math.round(n * 100) / 100);
@@ -33,6 +34,12 @@ export const settingsPatchSchema = z
   .strict();
 
 export type SettingsPatch = z.infer<typeof settingsPatchSchema>;
+
+/** PUT /api/students/:id/levels: only levels that are built. */
+export const levelSchema = z.discriminatedUnion('area', [
+  z.object({ area: z.literal('learn'), level: z.number().int().min(1).max(MAX_LEVEL.learn) }),
+  z.object({ area: z.literal('numbers'), level: z.number().int().min(1).max(MAX_LEVEL.numbers) }),
+]);
 
 export const unitAssignmentSchema = z.object({
   unitIds: z.array(z.string().min(1)).max(50),
