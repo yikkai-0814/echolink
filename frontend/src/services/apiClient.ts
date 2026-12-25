@@ -33,7 +33,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   }
 
   const res = await fetch(`/api${path}`, { method, headers, body: payload });
-  const data = res.status === 204 ? null : await res.json().catch(() => null);
+  const data = res.status === 204 ? null : await res.json().catch(() => undefined);
 
   if (!res.ok) {
     if (res.status === 401 && auth) {
@@ -42,6 +42,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     }
     throw new ApiError(res.status, data?.error ?? `Request failed (${res.status})`);
   }
+  // "OK" without JSON is not from our API (e.g. the host's page while the server starts).
+  if (data === undefined) throw new ApiError(502, 'The server is not ready yet');
   return data as T;
 }
 

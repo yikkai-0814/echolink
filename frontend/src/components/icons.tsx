@@ -24,6 +24,12 @@ export const HomeIcon = ({ className = 'h-8 w-8' }: IconProps) => (
   </svg>
 );
 
+export const LockIcon = ({ className = 'h-6 w-6' }: IconProps) => (
+  <svg viewBox="0 0 22 26" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round">
+    <path d="M3 11h16v12H3zM6 11V8a5 5 0 0 1 10 0v3" />
+  </svg>
+);
+
 /** Sentence strip: remove the last card. */
 export const BackspaceIcon = ({ className = 'h-8 w-8' }: IconProps) => (
   <svg viewBox="0 0 24 24" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

@@ -6,9 +6,10 @@
  * (offlineStore.ts). When there is no connection, the last stored bundle of
  * the logged-in child is used, so Learn and Talk keep working.
  */
-import { api, ApiError } from './apiClient';
+import { api } from './apiClient';
 import { authStorage } from './authStorage';
 import { loadBundle, saveBundle } from './offlineStore';
+import { isConnectionProblem } from './serverReady';
 
 export interface CardData {
   id: string;
@@ -66,25 +67,37 @@ export interface ChildBundle {
   scriptedPlans: Array<{ id: string; unitId: string; questions: ScriptedQuestion[] }>;
 }
 
-/**
- * Should we fall back to the stored bundle? Yes for "no connection" (fetch
- * throws a TypeError) and server trouble (5xx, e.g. the API is down behind
- * the proxy). No for a real answer like 401/403/404: then the child must not
- * keep using old data.
- */
-export const isConnectionProblem = (err: unknown) => !(err instanceof ApiError) || err.status >= 500;
+/** Wait this long for the server before using the copy stored on the tablet. */
+export const STORED_AFTER_MS = 4000;
 
-export async function fetchChildBundle(): Promise<ChildBundle> {
+/**
+ * The child's bundle from the server, or the copy stored on the tablet:
+ * - no connection or server trouble (5xx): the stored copy
+ * - no answer after STORED_AFTER_MS (the server may be waking up): the stored
+ *   copy now; the real answer goes to `onLate` when it arrives
+ * - a real answer like 401/403/404: an error, so old data is not used
+ */
+export async function fetchChildBundle(onLate?: (b: ChildBundle) => void): Promise<ChildBundle> {
   const studentId = authStorage.load()?.user.id;
-  try {
-    const bundle = await api.get<ChildBundle>('/me/bundle');
+  const stored = () => (studentId ? loadBundle(studentId).catch(() => null) : Promise.resolve(null));
+  const fresh = api.get<ChildBundle>('/me/bundle').then(async (bundle) => {
     if (studentId) await saveBundle(studentId, bundle).catch((e) => console.warn('[offline] bundle not stored', e));
     return bundle;
+  });
+  try {
+    let timer: ReturnType<typeof setTimeout>;
+    const slow = new Promise<null>((resolve) => (timer = setTimeout(resolve, STORED_AFTER_MS, null)));
+    const first = await Promise.race([fresh, slow]).finally(() => clearTimeout(timer));
+    if (first) return first;
+    const copy = await stored();
+    if (!copy) return await fresh;
+    fresh.then(onLate, () => {}); // a failure changes nothing: the stored copy is in use
+    return copy;
   } catch (err) {
-    if (!studentId || !isConnectionProblem(err)) throw err;
-    const stored = await loadBundle(studentId).catch(() => null);
-    if (!stored) throw err;
-    return stored;
+    if (!isConnectionProblem(err)) throw err;
+    const copy = await stored();
+    if (!copy) throw err;
+    return copy;
   }
 }
 

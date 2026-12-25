@@ -2,12 +2,13 @@
  * Teacher / Admin password login (Proposal Module 4), in the staff portal
  * style: a brand panel and the sign-in form.
  */
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/AuthProvider';
 import { useStaffZoom } from '../../app/viewportZoom';
 import { homeFor } from '../../app/RequireRole';
 import { ApiError } from '../../services/apiClient';
+import { SLOW_MS, isConnectionProblem, waitForServer } from '../../services/serverReady';
 import { Mascot } from '../../components/Mascot';
 
 export function StaffLogin() {
@@ -18,6 +19,11 @@ export function StaffLogin() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const left = useRef(new AbortController());
+  useEffect(() => {
+    left.current = new AbortController();
+    return () => left.current.abort();
+  }, []);
 
   if (user && user.role !== 'CHILD') return <Navigate to={homeFor(user.role)} replace />;
 
@@ -25,12 +31,21 @@ export function StaffLogin() {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    const { signal } = left.current;
+    const waking = () => setError('EchoLink is waking up. This can take up to a minute; you will be logged in when it is ready. If it stays here, check the Wi-Fi.');
+    const slow = window.setTimeout(waking, SLOW_MS);
     try {
-      const u = await loginStaff(email, password);
-      navigate(homeFor(u.role));
+      const u = await loginStaff(email, password).catch(async (err) => {
+        if (!isConnectionProblem(err)) throw err;
+        waking();
+        if (!(await waitForServer(signal))) throw err;
+        return loginStaff(email, password);
+      });
+      if (!signal.aborted) navigate(homeFor(u.role));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Cannot reach the server');
     } finally {
+      window.clearTimeout(slow);
       setBusy(false);
     }
   };

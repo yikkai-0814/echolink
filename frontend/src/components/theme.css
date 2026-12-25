@@ -26,7 +26,8 @@
  * - animate-calm-bounce: one soft bounce on a correct tap (360 ms)
  * - animate-calm-sway:   a gentle sway on a wrong tap (700 ms), no shaking
  * - animate-calm-appear: soft fade/rise in for a new screen element (400 ms)
- * No flashing, spinning, looping or confetti. Every animation and transition
+ * - animate-calm-breathe: the slow "Waking up" sun (6 s), the only loop
+ * No flashing, spinning or confetti. Every animation and transition
  * is switched off when the child's profile has animations off
  * (data-animations="off" on <html>) or the device asks for reduced motion.
  */
@@ -80,6 +81,17 @@
   --animate-calm-bounce: calm-bounce 360ms ease-out;
   --animate-calm-sway: calm-sway 700ms ease-in-out;
   --animate-calm-appear: calm-appear 400ms ease-out both;
+  --animate-calm-breathe: calm-breathe 6s ease-in-out infinite;
+
+  @keyframes calm-breathe {
+    0%,
+    100% {
+      transform: scale(0.84);
+    }
+    50% {
+      transform: scale(1);
+    }
+  }
 
   @keyframes calm-bounce {
     0% {
@@ -141,6 +153,22 @@
 }
 @utility child-bottom {
   padding-bottom: max(clamp(0.5rem, 2.5vh, 1.25rem), env(safe-area-inset-bottom, 0px));
+}
+/*
+ * A card or button that looks like a real, raised object and presses down
+ * when touched. --ledge is the colour of its lower edge.
+ */
+@utility ledge {
+  box-shadow:
+    0 0.6875rem 0 var(--ledge, #e3d6c0),
+    0 1.375rem 1.75rem rgb(94 74 44 / 0.13);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+  &:active {
+    transform: translateY(0.5625rem);
+    box-shadow: 0 1px 0 var(--ledge, #e3d6c0);
+  }
 }
 /* Space for the status bar / notch above a top bar (added to its height). */
 @utility safe-top {

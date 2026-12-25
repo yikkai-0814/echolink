@@ -6,13 +6,16 @@
  * Both engines (learning and AAC) read cards and settings from here.
  *
  * Offline: fetchChildBundle() falls back to the copy stored on the tablet,
- * and a failed refresh keeps the bundle already on screen.
+ * and a failed refresh keeps the bundle already on screen. With no copy yet,
+ * the "Waking up" screen waits for the server.
  */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Outlet } from 'react-router-dom';
 import { bundleMediaUrls, fetchChildBundle, type ChildBundle } from '../services/childBundle';
 import { audioService } from '../services/audioService';
 import { warmMediaCache } from '../services/pwa';
+import { SLOW_MS, isConnectionProblem } from '../services/serverReady';
+import { WakingUp } from '../components/WakingUp';
 
 interface ProfileContextValue {
   bundle: ChildBundle;
@@ -25,15 +28,23 @@ const ProfileContext = createContext<ProfileContextValue | null>(null);
 export function ProfileProvider({ children }: { children?: ReactNode }) {
   const [bundle, setBundle] = useState<ChildBundle | null>(null);
   const [failed, setFailed] = useState(false);
+  const [waking, setWaking] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
-      setBundle(await fetchChildBundle());
+      setBundle(await fetchChildBundle(setBundle));
       setFailed(false);
-    } catch {
-      setFailed(true);
+    } catch (err) {
+      if (isConnectionProblem(err)) setWaking(true);
+      else setFailed(true);
     }
   }, []);
+
+  useEffect(() => {
+    if (bundle) return;
+    const t = window.setTimeout(() => setWaking(true), SLOW_MS);
+    return () => window.clearTimeout(t);
+  }, [bundle]);
 
   useEffect(() => {
     void refresh();
@@ -56,6 +67,7 @@ export function ProfileProvider({ children }: { children?: ReactNode }) {
     if (bundle) void warmMediaCache(bundleMediaUrls(bundle));
   }, [bundle]);
 
+  if (!bundle && waking && !failed) return <WakingUp onReady={() => void refresh()} />;
   if (!bundle) {
     // Calm, fixed-size placeholder while loading: no spinner.
     return (

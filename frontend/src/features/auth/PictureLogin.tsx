@@ -1,34 +1,27 @@
 /**
  * Student Picture Login (Proposal Module 4): the child taps their own photo
- * (or their own illustrated animal). No typing, no password. Staff use the
- * small link under the card.
+ * (or their own illustrated animal) and goes straight to Home. No typing, no
+ * password. Staff use the small button in the corner.
  *
- * One centred card: Echo, the question, a short subtitle and big picture
- * tiles. Tile and picture sizes follow the screen (two per row on a small
- * phone, all in one row on a landscape phone).
- *
- * Layout: the card is centred in the space between the top of the screen and
- * the adult links (margin-block: auto), the links sit at the bottom just above
- * the background scene, and the scene keeps its own strip. When the screen is
- * too short for everything, the auto margins become 0: the page is top-aligned
- * and scrolls instead of cutting anything off. The card stays invisible until
- * the pictures' list has arrived (at most 1 s), so it appears once, already in
- * its final place: a centred card that grew from one row of tiles to two would
- * otherwise jump. The links and the scene don't depend on it.
+ * While the server starts, the "Waking up" screen shows instead of an error,
+ * and this page comes back by itself. The pictures appear once the list has
+ * arrived, already in their final place, so nothing jumps.
  *
  * No star counts here: this screen is public, and stars are a personal reward,
  * not something to compare (Proposal Module 7).
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../../services/apiClient';
+import { SLOW_MS, isConnectionProblem } from '../../services/serverReady';
 import { useCalmTap } from '../../components/useCalmTap';
 import { useAuth } from '../../app/AuthProvider';
 import { homeFor } from '../../app/RequireRole';
 import { SymbolCredit } from '../../components/SymbolCredit';
 import { ChildAvatar } from '../../components/ChildAvatar';
-import { Mascot } from '../../components/Mascot';
-import { SceneBand } from '../../components/HomeBackground';
+import { LockIcon } from '../../components/icons';
+import { MeadowScene } from '../../components/MeadowScene';
+import { WakingUp } from '../../components/WakingUp';
 import { applyUpdateAtSafePoint } from '../../services/pwa';
 
 interface Avatar {
@@ -38,20 +31,16 @@ interface Avatar {
   avatarAnimal?: string | null;
 }
 
-const AVATAR = 'size-[clamp(4.5rem,min(26vw,22vh),10rem)]';
-const TILE = 'flex w-[clamp(7rem,min(38vw,34vh),14rem)] flex-col items-center gap-1 p-[clamp(0.5rem,2vmin,1.25rem)]';
-const NAME = 'max-w-full truncate text-[clamp(1.25rem,4vmin,1.875rem)] font-extrabold';
-
 function AvatarTile({ avatar, onChoose }: { avatar: Avatar; onChoose: (a: Avatar) => void }) {
   const tap = useCalmTap(() => onChoose(avatar));
   return (
     <button
       type="button"
       {...tap}
-      className={`${TILE} rounded-big bg-calm-bg active:shadow-none`}
+      className="ledge flex w-[clamp(7.5rem,min(40vw,36vh),15rem)] flex-col items-center gap-[clamp(0.25rem,2vh,1.125rem)] rounded-[2.25rem] bg-[#fffdf8] px-3 py-[clamp(0.75rem,4vh,2.125rem)] [--ledge:#d9cfbc]"
     >
-      <ChildAvatar id={avatar.id} avatarUrl={avatar.avatarUrl} animal={avatar.avatarAnimal} className={`${AVATAR} shadow-soft`} />
-      <span className={NAME}>{avatar.firstName}</span>
+      <ChildAvatar id={avatar.id} avatarUrl={avatar.avatarUrl} animal={avatar.avatarAnimal} className="size-[clamp(4.5rem,min(27vw,22vh),10.75rem)]" />
+      <span className="max-w-full truncate text-[clamp(1.375rem,4.4vmin,2.25rem)] leading-tight font-extrabold">{avatar.firstName}</span>
     </button>
   );
 }
@@ -60,68 +49,72 @@ export function PictureLogin() {
   const { user, loginChild } = useAuth();
   const navigate = useNavigate();
   const [avatars, setAvatars] = useState<Avatar[] | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  // Show the card when the list is in (or after 1 s on a slow connection), so it never jumps.
-  const [waitedLong, setWaitedLong] = useState(false);
-  useEffect(() => {
-    const t = window.setTimeout(() => setWaitedLong(true), 1000);
-    return () => window.clearTimeout(t);
+  const [waking, setWaking] = useState(false);
+  const [problem, setProblem] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setAvatars(await api.get<Avatar[]>('/auth/avatars'));
+      setWaking(false);
+    } catch (err) {
+      if (isConnectionProblem(err)) setWaking(true);
+      else setProblem(true);
+    }
   }, []);
-  const cardReady = avatars !== null || problem !== null || waitedLong;
 
   useEffect(() => {
     applyUpdateAtSafePoint(); // nobody is mid-session here: safe moment for an app update
-    api
-      .get<Avatar[]>('/auth/avatars')
-      .then(setAvatars)
-      .catch(() => setProblem('Cannot reach EchoLink. Please ask your teacher.'));
-  }, []);
+    void load();
+  }, [load]);
+
+  // No answer yet: the server is probably starting.
+  useEffect(() => {
+    if (avatars || problem) return;
+    const t = window.setTimeout(() => setWaking(true), SLOW_MS);
+    return () => window.clearTimeout(t);
+  }, [avatars, problem]);
 
   // Already logged in (e.g. tablet reopened): go straight to the right home.
   if (user) return <Navigate to={homeFor(user.role)} replace />;
+  if (waking) return <WakingUp onReady={() => void load()} />;
 
   const choose = async (a: Avatar) => {
+    const slow = window.setTimeout(() => setWaking(true), SLOW_MS);
     try {
       await loginChild(a.id);
       navigate('/child');
-    } catch {
-      setProblem('Please ask your teacher for help.');
+    } catch (err) {
+      if (isConnectionProblem(err)) setWaking(true);
+      else setProblem(true);
+    } finally {
+      window.clearTimeout(slow);
     }
   };
 
   return (
-    // --scene-h: the strip along the bottom kept for the background scene (the links sit above it).
-    <div className="child-gutter relative flex min-h-full flex-col items-center gap-[clamp(0.25rem,1.5vh,1rem)] pt-[max(clamp(0.5rem,3vh,5rem),env(safe-area-inset-top))] pb-[calc(var(--scene-h)+clamp(0.25rem,1vh,1rem))] [--scene-h:clamp(1.5rem,6vh,5rem)]">
-      <section aria-busy={!cardReady} className={`my-auto flex w-full max-w-4xl flex-col items-center gap-[clamp(0.5rem,3vh,1.5rem)] rounded-big bg-calm-surface px-[clamp(1rem,4vw,2rem)] py-[clamp(1rem,3vh,2rem)] shadow-soft ${cardReady ? '' : 'invisible'}`}>
-        <div className="flex items-center gap-[clamp(0.5rem,2vw,1rem)]">
-          <Mascot size={88} className="size-[clamp(3rem,9vh,5.5rem)] shrink-0" />
-          <div className="min-w-0">
-            <h1 className="text-[clamp(1.5rem,4.5vmin_+_0.5rem,2.25rem)] leading-tight font-extrabold text-calm-ink">Who is here today?</h1>
-            <p className="mt-1 text-[clamp(1.05rem,3vmin_+_0.4rem,1.5rem)] leading-snug font-semibold text-calm-muted">Tap your picture to start</p>
-          </div>
-        </div>
+    <div className="child-gutter child-bottom relative isolate flex min-h-full flex-col items-center pt-[max(clamp(1rem,9vh,5.25rem),env(safe-area-inset-top))] text-calm-ink">
+      <MeadowScene />
+      <h1 className="text-center text-[clamp(1.875rem,7vmin,3.5rem)] leading-tight font-extrabold">Who is here today?</h1>
+      <p className="mt-2 text-[clamp(1.125rem,3.6vmin,1.75rem)] font-bold">Tap your picture</p>
 
-        <div className="flex w-full flex-wrap justify-center gap-[clamp(0.75rem,3vmin,1.5rem)]">
-          {avatars?.map((a) => <AvatarTile key={a.id} avatar={a} onChoose={choose} />)}
-          {/* While loading: an invisible tile of the same size, so nothing moves when they arrive. */}
-          {!avatars && !problem && (
-            <div aria-hidden className={`invisible ${TILE}`}>
-              <div className={AVATAR} />
-              <span className={NAME}>&nbsp;</span>
-            </div>
-          )}
-        </div>
-        {problem && <p className="text-xl text-calm-muted">{problem}</p>}
-      </section>
+      <main aria-busy={!avatars && !problem} className="my-[clamp(1rem,6vh,3.25rem)] flex w-full max-w-6xl flex-wrap justify-center gap-[clamp(1rem,3vmin,1.625rem)]">
+        {avatars?.map((a) => <AvatarTile key={a.id} avatar={a} onChoose={(x) => void choose(x)} />)}
+        {problem && <p className="rounded-tile bg-[#fffdf8] px-6 py-4 text-xl font-bold">Please ask your teacher for help.</p>}
+      </main>
 
-      {/* Adult links (not for the child). At the bottom, right after the card's lower auto margin. */}
-      <div className="flex flex-col items-center gap-1 compact:flex-row compact:gap-4">
-        <Link to="/staff/login" data-adult-link className="rounded-lg px-4 py-2 text-sm text-calm-muted underline underline-offset-4">
-          Teacher / Admin login
+      {/* For adults, at the bottom. */}
+      <div className="mt-auto flex w-full items-end justify-between gap-4">
+        <SymbolCredit className="max-w-md rounded-lg bg-[#fffdf8]/85 px-3 py-1.5" />
+        <Link
+          to="/staff/login"
+          data-adult-link
+          aria-label="Staff: teacher and admin login"
+          className="flex min-h-touch shrink-0 items-center gap-3 rounded-full border-2 border-[#d9cdbb] bg-white px-6 text-[1.375rem] font-extrabold"
+        >
+          <LockIcon />
+          Staff
         </Link>
-        <SymbolCredit />
       </div>
-      <SceneBand tone="login" />
     </div>
   );
 }
