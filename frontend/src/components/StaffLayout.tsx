@@ -28,7 +28,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../app/AuthProvider';
 import { useStaffZoom } from '../app/viewportZoom';
 import { SymbolCredit } from './SymbolCredit';
-import { Mascot } from './Mascot';
+import { Logo } from './Logo';
 import { AdminIcon, CloseIcon, DashboardIcon, LibraryIcon, LogoutIcon, MenuIcon, ReportsIcon, StudentsIcon } from './icons';
 import { applyUpdateAtSafePoint, isUpdateWaiting, subscribeUpdate } from '../services/pwa';
 import { timeAgo, useStaffLive } from '../services/staffLive';
@@ -63,8 +63,8 @@ export function StaffLayout({ title, subtitle, actions, children }: Props) {
         {/* The aside fills the page height; its content stays in view while scrolling. */}
         <div className="sticky top-0 flex h-dvh flex-col">
           <div className="flex h-16 items-center gap-2 px-3 lg:px-5">
-            <Mascot size={34} />
-            <span className="hidden text-lg font-bold tracking-tight text-calm-accent lg:inline">EchoLink</span>
+            <Logo />
+            <span className="hidden text-xl font-semibold tracking-tight text-calm-ink lg:inline">EchoLink</span>
           </div>
           <NavItems rail />
         </div>
@@ -202,8 +202,8 @@ function MenuDrawer({ onClose }: { onClose: () => void }) {
         className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-calm-surface pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] shadow-lifted"
       >
         <div className="flex h-16 items-center gap-2 px-5">
-          <Mascot size={34} />
-          <span className="flex-1 text-lg font-bold tracking-tight text-calm-accent">EchoLink</span>
+          <Logo />
+          <span className="flex-1 text-xl font-semibold tracking-tight text-calm-ink">EchoLink</span>
           <button type="button" onClick={onClose} aria-label="Close menu" className="-mr-2 grid h-11 w-11 place-items-center rounded-lg hover:bg-calm-bg">
             <CloseIcon />
           </button>

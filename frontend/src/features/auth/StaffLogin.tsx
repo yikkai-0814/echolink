@@ -9,7 +9,7 @@ import { useStaffZoom } from '../../app/viewportZoom';
 import { homeFor } from '../../app/RequireRole';
 import { ApiError } from '../../services/apiClient';
 import { SLOW_MS, isConnectionProblem, waitForServer } from '../../services/serverReady';
-import { Mascot } from '../../components/Mascot';
+import { Logo } from '../../components/Logo';
 
 export function StaffLogin() {
   useStaffZoom();
@@ -58,8 +58,8 @@ export function StaffLogin() {
         {/* Brand side */}
         <div className="hidden flex-col justify-between bg-accent-soft p-10 md:flex">
           <div className="flex items-center gap-2">
-            <Mascot size={40} />
-            <span className="text-xl font-bold tracking-tight text-accent-strong">EchoLink</span>
+            <Logo />
+            <span className="text-[1.375rem] font-semibold tracking-tight text-calm-ink">EchoLink</span>
           </div>
           <div>
             <p className="text-2xl font-semibold leading-snug tracking-tight">Learn a word, then use it to communicate.</p>

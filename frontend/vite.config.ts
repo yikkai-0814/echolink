@@ -48,7 +48,7 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         registerType: 'prompt',
         injectRegister: false, // registered in src/services/pwa.ts
-        includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+        includeAssets: ['favicon.svg', 'icons/echolink-apple.png'],
         manifest: {
           name: 'EchoLink',
           short_name: 'EchoLink',
@@ -60,9 +60,9 @@ export default defineConfig(({ mode }) => {
           background_color: '#fff8ef',
           theme_color: '#fff8ef',
           icons: [
-            { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-            { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-            { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            { src: '/icons/echolink-192.png', sizes: '192x192', type: 'image/png' },
+            { src: '/icons/echolink-512.png', sizes: '512x512', type: 'image/png' },
+            { src: '/icons/echolink-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
         },
         workbox: {
