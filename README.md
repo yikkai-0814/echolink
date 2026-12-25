@@ -430,7 +430,8 @@ The full layout with every module is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE
   [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#symbols-and-licences).
 - **Fonts:** [Nunito](https://fonts.google.com/specimen/Nunito) and [Inter](https://fonts.google.com/specimen/Inter),
   both under the SIL Open Font License 1.1, self-hosted through Fontsource. The banner text is drawn from Nunito.
-- **Original artwork:** Echo the bird, the home background, the logo and the banner were drawn for EchoLink.
+- **Original artwork:** the meadow background, the app icon and the banner (with Echo the bird, no longer used in the
+  app) were drawn for EchoLink.
 - **Audio:** the English placeholder recordings were generated with Windows text-to-speech.
 - **Badges:** [shields.io](https://shields.io) with icons from [Simple Icons](https://simpleicons.org).
 - **Libraries:** React, Vite, Tailwind CSS, Express, Prisma and the other open-source packages in `package.json`,

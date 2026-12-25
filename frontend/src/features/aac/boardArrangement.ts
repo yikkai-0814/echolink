@@ -96,16 +96,16 @@ export function boardArrangement(layout: ChildLayout, width: number, height: num
   const bottom = bottomMargin(height);
 
   if (layout === 'wide') {
-    // strip padding 2 x 12, Clear 96, Speak 160, two 12 px gaps
-    return { layout, stripSlots: slotsFor(inner - 24 - 96 - 160 - 24), coreCols: 5, pager: 'side', tabRows: 0, pageGrid: grid };
+    // strip padding and border 2 x 17, Clear 104, Speak 168, two 16 px gaps
+    return { layout, stripSlots: slotsFor(inner - 34 - 104 - 168 - 32), coreCols: 5, pager: 'side', tabRows: 0, pageGrid: grid };
   }
 
   if (layout === 'compact') {
     // one top row (72): home 64, avatar 48, Clear 64, Speak 80; three 12 px gaps in
     // the top bar, 8 px between Clear and Speak, strip padding 2 x 6
     const stripRoom = inner - 64 - 48 - 64 - 80 - 3 * 12 - 8 - 12;
-    // below it: 4 px, the core row (64 + padding 12), 8 px, then tabs | board, bottom margin
-    const boardHeight = height - 72 - 4 - 76 - GAP - bottom;
+    // below it: 4 px, the core row (64 + padding 16), 8 px, then tabs | board, bottom margin
+    const boardHeight = height - 72 - 4 - 80 - GAP - bottom - 8;
     const tabRows = Math.max(1, Math.floor((boardHeight + GAP) / (TOUCH + GAP)));
     const tabCols = Math.ceil(folders / tabRows);
     const tabsWidth = tabCols * 72 + (tabCols - 1) * GAP;
@@ -118,12 +118,12 @@ export function boardArrangement(layout: ChildLayout, width: number, height: num
   const coreCols = inner - 12 >= 5 * TOUCH + 4 * 6 ? 5 : 3;
   const coreRows = coreCols === 5 ? 1 : 2;
   const coreRowHeight = Math.min(96, Math.max(64, 0.09 * height)); // clamp(4rem, 9vh, 6rem)
-  const coreHeight = 12 + coreRows * coreRowHeight + (coreRows - 1) * 6;
+  const coreHeight = 16 + coreRows * coreRowHeight + (coreRows - 1) * 10;
   const tabsPerRow = Math.max(1, Math.floor((inner + 6) / (TOUCH + 6)));
   const tabLines = Math.ceil(folders / tabsPerRow);
   const tabsHeight = tabLines * TOUCH + (tabLines - 1) * 6;
   // top bar 80, strip 72 + 8, 4 px, core, 8, tabs, 8, board, bottom margin
-  const boardHeight = height - 80 - 80 - 4 - coreHeight - GAP - tabsHeight - GAP - bottom;
+  const boardHeight = height - 80 - 80 - 4 - coreHeight - GAP - tabsHeight - GAP - bottom - 8; // 8: the last cards' lower edge
   const fit = bestFit(grid, (rows, cols) => {
     if (colsFit(cols, inner - SIDE_PAGERS) && rowsHeight(rows) <= boardHeight) return 'side';
     // page buttons in their own row under the grid: the full width, 72 px less height

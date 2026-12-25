@@ -44,7 +44,7 @@ Passwords are for local development only.
      chime, the other cards fade, and the card moves to the centre and turns over to show and say its word. A star
      floats to the row at the top (with animations off nothing moves; the word just appears). Tap **Next**.
    - Task 2 grape, task 3 **apple**, task 4 orange, task 5 papaya: tap the right card, then **Next** (**All done** after the last one).
-   - *All done!* with Echo and 6 stars this session (5 answers + 1 for finishing). "All done" is said once.
+   - *All done, Adam!* in the meadow, with 6 stars this session (5 answers + 1 for finishing). "All done" is said once.
 3. A second wrong tap on the same question fades the other cards and makes the correct one glow, so every question
    ends in success.
 4. The yellow **speaker** button plays the prompt again at any time.
@@ -92,7 +92,7 @@ The queue refreshes every 15 seconds and when the window gets focus, so a new su
 
 1. On the tablet: Home (hold), then **Talk**. The board shows:
    - the sentence strip, with Clear and a large **Speak** button
-   - the **Core words** panel: *I want, Help, Toilet, More, Stop*, always in the same place
+   - the yellow **core words** row: *I want, Help, Toilet, More, Stop*, always in the same place
    - the *Food & Drinks* folder on a 2×2 grid: water, milk and now **apple**, added after them so no card moves
 2. Tap **I want**, then **apple**. Each card speaks its word and joins the strip as a chip; each chip has a small
    remove button. Tap **Speak** (or a chip) and the tablet says *"I want apple"*. The sentence is saved as an AAC record

@@ -86,41 +86,6 @@ export const ReplayIcon = ({ className = 'h-8 w-8' }: IconProps) => (
   </svg>
 );
 
-/** Folder tab icons, chosen by the folder's key (data), with a plain folder as fallback. */
-export const FOLDER_ICONS: Record<string, (p: IconProps) => JSX.Element> = {
-  'food-drinks': ({ className = 'h-7 w-7' }) => (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
-      <path d="M5 8h7l-1 12H6z" />
-      <path d="M8.5 8 9.5 3" />
-      <circle cx="17" cy="15" r="4" />
-      <path d="M17 11c0-1.5 1-2.5 2-3" />
-    </svg>
-  ),
-  school: ({ className = 'h-7 w-7' }) => (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
-      <path d="M4 5.5C6.5 4.5 9 4.5 12 6c3-1.5 5.5-1.5 8-.5V19c-2.5-1-5-1-8 .5-3-1.5-5.5-1.5-8-.5z" />
-      <path d="M12 6v13.5" />
-    </svg>
-  ),
-  emotions: ({ className = 'h-7 w-7' }) => (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M8.5 10.5q1-1.2 2 0M13.5 10.5q1-1.2 2 0M8.5 14.5q3.5 3 7 0" />
-    </svg>
-  ),
-  objects: ({ className = 'h-7 w-7' }) => (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
-      <circle cx="8" cy="15" r="4.5" />
-      <path d="M13 6h7v7h-7z" />
-    </svg>
-  ),
-};
-export const FolderIcon = ({ className = 'h-7 w-7' }: IconProps) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
-    <path d="M3.5 6.5h6l2 2h9v10h-17z" />
-  </svg>
-);
-
 // Staff portal (sidebar, tables)
 export const DashboardIcon = ({ className = 'h-5 w-5' }: IconProps) => (
   <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>

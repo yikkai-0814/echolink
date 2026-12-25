@@ -1,5 +1,6 @@
 /**
- * One picture card. Used by the learning activities and the AAC board.
+ * One picture card on the Talk board: a raised white card, with a gold edge for
+ * a core word and a blue one for the others.
  *
  * - Always the same size whatever its state, so the layout never shifts.
  * - Touch via useCalmTap (acts on first touch, ignores repeats < 300 ms).
@@ -32,12 +33,14 @@ interface Props {
   motion?: CardMotion;
   motionKey?: number;
   fill?: boolean;
+  /** Phones: a thinner edge, so the picture stays big. */
+  small?: boolean;
   className?: string;
 }
 
 const MOTION_CLASS = { bounce: 'animate-calm-bounce', sway: 'animate-calm-sway' };
 
-export function CardTile({ card, onTap, showLabel = true, state = 'idle', correct = false, motion = null, motionKey = 0, fill = false, className = '' }: Props) {
+export function CardTile({ card, onTap, showLabel = true, state = 'idle', correct = false, motion = null, motionKey = 0, fill = false, small = false, className = '' }: Props) {
   const tap = useCalmTap((e) => onTap?.(card, e));
 
   return (
@@ -46,13 +49,15 @@ export function CardTile({ card, onTap, showLabel = true, state = 'idle', correc
       {...tap}
       aria-label={card.label}
       aria-disabled={state === 'faded'}
-      className={`relative block w-full rounded-tile transition-opacity duration-500 ${state === 'faded' ? 'opacity-25' : 'opacity-100'} ${className}`}
+      className={`relative block w-full rounded-[1.375rem] transition-opacity duration-500 ${state === 'faded' ? 'opacity-25' : 'opacity-100'} ${className}`}
     >
       {/* key restarts the one-shot animation when motionKey changes */}
       <span
         key={motionKey}
-        className={`relative flex h-full w-full flex-col items-center justify-center rounded-tile bg-calm-surface shadow-soft transition-shadow duration-500 ${
-          fill ? 'gap-1 p-2 [container-type:size]' : 'gap-2 p-3'
+        className={`relative flex h-full w-full flex-col items-center justify-center rounded-[1.375rem] bg-white ledge-low ${
+          card.isCore ? 'border-[#e5b95a] [--ledge:#ddb866]' : 'border-[#8dbbe3] [--ledge:#b4cfe6]'
+        } ${small ? 'border-[3px]' : 'border-4'} ${
+          fill ? `${small ? 'gap-0.5 p-1' : 'gap-1 px-1.5 py-2'} [container-type:size]` : 'gap-2 p-3'
         } ${state === 'glow' || correct ? 'ring-8 ring-calm-glow shadow-lifted' : ''} ${motion ? MOTION_CLASS[motion] : ''}`}
       >
         <img
@@ -64,9 +69,9 @@ export function CardTile({ card, onTap, showLabel = true, state = 'idle', correc
         {showLabel && (
           <span
             className={`max-w-full text-center font-extrabold leading-tight text-calm-ink hyphens-auto ${fill ? '' : 'text-3xl'}`}
-            // fill: the label scales with the tile (cqw = % of the tile's width),
+            // fill: the label scales with the tile (cqw / cqh = % of the tile's width / height),
             // so small tiles (a phone) keep most of their space for the picture.
-            style={fill ? { fontSize: 'clamp(0.8125rem, 14cqw, 1.75rem)' } : undefined}
+            style={fill ? { fontSize: 'clamp(0.8125rem, min(17cqw, 24cqh), 1.5rem)' } : undefined}
           >
             {card.label}
           </span>

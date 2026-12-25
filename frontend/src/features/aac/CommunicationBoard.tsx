@@ -1,9 +1,9 @@
 /**
  * Expressive AAC Engine (Proposal Module 2): the child's communication board.
  *
- *   ┌ [home] (avatar) Adam ★12                      <- child top bar ┐
+ *   ┌ [home]            Adam's words                <- child top bar ┐
  *   │ [ (I want x) (water x) [ ] [ ] [ ] [ ] ]  [Clear]  [Speak]      │
- *   │ ┌ Core words ─────────────────────────────┐                     │
+ *   │ ┌─────────────────────────────────────────┐                     │
  *   │ │ [I want] [Help] [Toilet] [More] [Stop]  │  <- fixed core row  │
  *   │ [Food & Drinks]   ‹ [card] [card] ›           <- folder tabs   │
  *   │ [School]            [card] [    ]                + grid (2x2..) │
@@ -35,12 +35,13 @@ import { CardTile } from '../../components/CardTile';
 import { CalmButton } from '../../components/CalmButton';
 import { HoldButton } from '../../components/HoldButton';
 import { useCalmTap } from '../../components/useCalmTap';
-import { ChevronLeftIcon, ChevronRightIcon, FOLDER_ICONS, FolderIcon, HomeIcon } from '../../components/icons';
+import { ChevronLeftIcon, ChevronRightIcon, HomeIcon } from '../../components/icons';
 import { ChildTopBar } from '../../components/ChildTopBar';
 import { boardFolders, pageCount, pageSlots, parseGrid, type Grid } from './boardLayout';
 import { addToStrip, removeItem, sentenceText, type StripItem } from './sentence';
 import { SentenceStrip, StripButtons } from './SentenceStrip';
 import { boardArrangement } from './boardArrangement';
+import { folderPicture } from './folderPicture';
 
 export function CommunicationBoard() {
   const navigate = useNavigate();
@@ -143,20 +144,20 @@ export function CommunicationBoard() {
   const buttons = <StripButtons small empty={strip.length === 0} onSpeak={speakSentence} onClear={() => setStrip([])} />;
 
   const tile = (card: CardData) => (
-    <CardTile key={card.id} card={card} showLabel={settings.labelsOn} onTap={(c, e) => tapCard(c, e.timeStamp)} fill className="h-full" {...motionFor(card)} />
+    <CardTile key={card.id} card={card} small={!wide} showLabel={settings.labelsOn} onTap={(c, e) => tapCard(c, e.timeStamp)} fill className="h-full" {...motionFor(card)} />
   );
 
   /* Core words: never move. Ordered by coreOrder on the server. */
   const core = (
     <section
       aria-labelledby="core-words"
-      className={`relative shrink-0 bg-calm-butter/80 ring-2 ring-calm-star/40 ${wide ? 'rounded-big px-4 pt-4 pb-3' : 'rounded-tile p-1.5'}`}
+      className={`shrink-0 rounded-tile bg-[#ffefc2] ${wide ? 'px-3.5 pt-3.5 pb-5' : 'p-1.5 pb-2.5'}`}
     >
-      <h2 id="core-words" className={wide ? 'absolute -top-3 left-6 rounded-full bg-calm-butter px-3 text-base font-extrabold ring-2 ring-calm-star/40' : 'sr-only'}>
+      <h2 id="core-words" className="sr-only">
         Core words
       </h2>
       <div
-        className={`mx-auto grid max-w-3xl ${wide ? 'h-32 grid-cols-5 grid-rows-1 gap-3' : 'gap-1.5'}`}
+        className={`grid ${wide ? 'h-[clamp(5rem,28vh-6.25rem,8.375rem)] grid-cols-5 grid-rows-1 gap-3' : 'mx-auto max-w-3xl gap-x-1.5 gap-y-2.5'}`}
         style={wide ? undefined : { gridTemplateColumns: `repeat(${arr.coreCols}, minmax(0, 1fr))`, gridAutoRows: layout === 'stacked' ? 'clamp(4rem, 9vh, 6rem)' : '4rem' }}
       >
         {coreCards.map(tile)}
@@ -167,7 +168,7 @@ export function CommunicationBoard() {
   const tabs = (
     <nav
       aria-label="Folders"
-      className={wide ? 'flex w-64 shrink-0 flex-col gap-3 overflow-y-auto py-1' : layout === 'stacked' ? 'grid shrink-0 gap-1.5' : 'grid shrink-0 content-start gap-2'}
+      className={wide ? 'flex w-[13.125rem] shrink-0 flex-col gap-3.5 overflow-y-auto' : layout === 'stacked' ? 'grid shrink-0 gap-1.5' : 'grid shrink-0 content-start gap-2'}
       style={
         wide
           ? undefined
@@ -181,7 +182,7 @@ export function CommunicationBoard() {
           key={f.id}
           small={!wide}
           name={f.name}
-          folderKey={folders.find((x) => x.id === f.id)?.key ?? ''}
+          picture={folderPicture(folders.find((x) => x.id === f.id)?.key ?? '', f.cards)}
           selected={f.id === folder?.id}
           onTap={() => {
             setFolderId(f.id);
@@ -200,23 +201,31 @@ export function CommunicationBoard() {
   /* A size container: the grid is sized from the space left here (never below 64 px a card). */
   const board = (
     <main
-      className={`flex min-h-0 min-w-0 flex-1 items-center justify-center [container-type:size] ${wide ? 'gap-4' : 'gap-2'}`}
+      className={`flex min-h-0 min-w-0 flex-1 justify-center [container-type:size] ${wide ? 'items-start gap-4' : 'gap-2 stacked:items-start compact:items-center'}`}
       style={wide ? undefined : { minHeight: `calc(${grid.rows} * 4rem + ${grid.rows - 1} * ${gapRem}rem)` }}
     >
       {folder ? (
         <>
-          {side && back}
-          <div className="grid" style={gridStyle(grid, side, gapRem)}>
+          {side && !wide && back}
+          <div className="grid" style={gridStyle(grid, side, gapRem, wide)}>
             {pageSlots(folder.cards, grid, currentPage).map((card, i) =>
               card ? (
                 tile(card)
               ) : (
                 // Empty slot: keeps the grid's shape, so cards never shift.
-                <span key={`empty-${i}`} aria-hidden className="rounded-tile border-2 border-dashed border-calm-line" />
+                <span key={`empty-${i}`} aria-hidden className="rounded-[1.375rem] border-[3px] border-dashed border-[#e4d6bf]" />
               ),
             )}
           </div>
-          {side && next}
+          {/* Wide screens: both at the right, so the cards start next to their folder. */}
+          {wide ? (
+            <div className="flex h-full flex-col justify-center gap-4">
+              {back}
+              {next}
+            </div>
+          ) : (
+            side && next
+          )}
         </>
       ) : (
         <p className="text-center text-3xl font-bold text-calm-muted stacked:text-2xl compact:text-2xl">Your teacher will add more pictures here.</p>
@@ -267,16 +276,15 @@ export function CommunicationBoard() {
 
   return (
     <div className="flex h-full flex-col">
-      <ChildTopBar start={homeButton} />
+      <ChildTopBar start={homeButton} title={`${bundle.student.name}'s words`} />
 
-      <div className="child-gutter child-bottom mx-auto flex min-h-0 w-full max-w-[100rem] flex-1 flex-col gap-3">
+      <div className="child-gutter child-bottom mx-auto flex min-h-0 w-full max-w-[100rem] flex-1 flex-col gap-[clamp(0.75rem,2.2vh,1.125rem)]">
         <SentenceStrip {...stripProps} />
         {core}
-        <div className="flex min-h-0 flex-1 gap-4">
+        <div className="flex min-h-0 flex-1 gap-5">
           {/* Folder tabs in the fixed folder order, in a column beside the grid
-              (a landscape tablet has width to spare, not height). 16rem fits the
-              longest seeded name, "Makanan & Minuman", on one line; a longer name
-              a teacher adds wraps neatly inside its tab. */}
+              (a landscape tablet has width to spare, not height). A long name
+              ("Makanan & Minuman") wraps inside its tab. */}
           {tabs}
           {board}
         </div>
@@ -288,28 +296,30 @@ export function CommunicationBoard() {
 /**
  * Card size for the grid: as big as fits in the space left (cqh/cqw = % of
  * the <main> size container), never smaller than the 64 px touch minimum.
- * A tile is at most as wide as it is tall; the picture inside shrinks to
- * leave room for the label (CardTile `fill`). Sizes are fixed per grid and
+ * On a phone a tile is at most as wide as it is tall; on wide screens the
+ * tiles share the full width. The picture inside shrinks to leave room for the label (CardTile `fill`). Sizes are fixed per grid and
  * screen size, so every page and every folder looks the same.
- * Side page buttons take 2 x 4rem plus their gaps.
+ * A tile is never much taller than it is wide (portrait screens).
+ * Side page buttons take 2 x 4rem plus their gaps (wide: one column, 4rem).
  */
-function gridStyle({ rows, cols }: Grid, sidePager: boolean, gapRem: number): CSSProperties {
+function gridStyle({ rows, cols }: Grid, sidePager: boolean, gapRem: number, wide: boolean): CSSProperties {
   const gap = `${gapRem}rem`;
-  const pagers = sidePager ? `(8rem + 2 * ${gap})` : '0rem';
-  const rowHeight = `max(4rem, min(22rem, calc((100cqh - ${rows - 1} * ${gap}) / ${rows})))`;
-  const colWidth = `max(4rem, min(20rem, calc((100cqw - ${pagers} - ${cols - 1} * ${gap}) / ${cols}), ${rowHeight}))`;
+  const pagers = wide ? `(4rem + ${gap})` : sidePager ? `(8rem + 2 * ${gap})` : '0rem';
+  const share = `calc((100cqw - ${pagers} - ${cols - 1} * ${gap}) / ${cols})`;
+  // 0.5rem: the lower edge of the last row's cards.
+  const rowHeight = `max(4rem, min(22rem, 1.25 * ${share}, calc((100cqh - 0.5rem - ${rows - 1} * ${gap}) / ${rows})))`;
+  const colWidth = wide ? `max(4rem, ${share})` : `max(4rem, min(20rem, ${share}, ${rowHeight}))`;
   return { gridTemplateColumns: `repeat(${cols}, ${colWidth})`, gridTemplateRows: `repeat(${rows}, ${rowHeight})`, gap };
 }
 
 
 /**
- * A folder tab: its icon (chosen by the folder's key, which is data) and name.
- * `small` (phones): a 64 px tile, icon above a short two-line name.
+ * A folder tab: its picture (folderPicture.ts) and name.
+ * `small` (phones): a 64 px tile, picture above a short two-line name.
  */
-function FolderTab({ name, folderKey, selected, small = false, onTap }: { name: string; folderKey: string; selected: boolean; small?: boolean; onTap(): void }) {
+function FolderTab({ name, picture, selected, small = false, onTap }: { name: string; picture?: string; selected: boolean; small?: boolean; onTap(): void }) {
   const tap = useCalmTap(onTap);
-  const Icon = FOLDER_ICONS[folderKey] ?? FolderIcon;
-  const look = selected ? 'bg-calm-sky text-calm-ink shadow-soft ring-2 ring-calm-accent/40' : 'border-2 border-calm-line bg-calm-surface text-calm-muted';
+  const look = selected ? 'border-[#2b5c8a] bg-[#d6e7f7]' : 'border-[#c9ddf0] bg-white';
   if (small) {
     return (
       <button
@@ -317,9 +327,9 @@ function FolderTab({ name, folderKey, selected, small = false, onTap }: { name: 
         {...tap}
         aria-pressed={selected}
         aria-label={name}
-        className={`flex h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-tile px-1 text-center text-[0.6875rem] leading-tight font-extrabold ${look}`}
+        className={`flex h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[1.25rem] border-[3px] px-1 text-center text-[0.6875rem] leading-tight font-extrabold ${look}`}
       >
-        <Icon className="h-6 w-6 shrink-0" />
+        <img src={picture} alt="" draggable={false} className="h-7 w-7 shrink-0 object-contain" />
         <span className="line-clamp-2 max-w-full hyphens-auto">{name}</span>
       </button>
     );
@@ -329,10 +339,10 @@ function FolderTab({ name, folderKey, selected, small = false, onTap }: { name: 
       type="button"
       {...tap}
       aria-pressed={selected}
-      className={`flex min-h-touch w-full shrink-0 items-center gap-2.5 rounded-tile px-3.5 py-2 text-left text-lg leading-tight font-extrabold text-balance ${look}`}
+      className={`flex max-h-[6.5rem] min-h-touch w-full flex-1 items-center gap-2.5 rounded-3xl border-4 px-3 py-1 text-left text-xl leading-tight font-extrabold ${look}`}
     >
-      <Icon className="h-7 w-7 shrink-0" />
-      {name}
+      <img src={picture} alt="" draggable={false} className="h-12 max-h-full w-12 shrink-0 object-contain" />
+      <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{name}</span>
     </button>
   );
 }
@@ -342,7 +352,7 @@ function PageButton({ direction, hidden, small = false, onTap }: { direction: 'b
   const Icon = direction === 'back' ? ChevronLeftIcon : ChevronRightIcon;
   return (
     <div className={`shrink-0 ${hidden ? 'invisible' : ''}`} aria-hidden={hidden}>
-      <CalmButton variant="soft" label={direction === 'back' ? 'Previous page' : 'Next page'} onTap={onTap} disabled={hidden} className={`${small ? 'h-16' : 'h-24'} w-16 px-0!`}>
+      <CalmButton variant="soft" label={direction === 'back' ? 'Previous page' : 'Next page'} onTap={onTap} disabled={hidden} className={`${small ? 'h-16' : 'h-20'} w-16 px-0!`}>
         <Icon className="mx-auto h-10 w-10" />
       </CalmButton>
     </div>

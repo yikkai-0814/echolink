@@ -5,10 +5,10 @@
  *   remove button. Tapping a chip plays the whole sentence, as before.
  * - A large labelled Speak button plays the whole sentence too; Clear empties
  *   the strip (StripButtons; on a phone they sit in the top bar instead).
- * - Fixed number of slots with soft placeholders, so the strip never
+ * - Fixed number of slots (empty ones just stay blank), so the strip never
  *   changes size as cards are added (layouts that never shift). Phones have
  *   fewer slots (boardArrangement.ts), so every chip stays at least 64 px.
- * - While the sentence is playing, the strip has a soft green outline.
+ * - While the sentence is playing, the strip has a soft yellow outline.
  *
  * Touch targets: every button is at least 64 px, except the chip's remove
  * button: 48 x 48 px (a 32 px circle inside a 48 px hit area). Tapping just
@@ -40,17 +40,17 @@ export function SentenceStrip({ strip, slots, small = false, withButtons = true,
   const sentence = sentenceText(strip);
 
   return (
-    <div className={`flex shrink-0 items-stretch ${small ? 'h-[4.5rem] w-full gap-2' : 'h-24 gap-3'}`}>
+    <div className={`flex shrink-0 items-stretch ${small ? 'h-[4.5rem] w-full gap-2' : 'h-[clamp(5rem,28vh-6.25rem,8.25rem)] gap-4'}`}>
       <div
         role="group"
         aria-label={strip.length ? `Sentence: ${sentence}` : 'Sentence strip (empty)'}
-        className={`flex min-w-0 flex-1 items-center bg-calm-surface shadow-soft transition-shadow duration-300 ${small ? 'gap-2 rounded-tile px-1.5' : 'gap-2 rounded-big px-3'} ${speaking ? 'ring-4 ring-calm-glow' : ''}`}
+        className={`flex min-w-0 flex-1 items-center rounded-tile border-[#e4d6bf] bg-white transition-shadow duration-300 ${small ? 'gap-2 border-2 px-1' : 'gap-3 border-[3px] px-3.5'} ${speaking ? 'ring-4 ring-[#f2bc45]' : ''}`}
       >
         {items.map((item, i) =>
           item ? (
             <Chip key={item.key} item={item} small={small} sentence={sentence} showLabel={showLabels} onSpeak={onSpeak} onRemove={onRemove} />
           ) : (
-            <span key={`empty-${i}`} aria-hidden className={`min-w-0 flex-1 rounded-tile border-2 border-dashed border-calm-line ${small ? 'h-16' : 'h-20'}`} />
+            <span key={`empty-${i}`} aria-hidden className={`min-w-0 flex-1 ${small ? '' : 'max-w-[6.5rem]'}`} />
           ),
         )}
       </div>
@@ -70,8 +70,8 @@ export function StripButtons({ small = false, empty, onSpeak, onClear }: { small
         disabled={empty}
         className={
           small
-            ? 'flex h-16 w-16 shrink-0 flex-col items-center justify-center px-0! text-sm! font-extrabold!'
-            : 'flex h-full w-24 flex-col items-center justify-center gap-1 px-0! text-xl! font-extrabold!'
+            ? 'flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-[1.25rem]! border-2! border-[#e4d6bf]! bg-white! px-0! text-sm! font-extrabold! text-calm-ink!'
+            : 'flex h-full w-26 flex-col items-center justify-center gap-1 border-[3px]! border-[#e4d6bf]! bg-white! px-0! text-xl! font-extrabold! text-calm-ink!'
         }
       >
         <ClearIcon className={small ? 'h-7 w-7' : 'h-9 w-9'} />
@@ -83,11 +83,11 @@ export function StripButtons({ small = false, empty, onSpeak, onClear }: { small
         onTap={() => onSpeak(performance.now())}
         className={
           small
-            ? 'flex h-16 w-20 shrink-0 flex-col items-center justify-center rounded-tile! bg-calm-butter! px-0! text-base! font-extrabold!'
-            : 'flex h-full w-40 flex-col items-center justify-center gap-1 rounded-big! bg-calm-butter! text-2xl! font-extrabold!'
+            ? 'flex h-16 w-20 shrink-0 flex-col items-center justify-center rounded-[1.25rem]! bg-[#ffe7a8]! px-0! text-base! font-extrabold! ledge-low [--ledge:#ebcb7a]'
+            : 'flex h-full w-42 flex-col items-center justify-center gap-0.5 bg-[#ffe7a8]! text-[1.75rem]! font-extrabold! ledge-low [--ledge:#ebcb7a]'
         }
       >
-        <SpeakerIcon className={small ? 'h-8 w-8' : 'h-11 w-11'} />
+        <SpeakerIcon className={small ? 'h-8 w-8' : 'h-14 w-14'} />
         Speak
       </CalmButton>
     </>
@@ -115,15 +115,15 @@ function Chip({
     onRemove(item.key);
   });
   return (
-    <span className={`relative min-w-0 flex-1 animate-calm-appear ${small ? 'h-16' : 'h-20'}`}>
+    <span className={`relative min-w-0 flex-1 animate-calm-appear ${small ? 'h-16' : 'h-[84%] max-w-[6.5rem]'}`}>
       {/* The label scales with the chip (cqw) and may take two lines ("Saya mahu"); the picture takes the rest. */}
       <button
         type="button"
         {...speak}
         aria-label={`Say: ${sentence}`}
-        className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-tile bg-calm-sky/70 px-1 py-1 [container-type:inline-size]"
+        className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-[1.125rem] bg-calm-bg px-1 py-1 [container-type:inline-size]"
       >
-        <img src={item.card.imageUrl} alt="" draggable={false} className="min-h-0 w-full max-w-11 flex-1 object-contain" />
+        <img src={item.card.imageUrl} alt="" draggable={false} className="min-h-0 w-full max-w-18 flex-1 object-contain" />
         {showLabel && (
           <span className="line-clamp-2 w-full text-center leading-[1.1] font-extrabold hyphens-auto" style={{ fontSize: 'clamp(0.75rem, 17cqw, 1.125rem)' }}>
             {item.card.label}

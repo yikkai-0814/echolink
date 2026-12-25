@@ -6,6 +6,7 @@
  *
  * - `greeting` turns the name into "Hi Adam!" (home screen).
  * - `start` / `end` hold the adult-only hold buttons or a quick switch.
+ * - `title`: a centred title instead of the picture, name and stars (Talk).
  * - `avatarOnly`: just the picture (the Talk board on a phone, where the
  *   width is needed for Speak and Clear).
  * - Fixed height per screen size (shorter on phones), so nothing below it
@@ -20,12 +21,22 @@ interface Props {
   start?: ReactNode;
   center?: ReactNode;
   end?: ReactNode;
+  title?: string;
   greeting?: boolean;
   avatarOnly?: boolean;
 }
 
-export function ChildTopBar({ start, center, end, greeting = false, avatarOnly = false }: Props) {
+export function ChildTopBar({ start, center, end, title, greeting = false, avatarOnly = false }: Props) {
   const { student, starTotal } = useProfile().bundle;
+  if (title) {
+    return (
+      <header className="child-gutter safe-top grid h-24 shrink-0 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-4">
+        <div>{start}</div>
+        <h1 className="truncate text-3xl font-extrabold">{title}</h1>
+        <div className="justify-self-end">{end}</div>
+      </header>
+    );
+  }
   return (
     <header className="child-gutter safe-top flex h-24 shrink-0 items-center gap-4 stacked:h-20 stacked:gap-2 compact:h-[4.5rem] compact:gap-3">
       {start}

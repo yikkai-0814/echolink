@@ -170,6 +170,17 @@
     box-shadow: 0 1px 0 var(--ledge, #e3d6c0);
   }
 }
+/* The same, lower: for the smaller cards on the Talk board. */
+@utility ledge-low {
+  box-shadow: 0 0.375rem 0 var(--ledge, #e3d6c0);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+  &:active {
+    transform: translateY(0.25rem);
+    box-shadow: 0 0.125rem 0 var(--ledge, #e3d6c0);
+  }
+}
 /* Space for the status bar / notch above a top bar (added to its height). */
 @utility safe-top {
   box-sizing: content-box;
