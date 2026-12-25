@@ -3,6 +3,7 @@
  *
  * - profile / sensory settings
  * - assigned learning units with their cards
+ * - cards from other units, as the "very different" picture in Learn level 1
  * - the core row, the unlocked board cards and the board folders
  * - the voice pack for the child's language (audio URLs + TTS fallback texts)
  * - a scripted session plan (only in DEMO_MODE)
@@ -90,7 +91,8 @@ export async function getChildBundle(studentId: string) {
     Object.entries(phraseTexts).map(([key, text]) => [key, { text, audioUrl: phraseAudio.get(key) ?? null }]),
   );
 
-  const [coreCards, folders, scriptedPlans, stars] = await Promise.all([
+  const assignedUnits = profile.assignments.map((a) => a.unitId);
+  const [coreCards, folders, scriptedPlans, stars, contrastCards] = await Promise.all([
     prisma.card.findMany({ where: { isCore: true }, orderBy: { coreOrder: 'asc' } }),
     prisma.boardFolder.findMany({ orderBy: { sortOrder: 'asc' } }),
     config.demoMode
@@ -98,6 +100,11 @@ export async function getChildBundle(studentId: string) {
       : Promise.resolve([]),
     // Same sum as the teacher sees (studentService.starTotals): only this child's sessions.
     prisma.learningSession.aggregate({ where: { studentId }, _sum: { starsEarned: true } }),
+    // Built-in cards only: a teacher's own card can be a photo meant for one child.
+    prisma.card.findMany({
+      where: { isCore: false, createdById: null, AND: [{ unitId: { not: null } }, { unitId: { notIn: assignedUnits } }] },
+      orderBy: { createdAt: 'asc' },
+    }),
   ]);
 
   const { user, assignments, unlockedCards, userId: _u, teacherId: _t, ...settings } = profile;
@@ -111,6 +118,7 @@ export async function getChildBundle(studentId: string) {
       name: lang === 'ms' ? unit.nameMs : unit.nameEn,
       cards: unit.cards.map(toDto),
     })),
+    contrastCards: contrastCards.map(toDto),
     coreCards: coreCards.map(toDto),
     boardCards: unlockedCards.map((u) => toDto(u.card)),
     folders: folders.map((f) => ({ id: f.id, key: f.key, name: lang === 'ms' ? f.nameMs : f.nameEn })),

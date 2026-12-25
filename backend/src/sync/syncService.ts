@@ -69,6 +69,8 @@ async function storeSession(studentId: string, record: Extract<SyncRecord, { typ
 
   const data = {
     unitId: p.unitId,
+    area: p.area,
+    level: p.level ?? null,
     activityId: p.activityId,
     startedAt: new Date(p.startedAt),
     endedAt: p.endedAt ? new Date(p.endedAt) : null,

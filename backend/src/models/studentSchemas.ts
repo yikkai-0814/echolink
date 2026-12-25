@@ -17,7 +17,10 @@ export const settingsPatchSchema = z
     volume: fraction,
     maxVolume: fraction,
     animationsOn: z.boolean(),
-    matchingChoices: z.union([z.literal(2), z.literal(3), z.literal(4)]),
+    /** 0 = automatic: follows the child's Learn level. */
+    matchingChoices: z.union([z.literal(0), z.literal(2), z.literal(3), z.literal(4)]),
+    /** When the word shows in Learn (labelsOn is for the Talk board). */
+    showWord: z.enum(['after', 'always', 'never']),
     boardGrid: z.enum(['2x2', '2x3', '3x3']),
     labelsOn: z.boolean(),
     /** Calm hills and clouds on the child home screen (phase g). */

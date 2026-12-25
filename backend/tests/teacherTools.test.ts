@@ -74,6 +74,12 @@ describe('sensory settings (Step 1: configure the child)', () => {
     expect(res.body.settings).toMatchObject({ labelsOn: false, boardGrid: '2x2', volume: 0.3 });
   });
 
+  it('saves when the word shows in Learn, and automatic pictures', async () => {
+    const res = await api().patch(`/api/students/${studentId}/settings`, { showWord: 'never', matchingChoices: 0 });
+    expect(res.status).toBe(200);
+    expect((await bundle()).settings).toMatchObject({ showWord: 'never', matchingChoices: 0 });
+  });
+
   it('never lets the volume go above the maximum (checked against the stored maximum too)', async () => {
     expect((await api().patch(`/api/students/${studentId}/settings`, { volume: 0.7 })).status).toBe(400);
     expect((await api().patch(`/api/students/${studentId}/settings`, { maxVolume: 0.2 })).status).toBe(400);
@@ -82,6 +88,8 @@ describe('sensory settings (Step 1: configure the child)', () => {
 
   it.each([
     [{ matchingChoices: 5 }],
+    [{ showWord: 'sometimes' }],
+    [{ learnLevel: 2 }], // levels are not a plain setting
     [{ boardGrid: '4x4' }],
     [{ language: 'fr' }],
     [{ masteryThreshold: 0.3 }],
@@ -89,6 +97,20 @@ describe('sensory settings (Step 1: configure the child)', () => {
     [{ teacherId: 'someone-else' }], // not a setting: unknown fields are refused
   ])('rejects invalid settings %o with 400', async (body) => {
     expect((await api().patch(`/api/students/${studentId}/settings`, body)).status).toBe(400);
+  });
+});
+
+describe('pictures from other units (Learn level 1)', () => {
+  it('come from units the child does not have, and never include a card made by a teacher', async () => {
+    await api().put(`/api/students/${studentId}/units`, { unitIds: [unit.fruit] });
+    const teacherId = (await prisma.user.findUniqueOrThrow({ where: { email: 'teacher@echolink.test' } })).id;
+    const own = await prisma.card.create({ data: { key: 'own-bottle', labelEn: 'my bottle', imageUrl: '/x.png', unitId: unit.drinks, createdById: teacherId } });
+    const keys = (await bundle()).contrastCards.map((c: { key: string }) => c.key);
+    await prisma.card.delete({ where: { id: own.id } });
+    expect(keys).toContain('milk');
+    expect(keys).not.toContain('apple');
+    expect(keys).not.toContain('core-help');
+    expect(keys).not.toContain('own-bottle');
   });
 });
 

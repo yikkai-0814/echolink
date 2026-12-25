@@ -86,7 +86,7 @@ describe('students', () => {
     expect(res.body.avatarUrl).toMatch(/\.svg$/);
     const child = (await request(app).post('/api/auth/child-login').send({ studentId: res.body.id })).body.token;
     const bundle = (await request(app).get('/api/me/bundle').set(bearer(child))).body;
-    expect(bundle.settings).toMatchObject({ matchingChoices: 3, boardGrid: '2x2', labelsOn: true, masteryThreshold: 0.8 });
+    expect(bundle.settings).toMatchObject({ matchingChoices: 0, learnLevel: 1, numbersLevel: 1, showWord: 'after', boardGrid: '2x2', labelsOn: true, masteryThreshold: 0.8 });
     expect(bundle.units).toEqual([]);
   });
 

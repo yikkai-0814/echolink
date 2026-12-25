@@ -59,6 +59,33 @@ describe('POST /api/sync', () => {
     expect(stored.firstTryCorrect).toBe(1);
   });
 
+  it('saves the level that was played', async () => {
+    const s = randomUUID();
+    await sync(siti.token, [sessionRecord(s, { area: 'learn', level: 1 })]);
+    expect(await prisma.learningSession.findUniqueOrThrow({ where: { id: s } })).toMatchObject({ area: 'learn', level: 1 });
+  });
+
+  it('accepts a session saved offline by the old app (no area or level) as Learn with an empty level', async () => {
+    const s = randomUUID();
+    const old = sessionRecord(s, { endedAt: new Date().toISOString(), scriptedPlanId: null });
+    expect(old.payload).not.toHaveProperty('area');
+    expect(old.payload).not.toHaveProperty('level');
+    const res = await sync(siti.token, [
+      old,
+      attemptRecord(randomUUID(), s, 'water', 'water', 0),
+      attemptRecord(randomUUID(), s, 'milk', 'tea', 1),
+    ]);
+    expect(res.status).toBe(200);
+    expect(res.body.accepted).toHaveLength(3);
+    const stored = await prisma.learningSession.findUniqueOrThrow({ where: { id: s }, include: { attempts: true } });
+    expect(stored).toMatchObject({ area: 'learn', level: null, unitId: drinksUnitId, firstTryCorrect: 1, starsEarned: 3 });
+    expect(stored.attempts).toHaveLength(2);
+  });
+
+  it('refuses a level that is not built yet', async () => {
+    expect((await sync(siti.token, [sessionRecord(randomUUID(), { area: 'learn', level: 3 })])).status).toBe(400);
+  });
+
   it('is idempotent: sending the same batch twice stores everything once', async () => {
     const s = randomUUID();
     const batch = [sessionRecord(s), attemptRecord(randomUUID(), s, 'water', 'water', 0)];

@@ -37,7 +37,7 @@ export interface ReportAttempt {
 
 export interface ReportSession {
   id: string;
-  unitId: string;
+  unitId: string | null;
   activityId: string;
   startedAt: Date;
   endedAt: Date | null;

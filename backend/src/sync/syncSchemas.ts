@@ -6,11 +6,19 @@
  * connection never create duplicates (idempotent sync).
  */
 import { z } from 'zod';
+import { MAX_LEVEL } from '../services/levelRules';
 
 const isoDate = z.string().datetime({ offset: true });
 
+/**
+ * `area` and `level` are optional: a tablet may still hold sessions saved
+ * offline by an app version from before levels existed. They are stored as
+ * Learn sessions without a level.
+ */
 export const sessionPayload = z.object({
   unitId: z.string().min(1),
+  area: z.literal('learn').default('learn'),
+  level: z.number().int().min(1).max(MAX_LEVEL.learn).nullable().optional(),
   activityId: z.string().min(1).max(64),
   startedAt: isoDate,
   endedAt: isoDate.nullable().optional(),
