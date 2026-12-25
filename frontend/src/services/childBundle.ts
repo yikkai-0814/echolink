@@ -70,7 +70,7 @@ export interface ChildBundle {
   starTotal?: number;
   settings: ChildSettings;
   units: UnitData[];
-  /** Pictures from units the child does not have, only shown as the other picture at Learn level 1. */
+  /** Cards from units the child does not have: the other picture at Learn level 1, sometimes the one asked for. */
   contrastCards?: CardData[];
   coreCards: CardData[];
   boardCards: CardData[];
@@ -115,11 +115,10 @@ export async function fetchChildBundle(onLate?: (b: ChildBundle) => void): Promi
 
 /** Every picture and recording a bundle refers to (for the offline media cache). */
 export function bundleMediaUrls(b: ChildBundle): string[] {
-  const cards = [...b.coreCards, ...b.boardCards, ...b.units.flatMap((u) => u.cards)];
+  const cards = [...b.coreCards, ...b.boardCards, ...b.units.flatMap((u) => u.cards), ...(b.contrastCards ?? [])];
   const urls = [
     b.student.avatarUrl,
     ...cards.flatMap((c) => [c.imageUrl, c.wordAudioUrl, c.promptAudioUrl]),
-    ...(b.contrastCards ?? []).map((c) => c.imageUrl), // never spoken
     ...Object.values(b.phrases).map((p) => p.audioUrl),
   ];
   return [...new Set(urls.filter((u): u is string => !!u))];

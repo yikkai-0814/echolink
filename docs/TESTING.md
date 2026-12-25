@@ -74,7 +74,8 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
   name) before the right answer, then only that word; Always; Never; long words fit the card.
 - **`services/serverReady.test.ts`**: what counts as "the server is waking up", and waiting until it is ready.
 - **`features/learning/activities/pictureMatching/pictureMatching.test.ts`**: question planning (levels 1 and 2,
-  automatic or 2/3/4 pictures, no repeats in a row, scripted plan) and first-try scoring.
+  automatic or 2/3/4 pictures, no repeats in a row, scripted plan; at level 1, always tapping the fruit, or the same
+  side, stays below 80%) and first-try scoring.
 - **`features/mastery/masteryText.test.ts`**: the wording of the approval suggestion.
 - **`features/progress/classOverview.test.ts`**: dashboard figures (week starts Monday, pooled accuracy, daily trend,
   sessions per day, activity feed) and the Students table search and sort.

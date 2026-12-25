@@ -86,16 +86,63 @@ describe('Learn levels', () => {
   const isFruit = (c: CardData) => FRUIT.some((f) => f.id === c.id);
   const many = (over: Partial<ActivityContext>) => planMatchingQuestions(ctx({ questionCount: 200, ...over }));
 
-  it('level 1: two very different pictures, the word asked for is always from the unit', () => {
-    for (const q of many({ level: 1 })) {
+  /** 200 separate sessions of 5 questions at level 1. */
+  const sessions = (over: Partial<ActivityContext> = {}) =>
+    Array.from({ length: 200 }, (_, i) => planMatchingQuestions(ctx({ level: 1, random: seeded(1 + i * 9_999_991), ...over })));
+  /** The score of a child who always taps the picture that `choose` picks. */
+  const score = (qs: ReturnType<typeof planMatchingQuestions>, choose: (choices: CardData[]) => CardData) =>
+    firstTryAccuracy(
+      qs.map((q) => {
+        const tapped = choose(q.choices);
+        return { targetCardId: q.target.id, firstSelectedCardId: tapped.id, wrongTaps: tapped.id === q.target.id ? 0 : 1, responseMs: 1000 };
+      }),
+    );
+
+  it('level 1: always two pictures, one from the unit and one from another unit', () => {
+    for (const q of sessions().flat()) {
       expect(q.choices).toHaveLength(2);
-      expect(isFruit(q.target)).toBe(true);
-      expect(q.choices.filter(isFruit)).toEqual([q.target]);
+      expect(q.choices.filter(isFruit)).toHaveLength(1);
+      expect(q.choices).toContain(q.target);
     }
   });
 
+  it('level 1: exactly 2 of 5 questions ask for the other-unit picture, in a random order', () => {
+    const orders = sessions().map((qs) => qs.map((q) => (isFruit(q.target) ? 'F' : 'o')).join(''));
+    for (const o of orders) expect(o.replaceAll('F', '')).toBe('oo');
+    expect(new Set(orders).size).toBe(10); // every possible order happens
+  });
+
+  it('level 1: "always tap the fruit" stays below 80% (it scores 60%)', () => {
+    for (const qs of sessions()) {
+      const s = score(qs, (choices) => choices.find(isFruit)!);
+      expect(s).toBeLessThan(0.8);
+      expect(s).toBe(0.6);
+    }
+  });
+
+  it('level 1: "always tap the drink", "always left" and "always right" stay below 80% too', () => {
+    for (const qs of sessions()) {
+      expect(score(qs, (c) => c.find((x) => !isFruit(x))!)).toBeLessThan(0.8);
+      expect(score(qs, (c) => c[0])).toBeLessThan(0.8);
+      expect(score(qs, (c) => c[1])).toBeLessThan(0.8);
+    }
+  });
+
+  it('level 1 with 3 or 4 pictures: tapping the only fruit still stays below 80%', () => {
+    for (const n of [3, 4]) {
+      for (const qs of sessions({ settings: { matchingChoices: n } as ChildSettings })) {
+        expect(score(qs, (c) => c.find(isFruit)!)).toBe(0.6);
+      }
+    }
+  });
+
+  it('level 1: the sound of an other-unit word is preloaded', () => {
+    const q = sessions()[0].find((x) => !isFruit(x.target))!;
+    expect(pictureMatching.assetsFor(q).audio).toContain(q.target.promptAudioUrl);
+  });
+
   it('level 1: never an orange next to orange juice', () => {
-    const oranges = many({ level: 1 }).filter((q) => q.target.key === 'orange');
+    const oranges = many({ level: 1 }).filter((q) => q.choices.some((c) => c.key === 'orange'));
     expect(oranges.length).toBeGreaterThan(0);
     for (const q of oranges) expect(q.choices.map((c) => c.key)).not.toContain('orange-juice');
   });

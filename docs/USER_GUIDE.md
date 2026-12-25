@@ -58,7 +58,10 @@ The scripted plan is used once. To repeat the demo, run `npm run db:reset` (or `
 
 ### Learn levels
 
-- **Level 1**: two very different pictures. The other picture comes from another unit (a banana and a glass of milk).
+- **Level 1**: two very different pictures, one from the child's unit and one from another unit (a banana and a glass of
+  milk). 2 of every 5 questions ask for the other-unit picture, so always tapping the fruit does not work. Level 1
+  answers are saved and shown in reports, but they never suggest a word for the board. The teacher can still add any
+  card to the board directly.
 - **Level 2**: three similar pictures from the same unit.
 
 If the teacher sets *Pictures to choose from* to 2, 3 or 4, that number is used at every level.

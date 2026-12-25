@@ -1,8 +1,11 @@
 /**
  * Picture matching: plan the questions for one session.
  *
- * - Level 1: two very different pictures. The other picture comes from
- *   another unit (a banana and a glass of milk).
+ * - Level 1: two very different pictures, one from this unit and one from
+ *   another unit (a banana and a glass of milk). In 2 of every 5 questions,
+ *   in random order, the child is asked for the other-unit picture, so always
+ *   tapping the fruit does not work. The right picture is on the left and on
+ *   the right about equally often, for the same reason.
  * - Level 2: three similar pictures, all from the same unit.
  * - The teacher can fix the number of pictures (2, 3 or 4) in the settings.
  * - Targets are random: each card once before repeats, never the same card
@@ -34,16 +37,27 @@ export function shareAWord(a: CardData, b: CardData): boolean {
   return words(b).some((w) => inA.has(w));
 }
 
-/** Level 1: other units first; the same unit only when there is nothing else. */
-function pickDifferent(ctx: ActivityContext, target: CardData, n: number): CardData[] {
-  const picked = pickDistractors(
-    ctx.otherCards.filter((c) => !shareAWord(c, target)),
-    target,
-    n,
-    ctx.random,
-  );
-  const rest = ctx.cards.filter((c) => !picked.some((x) => x.id === c.id));
-  return [...picked, ...pickDistractors(rest, target, n - picked.length, ctx.random)];
+/** Level 1: this part of the questions asks for the picture from another unit. */
+export const OTHER_UNIT_SHARE = 2 / 5;
+
+function planVeryDifferent(ctx: ActivityContext, pictures: number): MatchingQuestion[] {
+  const { cards, otherCards, questionCount: total, random } = ctx;
+  const askOther = shuffle(Array.from({ length: total }, (_, i) => i < Math.round(total * OTHER_UNIT_SHARE)), random);
+  const places = shuffle(Array.from({ length: total }, (_, i) => i % pictures), random);
+  const shown = new Set<string>(); // other-unit cards: all different while there are enough
+
+  return pickTargets(cards, total, random).map((own, i) => {
+    const usable = shuffle(otherCards.filter((c) => c.id !== own.id && !shareAWord(c, own)), random);
+    const others = [...usable.filter((c) => !shown.has(c.id)), ...usable.filter((c) => shown.has(c.id))].slice(0, pictures - 1);
+    others.forEach((c) => shown.add(c.id));
+    // Always one card of this unit, whichever is asked for: the mix of pictures gives nothing away.
+    // With no other unit to use, the rest comes from this unit too.
+    const target = askOther[i] && others.length > 0 ? others[0] : own;
+    const all = [own, ...others, ...pickDistractors(cards, own, pictures - 1 - others.length, random)];
+    const choices = shuffle(all.filter((c) => c !== target), random);
+    choices.splice(places[i], 0, target);
+    return { target, choices };
+  });
 }
 
 export function planMatchingQuestions(ctx: ActivityContext): MatchingQuestion[] {
@@ -58,12 +72,10 @@ export function planMatchingQuestions(ctx: ActivityContext): MatchingQuestion[] 
     if (scripted.length > 0) return scripted;
   }
 
-  const others = pictureCount(ctx.settings.matchingChoices, ctx.level) - 1;
+  const pictures = pictureCount(ctx.settings.matchingChoices, ctx.level);
+  if (ctx.level <= 1) return planVeryDifferent(ctx, pictures);
   return pickTargets(ctx.cards, ctx.questionCount, ctx.random).map((target) => ({
     target,
-    choices: shuffle(
-      [target, ...(ctx.level <= 1 ? pickDifferent(ctx, target, others) : pickDistractors(ctx.cards, target, others, ctx.random))],
-      ctx.random,
-    ),
+    choices: shuffle([target, ...pickDistractors(ctx.cards, target, pictures - 1, ctx.random)], ctx.random),
   }));
 }
