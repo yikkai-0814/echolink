@@ -6,6 +6,7 @@
  *   /child                 child home                      CHILD
  *   /child/learn           unit choice -> learning session CHILD
  *   /child/learn/:unitId   Receptive Learning Engine       CHILD
+ *   /child/numbers         numbers session                CHILD
  *   /child/talk            communication board (AAC)       CHILD
  *   /teacher               dashboard + approval queue      TEACHER, ADMIN
  *   /teacher/students      students table (search, sort)   TEACHER, ADMIN
@@ -29,7 +30,7 @@ import { ChildHome } from './ChildHome';
 import { PictureLogin } from '../features/auth/PictureLogin';
 import { StaffLogin } from '../features/auth/StaffLogin';
 import { UnitPicker } from '../features/learning/UnitPicker';
-import { LearningEngine } from '../features/learning/LearningEngine';
+import { LearningEngine, NumbersSession } from '../features/learning/LearningEngine';
 import { CommunicationBoard } from '../features/aac/CommunicationBoard';
 
 const TeacherDashboard = lazy(() => import('../features/progress/TeacherDashboard').then((m) => ({ default: m.TeacherDashboard })));
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
       { index: true, element: <ChildHome /> },
       { path: 'learn', element: <UnitPicker /> },
       { path: 'learn/:unitId', element: <LearningEngine /> },
+      { path: 'numbers', element: <NumbersSession /> },
       { path: 'talk', element: <CommunicationBoard /> },
     ],
   },

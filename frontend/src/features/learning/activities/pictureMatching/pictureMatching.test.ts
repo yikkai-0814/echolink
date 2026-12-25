@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CardData, ChildSettings } from '../../../../services/childBundle';
 import type { ActivityContext } from '../../activityTypes';
 import { pictureCount, planMatchingQuestions } from './planQuestions';
-import { firstTryAccuracy } from './scoring';
+import { firstTryAccuracy } from '../../scoring';
 import pictureMatching from './index';
 
 const card = (key: string): CardData => ({
@@ -76,7 +76,7 @@ describe('picture matching plan', () => {
 
   it('declares every image and prompt for preloading', () => {
     const [q] = planMatchingQuestions(ctx());
-    const assets = pictureMatching.assetsFor(q);
+    const assets = pictureMatching.assetsFor(q, 'en');
     expect(assets.images).toEqual(q.choices.map((c) => c.imageUrl));
     expect(assets.audio).toEqual([q.target.promptAudioUrl, q.target.wordAudioUrl]);
   });
@@ -138,7 +138,7 @@ describe('Learn levels', () => {
 
   it('level 1: the sound of an other-unit word is preloaded', () => {
     const q = sessions()[0].find((x) => !isFruit(x.target))!;
-    expect(pictureMatching.assetsFor(q).audio).toContain(q.target.promptAudioUrl);
+    expect(pictureMatching.assetsFor(q, 'en').audio).toContain(q.target.promptAudioUrl);
   });
 
   it('level 1: never an orange next to orange juice', () => {

@@ -50,3 +50,8 @@ export function TalkIllustration({ size = 132, className }: { size?: number; cla
     </svg>
   );
 }
+
+/** Numbers: the design's own picture (three number blocks). */
+export function NumbersIllustration({ className }: { className?: string }) {
+  return <img src="/media/pictures/num.svg" alt="" draggable={false} className={className} />;
+}

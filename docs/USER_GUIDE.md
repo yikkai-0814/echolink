@@ -56,6 +56,18 @@ of the home screen) works the same way. On a phone both show only their icon; th
 
 The scripted plan is used once. To repeat the demo, run `npm run db:reset` (or `npm run db:seed -w backend`).
 
+## Child: Numbers
+
+Tap **Numbers** on the home screen. Five questions, with the same stars, speaker and **Next** button as Learn.
+
+- **Level 1**, know the numbers 1 to 5: *"Find three"*, then tap the number.
+- **Level 2**, count to 5: *"How many?"*. Tapping a picture counts it aloud (1, 2, 3...). This is only a help: it is not an
+  answer and is not saved.
+- After one wrong tap, dots appear under the numbers. After two, the right number glows.
+
+Each child has one level for Learn and one for Numbers. The teacher sets them under **Students** → the child →
+*Settings* → **Levels**.
+
 ### Learn levels
 
 - **Level 1**: two very different pictures, one from the child's unit and one from another unit (a banana and a glass of

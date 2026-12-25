@@ -49,13 +49,19 @@ export function LearningEngine() {
   const activity = getActivity(params.get('activity') ?? DEFAULT_ACTIVITY_ID);
 
   // Only assigned units can be opened (the bundle only contains those).
-  if (!unit || !activity) return <Navigate to="/child" replace />;
+  if (!unit || !activity || activity.area === 'numbers') return <Navigate to="/child" replace />;
   return <Session key={`${unit.id}:${activity.id}`} unit={unit} activity={activity} />;
+}
+
+/** Numbers: the same engine without a unit. */
+export function NumbersSession() {
+  const activity = getActivity('numbers');
+  return activity ? <Session unit={null} activity={activity} /> : <Navigate to="/child" replace />;
 }
 
 type Phase = 'preparing' | 'ready' | 'running' | 'done';
 
-function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin }) {
+function Session({ unit, activity }: { unit: UnitData | null; activity: ActivityPlugin }) {
   const navigate = useNavigate();
   const { bundle, refresh } = useProfile();
   const { phrases } = bundle;
@@ -64,12 +70,12 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
   // later must not change the cards in the middle of a question.
   const [plan] = useState(() => {
     const { settings } = bundle;
-    const level = settings.learnLevel ?? LEVEL_BEFORE_LEVELS;
+    const level = unit ? (settings.learnLevel ?? LEVEL_BEFORE_LEVELS) : (settings.numbersLevel ?? 1);
     // The demo script is for level 2; at level 1 it stays unused.
-    const scripted = level > 1 ? (bundle.scriptedPlans.find((p) => p.unitId === unit.id) ?? null) : null;
+    const scripted = unit && level > 1 ? (bundle.scriptedPlans.find((p) => p.unitId === unit.id) ?? null) : null;
     const questions = activity.buildQuestions({
-      cards: unit.cards,
-      otherCards: [...bundle.units.filter((u) => u.id !== unit.id).flatMap((u) => u.cards), ...(bundle.contrastCards ?? [])],
+      cards: unit?.cards ?? [],
+      otherCards: [...bundle.units.filter((u) => u.id !== unit?.id).flatMap((u) => u.cards), ...(bundle.contrastCards ?? [])],
       level,
       settings,
       questionCount: SESSION_LENGTH,
@@ -100,16 +106,16 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
 
   const sessionPayload = useCallback(
     (endedAt: string | null) => ({
-      area: 'learn',
+      area: activity.area ?? 'learn',
       level: plan.level,
-      unitId: unit.id,
+      unitId: unit?.id ?? null,
       activityId: activity.id,
       startedAt: startedAt.current,
       endedAt,
       questionCount: questions.length,
       scriptedPlanId: plan.scriptedPlanId,
     }),
-    [unit.id, activity.id, questions.length, plan.level, plan.scriptedPlanId],
+    [unit?.id, activity, questions.length, plan.level, plan.scriptedPlanId],
   );
 
   const begin = useCallback(() => {
@@ -125,7 +131,7 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
     if (prepared.current) return;
     let cancelled = false;
     (async () => {
-      const assets = questions.map((q) => activity.assetsFor(q));
+      const assets = questions.map((q) => activity.assetsFor(q, lang));
       const [images] = await Promise.all([
         preloadImages(assets.flatMap((a) => a.images)),
         audioService.preload([...assets.flatMap((a) => a.audio), ...Object.values(phrases).map((p) => p.audioUrl)]),
@@ -141,12 +147,12 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
     return () => {
       cancelled = true;
     };
-  }, [questions, activity, phrases, begin]);
+  }, [questions, activity, phrases, lang, begin]);
 
   // 3. Prompts.
   const playPrompt = useCallback(() => {
     const q = questions[indexRef.current];
-    return audioService.say(activity.promptFor(q), lang);
+    return audioService.say(activity.promptFor(q, lang), lang);
   }, [questions, activity, lang]);
 
   const playPhrase = useCallback(
@@ -193,7 +199,7 @@ function Session({ unit, activity }: { unit: UnitData; activity: ActivityPlugin 
         saveRecord({ id: sessionId.current, type: 'session', payload: sessionPayload(new Date().toISOString()) });
       }
       setAnswered(true);
-      const word = activity.answerFor?.(questions[indexRef.current]);
+      const word = activity.answerFor?.(questions[indexRef.current], lang);
       if (word) answerTimer.current = window.setTimeout(() => void audioService.say(word, lang), SAY_ANSWER_AFTER_MS);
     },
     [questions, activity, lang, sessionPayload],

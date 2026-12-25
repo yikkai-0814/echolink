@@ -13,6 +13,7 @@ import { useChildLayout } from '../../../../app/childLayout';
 import { perfLog } from '../../../../services/perfLog';
 import { motionAllowed } from '../../../rewards/celebrate';
 import type { QuestionProps } from '../../activityTypes';
+import { toCentre } from '../../AnswerCard';
 import { LearnCard } from '../../LearnCard';
 import { useErrorlessPrompt } from '../../useErrorlessPrompt';
 import type { MatchingQuestion } from './planQuestions';
@@ -30,13 +31,6 @@ export function PictureMatching(props: QuestionProps<MatchingQuestion>) {
   // 1.75rem: the cards' lower edge and shadow.
   const tile = `min(15.9rem, calc((100cqw - ${cols - 1} * ${gap}) / ${cols}), calc((100cqh - 1.75rem - ${rows - 1} * ${gap}) / ${(rows * RATIO * 1.1).toFixed(3)}))`;
 
-  /** From this card's place to the middle of the row(s); 100% = one card. */
-  const toCentre = (i: number) => {
-    const x = (cols - 1) / 2 - (i % cols);
-    const y = (rows - 1) / 2 - Math.floor(i / cols);
-    return `translate(calc(${x} * (100% + ${gap})), calc(${y} * (100% + ${gap}))) scale(1.1)`;
-  };
-
   return (
     <div className="grid justify-center" style={{ gridTemplateColumns: `repeat(${cols}, ${tile})`, gridAutoRows: `calc(${tile} * ${RATIO})`, gap }}>
       {question.choices.map((card, i) => (
@@ -48,7 +42,7 @@ export function PictureMatching(props: QuestionProps<MatchingQuestion>) {
           state={cardState(card.id)}
           correct={isCorrect(card.id)}
           gone={state.phase === 'correct' && card.id !== question.target.id}
-          toCentre={motionAllowed() ? toCentre(i) : undefined}
+          toCentre={motionAllowed() ? toCentre(i, cols, rows, gap) : undefined}
           {...cardMotion(card.id)}
           onTap={(c, e) => {
             perfLog.tap(c.id === question.target.id ? 'match: correct' : 'match: wrong', e.timeStamp);

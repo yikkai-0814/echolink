@@ -37,6 +37,7 @@ export interface ActivityContext {
 
 /** What one answered question produces. Stored and synced as an Attempt. */
 export interface QuestionResult {
+  /** Card ids; in Numbers "number:3". */
   targetCardId: string;
   firstSelectedCardId: string;
   /** 0 = first-try correct; 1 = after the sway hint; 2 = after fade + glow. */
@@ -67,15 +68,20 @@ export interface QuestionProps<Q> {
   onStar(from?: Element | null): void;
 }
 
+/** The child's language. Cards are already in it; an activity with its own words needs to know. */
+type Lang = ChildSettings['language'];
+
 export interface ActivityPlugin<Q = unknown> {
   /** Stable id, stored with every session (e.g. "picture-matching"). */
   id: string;
   name: { en: string; ms: string };
   buildQuestions(ctx: ActivityContext): Q[];
-  assetsFor(question: Q): { images: string[]; audio: Array<string | null> };
-  promptFor(question: Q): Clip;
+  /** Default 'learn'. 'numbers' has its own level and needs no unit. */
+  area?: 'learn' | 'numbers';
+  assetsFor(question: Q, lang: Lang): { images: string[]; audio: Array<string | null> };
+  promptFor(question: Q, lang: Lang): Clip;
   /** Optional: said after the right answer, e.g. the word on the card. */
-  answerFor?(question: Q): Clip;
+  answerFor?(question: Q, lang: Lang): Clip;
   Component: ComponentType<QuestionProps<Q>>;
   /** Session summary, 0..1 (first-try accuracy for picture matching). */
   score(results: QuestionResult[]): number;

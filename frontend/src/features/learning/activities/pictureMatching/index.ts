@@ -6,7 +6,7 @@
 import type { ActivityPlugin } from '../../activityTypes';
 import { PictureMatching } from './PictureMatching';
 import { planMatchingQuestions, type MatchingQuestion } from './planQuestions';
-import { firstTryAccuracy } from './scoring';
+import { firstTryAccuracy } from '../../scoring';
 
 const pictureMatching: ActivityPlugin<MatchingQuestion> = {
   id: 'picture-matching',

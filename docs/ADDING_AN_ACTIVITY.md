@@ -31,9 +31,10 @@ questions are** and **how one question looks**.
 | `id` | A stable string, stored with every session (e.g. `"sound-to-picture"`). Never rename it later. |
 | `name` | `{ en, ms }` display names. |
 | `buildQuestions(ctx)` | Plan the session. `ctx` gives the unit's cards (already in the child's language), the child's settings, `questionCount` and a `random()` source. |
-| `assetsFor(q)` | The images and audio URLs one question needs. The engine preloads them all **before** question 1 (Performance). |
-| `promptFor(q)` | What the replay button and the engine say: `{ url, text }`. `text` is the text-to-speech fallback; it is never shown, because it contains the answer. |
-| `answerFor(q)` | *Optional.* What is said after the right answer, e.g. the word: `{ url, text }`. |
+| `area` | *Optional*, `'learn'` by default. `'numbers'` has its own level and needs no unit (see `activities/numbers/`). |
+| `assetsFor(q, lang)` | The images and audio URLs one question needs. The engine preloads them all **before** question 1 (Performance). |
+| `promptFor(q, lang)` | What the replay button and the engine say: `{ url, text }`. `text` is the text-to-speech fallback; it is never shown, because it contains the answer. |
+| `answerFor(q, lang)` | *Optional.* What is said after the right answer, e.g. the word: `{ url, text }`. |
 | `Component` | React component that renders **one** question. It receives `QuestionProps` (below). |
 | `score(results)` | A 0..1 summary for the session. |
 

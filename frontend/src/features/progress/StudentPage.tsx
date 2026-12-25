@@ -16,6 +16,7 @@ import { StarIcon } from '../../components/icons';
 import { ChildAvatar } from '../../components/ChildAvatar';
 import { markRefreshed } from '../../services/staffLive';
 import { useLibrary } from '../content/useLibrary';
+import { LevelSettings } from '../profile/LevelSettings';
 import { SettingsForm } from '../profile/SettingsForm';
 import { UnitAssignment } from '../profile/UnitAssignment';
 import type { StudentDetail } from '../profile/studentTypes';
@@ -125,6 +126,7 @@ export function StudentPage() {
       {tab === 'progress' && <ProgressReport studentId={student.id} studentName={student.name} />}
       {tab === 'settings' && (
         <>
+          <LevelSettings student={student} onSaved={setStudent} />
           <SettingsForm key={student.id} student={student} onSaved={setStudent} />
           {library ? <UnitAssignment student={student} library={library} onSaved={setStudent} /> : null}
         </>
