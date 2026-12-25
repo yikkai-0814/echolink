@@ -1,12 +1,13 @@
 /**
- * Illustrated animal avatars for children enrolled without a photo.
- * Original artwork, drawn in the same style as Echo the mascot: soft pastel
- * shapes, one deep ink outline, closed happy eyes, rosy cheeks. Each animal
- * has its own background colour, so two children are told apart by shape
- * AND colour.
+ * Animal avatars for children enrolled without a photo, each on its own
+ * background colour, so two children are told apart by shape AND colour.
+ *
+ * Bear, panda, rabbit and cat are picture files, shown exactly as they are.
+ * Dog, fox, owl and frog have no picture file yet and are drawn here.
  */
 import type { ReactNode } from 'react';
 import type { Animal } from './avatarChoice';
+import { ANIMAL_PICTURES } from './pictures';
 
 const INK = '#3b3747';
 const CHEEK = '#f6c1c9';
@@ -23,19 +24,7 @@ function Face({ y = 64, eyeGap = 15, smile = true }: { y?: number; eyeGap?: numb
   );
 }
 
-const ART: Record<Animal, { bg: string; draw: ReactNode }> = {
-  cat: {
-    bg: '#ffe4d4',
-    draw: (
-      <>
-        <path d="M33 52 36 22 56 40ZM87 52 84 22 64 40Z" fill="#f4c08f" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-        <ellipse cx="60" cy="68" rx="32" ry="28" fill="#f4c08f" stroke={INK} strokeWidth={3} />
-        <Face y={64} />
-        <path d="M57 72h6l-3 3z" fill="#e89aa6" stroke={INK} strokeWidth={1.8} strokeLinejoin="round" />
-        <path d="M26 72h14M26 79h14M80 72h14M80 79h14" stroke={INK} strokeWidth={2} strokeLinecap="round" />
-      </>
-    ),
-  },
+const ART: Record<Exclude<Animal, keyof typeof ANIMAL_PICTURES>, { bg: string; draw: ReactNode }> = {
   dog: {
     bg: '#dcebf8',
     draw: (
@@ -50,36 +39,6 @@ const ART: Record<Animal, { bg: string; draw: ReactNode }> = {
       </>
     ),
   },
-  bear: {
-    bg: '#fff2cc',
-    draw: (
-      <>
-        <circle cx="35" cy="42" r="11" fill="#c99a6e" stroke={INK} strokeWidth={3} />
-        <circle cx="85" cy="42" r="11" fill="#c99a6e" stroke={INK} strokeWidth={3} />
-        <circle cx="35" cy="42" r="5" fill="#e8c7a3" />
-        <circle cx="85" cy="42" r="5" fill="#e8c7a3" />
-        <circle cx="60" cy="66" r="31" fill="#c99a6e" stroke={INK} strokeWidth={3} />
-        <ellipse cx="60" cy="78" rx="13" ry="10" fill="#f1dcc4" />
-        <Face y={62} smile={false} />
-        <ellipse cx="60" cy="74" rx="4.5" ry="3.4" fill={INK} />
-        <path d="M55 81q5 4 10 0" fill="none" stroke={INK} strokeWidth={2.4} strokeLinecap="round" />
-      </>
-    ),
-  },
-  rabbit: {
-    bg: '#ece5f6',
-    draw: (
-      <>
-        <ellipse cx="46" cy="30" rx="8" ry="22" fill="#ffffff" stroke={INK} strokeWidth={3} />
-        <ellipse cx="74" cy="30" rx="8" ry="22" fill="#ffffff" stroke={INK} strokeWidth={3} />
-        <ellipse cx="46" cy="31" rx="3.5" ry="14" fill="#f6c1c9" />
-        <ellipse cx="74" cy="31" rx="3.5" ry="14" fill="#f6c1c9" />
-        <circle cx="60" cy="72" r="28" fill="#ffffff" stroke={INK} strokeWidth={3} />
-        <Face y={70} />
-        <path d="M57 77h6l-3 3z" fill="#e89aa6" stroke={INK} strokeWidth={1.8} strokeLinejoin="round" />
-      </>
-    ),
-  },
   fox: {
     bg: '#ddf1e4',
     draw: (
@@ -90,23 +49,6 @@ const ART: Record<Animal, { bg: string; draw: ReactNode }> = {
         <path d="M34 66c8 0 14 6 26 22 12-16 18-22 26-22-4 14-14 24-26 24S38 80 34 66Z" fill="#fff4e2" />
         <Face y={60} smile={false} />
         <ellipse cx="60" cy="82" rx="4.5" ry="3.4" fill={INK} />
-      </>
-    ),
-  },
-  panda: {
-    bg: '#fbe3e8',
-    draw: (
-      <>
-        <circle cx="35" cy="42" r="11" fill={INK} />
-        <circle cx="85" cy="42" r="11" fill={INK} />
-        <circle cx="60" cy="66" r="31" fill="#ffffff" stroke={INK} strokeWidth={3} />
-        <ellipse cx="45" cy="64" rx="9" ry="11" fill={INK} transform="rotate(-20 45 64)" />
-        <ellipse cx="75" cy="64" rx="9" ry="11" fill={INK} transform="rotate(20 75 64)" />
-        <path d="M41 64q4 -4 8 0M71 64q4 -4 8 0" fill="none" stroke="#ffffff" strokeWidth={2.6} strokeLinecap="round" />
-        <circle cx="35" cy="76" r="4.5" fill={CHEEK} />
-        <circle cx="85" cy="76" r="4.5" fill={CHEEK} />
-        <ellipse cx="60" cy="76" rx="4.5" ry="3.4" fill={INK} />
-        <path d="M55 83q5 4 10 0" fill="none" stroke={INK} strokeWidth={2.4} strokeLinecap="round" />
       </>
     ),
   },
@@ -141,7 +83,15 @@ const ART: Record<Animal, { bg: string; draw: ReactNode }> = {
 };
 
 export function AnimalAvatar({ animal, className = 'h-16 w-16' }: { animal: Animal; className?: string }) {
-  const { bg, draw } = ART[animal];
+  if (animal in ANIMAL_PICTURES) {
+    const { src, bg } = ANIMAL_PICTURES[animal as keyof typeof ANIMAL_PICTURES];
+    return (
+      <span aria-hidden className={`grid place-items-center overflow-hidden rounded-full ${className}`} style={{ background: bg }}>
+        <img src={src} alt="" draggable={false} className="h-[76%] w-[76%] object-contain" />
+      </span>
+    );
+  }
+  const { bg, draw } = ART[animal as keyof typeof ART];
   return (
     <svg viewBox="0 0 120 120" className={className} aria-hidden>
       <circle cx="60" cy="60" r="60" fill={bg} />

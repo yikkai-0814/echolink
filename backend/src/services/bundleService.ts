@@ -16,6 +16,7 @@
 import { prisma } from '../db';
 import { config } from '../config';
 import { HttpError } from '../middleware/errorHandler';
+import { pictureUrl } from './builtInPictures';
 
 export interface CardDto {
   id: string;
@@ -76,7 +77,7 @@ export async function getChildBundle(studentId: string) {
       id: c.id,
       key: c.key,
       label,
-      imageUrl: c.imageUrl,
+      imageUrl: pictureUrl(c.imageUrl),
       folderId: c.folderId,
       isCore: c.isCore,
       coreOrder: c.coreOrder,

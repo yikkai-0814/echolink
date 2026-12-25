@@ -3,12 +3,13 @@ import { existsSync } from 'node:fs';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { THINGS_TO_COUNT } from '../../../../components/pictures';
 import type { QuestionProps } from '../../activityTypes';
 import { firstTryAccuracy } from '../../scoring';
 import numbers from './index';
 import { Numbers, numberId } from './Numbers';
 import { numberSoundUrls, sayFind, sayHowMany } from './numberSounds';
-import { THINGS, planNumbers, type NumberQuestion } from './planNumbers';
+import { planNumbers, type NumberQuestion } from './planNumbers';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const say = vi.hoisted(() => vi.fn(() => Promise.resolve()));
@@ -44,7 +45,7 @@ describe('planning Numbers', () => {
   it('level 1 shows no pictures; level 2 shows pictures and neighbours in counting order', () => {
     expect(sessions(1).flat().every((q) => q.thing === null)).toBe(true);
     for (const q of sessions(2).flat()) {
-      expect(THINGS).toContain(q.thing);
+      expect(THINGS_TO_COUNT).toContain(q.thing);
       expect(q.choices).toEqual([q.choices[0], q.choices[0] + 1, q.choices[0] + 2]);
     }
   });
@@ -59,8 +60,10 @@ describe('planning Numbers', () => {
 });
 
 describe('Numbers pictures and sounds', () => {
-  it('every picture and recording exists', () => {
-    for (const url of [...THINGS, ...numberSoundUrls('en')]) expect(existsSync(`../backend${url}`), url).toBe(true);
+  it('every recording exists, and the pictures are built into the app (offline)', () => {
+    expect(new Set(THINGS_TO_COUNT).size).toBe(5);
+    for (const p of THINGS_TO_COUNT) expect(p).toMatch(/^data:image\/svg/);
+    for (const url of numberSoundUrls('en')) expect(existsSync(`../backend${url}`), url).toBe(true);
   });
   it('Malay has the right words, and no recording address until there are recordings', () => {
     expect(sayFind(3, 'ms')).toEqual({ url: null, text: 'Cari tiga' });
@@ -81,7 +84,7 @@ describe('one Numbers question', () => {
     document.body.append(container);
     root = createRoot(container);
     const props = {
-      question: { answer: 3, choices: [2, 3, 4], thing: THINGS[0] },
+      question: { answer: 3, choices: [2, 3, 4], thing: THINGS_TO_COUNT[0] },
       settings: { language: 'en' },
       playPrompt,
       playPhrase: () => Promise.resolve(),

@@ -17,6 +17,7 @@
 import { randomBytes } from 'node:crypto';
 import { prisma } from '../db';
 import { HttpError } from '../middleware/errorHandler';
+import { pictureUrl } from './builtInPictures';
 import type { AuthUser } from '../models/roles';
 import type { CreateCard } from '../models/contentSchemas';
 import { removeUpload, saveUpload, sniffMedia } from './mediaStore';
@@ -70,8 +71,9 @@ export async function getLibrary(caller: AuthUser) {
       key: c.key,
       labelEn: c.labelEn,
       labelMs: c.labelMs,
-      imageUrl: c.imageUrl,
-      imageCredit: c.imageCredit,
+      imageUrl: pictureUrl(c.imageUrl),
+      // The stored credit is for the old picture.
+      imageCredit: pictureUrl(c.imageUrl) === c.imageUrl ? c.imageCredit : null,
       unitId: c.unitId,
       folderId: c.folderId,
       isCore: c.isCore,

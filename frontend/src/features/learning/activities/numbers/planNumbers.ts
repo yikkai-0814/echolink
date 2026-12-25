@@ -10,14 +10,12 @@
  * Every number from 1 to 5 is asked once in a session of five, so always
  * tapping the same place or the biggest number stays below 80%.
  */
+import { THINGS_TO_COUNT } from '../../../../components/pictures';
 import type { ActivityContext } from '../../activityTypes';
 import { shuffle } from '../../sessionPlanner';
 
 export const HIGHEST = 5;
 export const CHOICES = 3;
-
-/** Pictures of exactly one thing, so there is no doubt what to count. */
-export const THINGS = ['apple', 'ball', 'orange', 'pear', 'milk'].map((k) => `/media/pictures/${k}.svg`);
 
 export interface NumberQuestion {
   /** The right answer. */
@@ -43,7 +41,7 @@ function answers(count: number, random: () => number): number[] {
 
 export function planNumbers({ level, questionCount, random }: Pick<ActivityContext, 'level' | 'questionCount' | 'random'>): NumberQuestion[] {
   const places = shuffle(Array.from({ length: questionCount }, (_, i) => i % CHOICES), random);
-  const things = shuffle(THINGS, random);
+  const things = shuffle(THINGS_TO_COUNT, random);
 
   return answers(questionCount, random).map((answer, i) => {
     if (level <= 1) {

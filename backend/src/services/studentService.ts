@@ -8,6 +8,7 @@
 import { prisma } from '../db';
 import type { AuthUser } from '../models/roles';
 import { HttpError } from '../middleware/errorHandler';
+import { pictureUrl } from './builtInPictures';
 import type { Area } from './levelRules';
 import type { SettingsPatch } from '../models/studentSchemas';
 
@@ -131,7 +132,7 @@ export async function listBoardCards(studentId: string) {
     include: { card: { select: { id: true, key: true, labelEn: true, labelMs: true, imageUrl: true, folderId: true } } },
     orderBy: { unlockedAt: 'asc' },
   });
-  return rows.map((r) => ({ ...r.card, source: r.source, unlockedAt: r.unlockedAt }));
+  return rows.map((r) => ({ ...r.card, imageUrl: pictureUrl(r.card.imageUrl), source: r.source, unlockedAt: r.unlockedAt }));
 }
 
 /**

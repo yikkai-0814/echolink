@@ -10,7 +10,6 @@ import { api } from './apiClient';
 import { authStorage } from './authStorage';
 import { loadBundle, saveBundle } from './offlineStore';
 import { numberSoundUrls } from '../features/learning/activities/numbers/numberSounds';
-import { THINGS } from '../features/learning/activities/numbers/planNumbers';
 import { isConnectionProblem } from './serverReady';
 
 export interface CardData {
@@ -122,8 +121,6 @@ export function bundleMediaUrls(b: ChildBundle): string[] {
     b.student.avatarUrl,
     ...cards.flatMap((c) => [c.imageUrl, c.wordAudioUrl, c.promptAudioUrl]),
     ...Object.values(b.phrases).map((p) => p.audioUrl),
-    '/media/pictures/num.svg',
-    ...THINGS,
     ...numberSoundUrls(b.settings.language),
   ];
   return [...new Set(urls.filter((u): u is string => !!u))];

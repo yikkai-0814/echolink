@@ -11,5 +11,7 @@
 *.m4a binary
 *.ogg binary
 *.png binary
+# EchoLink pictures stay exactly as they were drawn.
+backend/media/pictures/*.svg -text
 *.jpg binary
 *.jpeg binary

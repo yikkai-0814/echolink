@@ -7,6 +7,7 @@
  */
 import { prisma } from '../db';
 import { HttpError } from '../middleware/errorHandler';
+import { pictureUrl } from './builtInPictures';
 import { buildProgressReport } from './progressReport';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -37,7 +38,7 @@ export async function getProgress(studentId: string, days?: number) {
   });
 
   const report = buildProgressReport({
-    cards: new Map(cards.map((c) => [c.id, { id: c.id, label: c.labelEn, imageUrl: c.imageUrl, unitId: c.unitId }])),
+    cards: new Map(cards.map((c) => [c.id, { id: c.id, label: c.labelEn, imageUrl: pictureUrl(c.imageUrl), unitId: c.unitId }])),
     unitNames: new Map(units.map((u) => [u.id, u.nameEn])),
     attempts,
     sessions: sessions.map(({ attempts: list, ...s }) => ({ ...s, answered: list.length })),

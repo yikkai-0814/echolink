@@ -3,6 +3,8 @@
  * Flat pastel fills with one ink outline, so they read clearly without
  * being busy. Decorative only (the tile's text label names the action).
  */
+import { NUMBERS_TILE } from './pictures';
+
 const INK = '#3b3747';
 
 /** Learn: two picture cards (one showing an apple) and a reward star. */
@@ -53,5 +55,5 @@ export function TalkIllustration({ size = 132, className }: { size?: number; cla
 
 /** Numbers: the design's own picture (three number blocks). */
 export function NumbersIllustration({ className }: { className?: string }) {
-  return <img src="/media/pictures/num.svg" alt="" draggable={false} className={className} />;
+  return <img src={NUMBERS_TILE} alt="" draggable={false} className={className} />;
 }

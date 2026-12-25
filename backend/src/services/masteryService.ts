@@ -13,6 +13,7 @@
 import { prisma } from '../db';
 import type { AuthUser } from '../models/roles';
 import { HttpError } from '../middleware/errorHandler';
+import { pictureUrl } from './builtInPictures';
 import { MASTERY_FROM_LEVEL } from './levelRules';
 import { evaluateCard, type MasteryEvidence } from './masteryRule';
 
@@ -95,7 +96,7 @@ export async function listPendingSuggestions(caller: AuthUser) {
     id: s.id,
     createdAt: s.createdAt,
     student: { id: s.student.userId, name: s.student.user.name, avatarUrl: s.student.user.avatarUrl, avatarAnimal: s.student.user.avatarAnimal },
-    card: { id: s.card.id, key: s.card.key, label: s.card.labelEn, imageUrl: s.card.imageUrl },
+    card: { id: s.card.id, key: s.card.key, label: s.card.labelEn, imageUrl: pictureUrl(s.card.imageUrl) },
     folderName: s.card.folder?.nameEn ?? null,
     evidence: JSON.parse(s.evidence) as MasteryEvidence,
   }));
