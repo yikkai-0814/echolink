@@ -10,9 +10,9 @@ import { app, bearer, childToken, teacherToken } from './helpers';
 
 const EXPECTED: Record<string, string> = {
   apple: 'apple', orange: 'orange', pear: 'pear', grape: 'grape', water: 'water', milk: 'milk',
+  banana: 'banana', mango: 'mango', watermelon: 'watermelon', pineapple: 'pineapple', papaya: 'papaya', 'orange-juice': 'orange-juice', tea: 'tea', 'hot-chocolate': 'hot-chocolate', 'coconut-water': 'coconut-water', 'lime-juice': 'lime-juice', 'soy-milk': 'soy-milk',
   'core-i-want': 'want', 'core-help': 'help', 'core-toilet': 'toilet', 'core-more': 'more', 'core-stop': 'stop',
 };
-const NO_PICTURE_YET = ['banana', 'mango', 'watermelon', 'pineapple', 'papaya', 'orange-juice', 'tea', 'hot-chocolate', 'coconut-water', 'lime-juice', 'soy-milk'];
 
 type Shown = { key: string; imageUrl: string };
 let adam: { token: string; id: string };
@@ -27,12 +27,12 @@ function check(cards: Shown[]) {
 }
 
 describe('built-in pictures', () => {
-  it('every built-in card has its new picture, or keeps the old one when there is none', async () => {
+  it('every built-in card has its new picture', async () => {
     const cards = await prisma.card.findMany({ where: { createdById: null, NOT: { key: { startsWith: 'own-' } } } });
-    expect(cards.map((c) => c.key).sort()).toEqual([...Object.keys(EXPECTED), ...NO_PICTURE_YET].sort());
+    expect(cards.map((c) => c.key).sort()).toEqual(Object.keys(EXPECTED).sort());
     for (const c of cards) {
       const url = pictureUrl(c.imageUrl);
-      expect(url, c.key).toBe(EXPECTED[c.key] ? `/media/pictures/${EXPECTED[c.key]}.svg` : c.imageUrl);
+      expect(url, c.key).toBe(`/media/pictures/${EXPECTED[c.key]}.svg`);
       expect(existsSync(join(backendRoot, url)), url).toBe(true);
     }
   });
@@ -41,7 +41,7 @@ describe('built-in pictures', () => {
     const bundle = await get('/api/me/bundle', adam.token);
     const learn: Shown[] = [...bundle.units.flatMap((u: { cards: Shown[] }) => u.cards), ...bundle.contrastCards];
     const talk: Shown[] = [...bundle.coreCards, ...bundle.boardCards];
-    expect([...learn, ...talk].filter((c) => EXPECTED[c.key]).length).toBeGreaterThanOrEqual(11);
+    expect([...learn, ...talk].filter((c) => EXPECTED[c.key]).length).toBeGreaterThanOrEqual(22);
     check(learn);
     check(talk);
     check((await get('/api/content/library', teacher)).cards);
@@ -51,7 +51,7 @@ describe('built-in pictures', () => {
   });
 
   it("never replaces a teacher's picture, whatever its name", () => {
-    for (const url of ['/media/uploads/apple.png', 'https://res.cloudinary.com/demo/image/upload/media/images/apple.png', '/media/images/banana.png', '/x/media/images/apple.png']) {
+    for (const url of ['/media/uploads/apple.png', 'https://res.cloudinary.com/demo/image/upload/media/images/apple.png', '/media/images/my-apple.png', '/media/uploads/banana.png', '/x/media/images/apple.png']) {
       expect(pictureUrl(url)).toBe(url);
     }
   });

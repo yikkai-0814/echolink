@@ -25,12 +25,17 @@ import { ChildTopBar } from '../components/ChildTopBar';
 import { SyncStatusLine } from '../components/SyncStatusLine';
 import { HomeClouds, SceneBand } from '../components/HomeBackground';
 import { applyUpdateAtSafePoint } from '../services/pwa';
-import { LearnIllustration, NumbersIllustration, TalkIllustration } from '../components/illustrations';
+import { HOME_TILES } from '../components/pictures';
 import { audioService } from '../services/audioService';
 import { useChildLayout } from './childLayout';
 
 /** Tile pictures: as big as the tile allows, 4.5rem to 12.5rem. */
 const ART = 'size-[clamp(4rem,min(17vw,22vh),11rem)] shrink-0 stacked:size-[clamp(4rem,min(28vw,14vh),8rem)]';
+
+/** Decorative: the tile's own words name the action. */
+function TilePicture({ src }: { src: string }) {
+  return <img src={src} alt="" draggable={false} className={ART} />;
+}
 
 function BigChoice({ label, detail, art, tone, onTap }: { label: string; detail?: string; art: ReactNode; tone: string; onTap: () => void }) {
   const tap = useCalmTap(onTap);
@@ -94,7 +99,7 @@ export function ChildHome() {
         <BigChoice
           label="Learn"
           detail={units.length ? `Today: ${units.join(', ')}` : undefined}
-          art={<LearnIllustration size={200} className={ART} />}
+          art={<TilePicture src={HOME_TILES.learn} />}
           tone="bg-calm-mint"
           onTap={() => {
             audioService.unlock(); // browsers only allow sound after a tap
@@ -103,7 +108,7 @@ export function ChildHome() {
         />
         <BigChoice
           label="Numbers"
-          art={<NumbersIllustration className={ART} />}
+          art={<TilePicture src={HOME_TILES.numbers} />}
           tone="bg-[#e7e0f5]"
           onTap={() => {
             audioService.unlock();
@@ -112,7 +117,7 @@ export function ChildHome() {
         />
         <BigChoice
           label="Talk"
-          art={<TalkIllustration size={200} className={ART} />}
+          art={<TilePicture src={HOME_TILES.talk} />}
           tone="bg-calm-sky"
           onTap={() => {
             audioService.unlock();

@@ -1,6 +1,6 @@
 /**
  * Small line icons (no icon font, so nothing extra to download or cache).
- * The bigger illustrated icons live in illustrations.tsx.
+ * The bigger pictures (home tiles, profile animals) are files: see pictures.ts.
  */
 type IconProps = { className?: string };
 

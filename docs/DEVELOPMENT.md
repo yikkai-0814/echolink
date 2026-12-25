@@ -66,7 +66,12 @@ no Malay voice, so the browser reads Malay text with an English voice.
 
 ## Symbols and licences
 
-Card pictures are **ARASAAC** pictograms (21 of the 22 seeded cards). The pictograms are the property of the
+All 22 built-in cards are shown with EchoLink's own pictures (`backend/media/pictures/`). The database keeps the
+address each card was seeded with, and `backend/src/services/builtInPictures.ts` exchanges it when a card is sent to
+the app.
+
+The seeded files in `backend/media/images/` are **ARASAAC** pictograms (21 of the 22). They are no longer shown on
+up-to-date tablets, but they are still in the repository, so the credit stays. The pictograms are the property of the
 Government of Aragón and were created by Sergio Palao for ARASAAC (https://arasaac.org), distributed under
 **CC BY-NC-SA 4.0** (Attribution, NonCommercial, ShareAlike).
 

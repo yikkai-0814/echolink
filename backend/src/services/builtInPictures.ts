@@ -12,7 +12,7 @@
  * - tablets get the new pictures even with old ones saved: the service worker
  *   keeps a picture by its address, and the address is new
  *
- * Built-in cards that are not listed have no new picture yet and keep theirs.
+ * An address that is not listed here is shown as it is.
  */
 const NEW_PICTURE: Record<string, string> = {
   'apple.png': 'apple',
@@ -21,6 +21,17 @@ const NEW_PICTURE: Record<string, string> = {
   'grape.png': 'grape',
   'water.png': 'water',
   'milk.png': 'milk',
+  'banana.png': 'banana',
+  'mango.png': 'mango',
+  'watermelon.png': 'watermelon',
+  'pineapple.png': 'pineapple',
+  'papaya.png': 'papaya',
+  'orange-juice.png': 'orange-juice',
+  'tea.png': 'tea',
+  'hot-chocolate.png': 'hot-chocolate',
+  'coconut-water.png': 'coconut-water',
+  'lime-juice.png': 'lime-juice',
+  'soy-milk.svg': 'soy-milk',
   'core-i-want.png': 'want',
   'core-help.png': 'help',
   'core-toilet.png': 'toilet',
