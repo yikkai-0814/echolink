@@ -1,0 +1,85 @@
+Commit: e80ffe7482582e6c359c7093ccdf18e1d3f12f61
+Date: 2026-12-26 00:39 +0800
+Node: v24.22.1
+
+===== npm test -w backend
+
+> test
+> vitest run
+
+
+ RUN  v3.2.7 echolink/backend
+
+ ✓ tests/deployment.test.ts (25 tests) 3954ms
+   ✓ production seed passwords (SEED_TEACHER_PASSWORD / SEED_ADMIN_PASSWORD) > the seeded staff accounts get those passwords, not the demo ones  3791ms
+ ✓ tests/admin.test.ts (14 tests) 1424ms
+   ✓ teacher accounts > resets a password  321ms
+ ✓ tests/mastery.test.ts (18 tests) 1516ms
+   ✓ Learn level 1 answers and word mastery > are saved, scored and reported, but never suggest a word  327ms
+ ✓ tests/teacherTools.test.ts (29 tests) 950ms
+ ✓ tests/sync.test.ts (13 tests) 702ms
+ ✓ tests/content.test.ts (19 tests) 540ms
+ ✓ tests/roleChecks.test.ts (77 tests) 823ms
+ ✓ tests/builtInPictures.test.ts (5 tests) 301ms
+ ✓ tests/progressReport.test.ts (10 tests) 8ms
+ ✓ tests/masteryRule.test.ts (9 tests) 7ms
+ ✓ tests/avatarAnimals.test.ts (2 tests) 4ms
+
+ Test Files  11 passed (11)
+      Tests  221 passed (221)
+   Start at  00:39:54
+   Duration  22.61s (transform 485ms, setup 0ms, collect 4.59s, tests 10.23s, environment 2ms, prepare 1.13s)
+
+exit code: 0
+
+===== npm test -w frontend
+
+> test
+> vitest run --passWithNoTests
+
+
+ RUN  v3.2.7 echolink/frontend
+
+ ✓ src/components/avatar.test.ts (6 tests) 5ms
+ ✓ src/features/aac/aac.test.ts (11 tests) 11ms
+ ✓ src/features/mastery/masteryText.test.ts (3 tests) 5ms
+ ✓ src/features/learning/errorless.test.ts (6 tests) 5ms
+ ✓ src/features/profile/profile.test.ts (6 tests) 7ms
+ ✓ src/features/content/content.test.ts (7 tests) 6ms
+ ✓ src/components/useCalmTap.test.ts (3 tests) 5ms
+ ✓ src/components/holdGesture.test.ts (7 tests) 14ms
+ ✓ src/features/progress/progress.test.ts (5 tests) 5ms
+ ✓ src/services/serverReady.test.ts (4 tests) 17ms
+ ✓ src/features/aac/folderPicture.test.ts (2 tests) 3ms
+ ✓ src/features/aac/boardArrangement.test.ts (49 tests) 25ms
+ ✓ src/features/progress/classOverview.test.ts (10 tests) 14ms
+ ✓ src/features/learning/activities/pictureMatching/pictureMatching.test.ts (16 tests) 201ms
+ ✓ src/features/rewards/celebrate.test.ts (4 tests) 23ms
+ ✓ src/features/rewards/AllDone.test.tsx (3 tests) 66ms
+ ✓ src/features/content/PhotoPicker.test.tsx (4 tests) 68ms
+ ✓ src/services/syncQueue.test.ts (12 tests) 691ms
+   ✓ sync queue > parks a record after 20 refusals (no endless retries), without deleting it  310ms
+ ✓ src/features/learning/LearnCard.test.tsx (5 tests) 72ms
+ ✓ src/features/learning/activities/numbers/numbers.test.tsx (10 tests) 266ms
+
+ Test Files  20 passed (20)
+      Tests  173 passed (173)
+   Start at  00:40:18
+   Duration  2.14s (transform 1.88s, setup 0ms, collect 4.61s, tests 1.51s, environment 3.58s, prepare 4.17s)
+
+exit code: 0
+
+===== npm run typecheck
+
+> typecheck
+> npm run typecheck -w backend && npm run typecheck -w frontend
+
+
+> typecheck
+> tsc --noEmit
+
+
+> typecheck
+> tsc --noEmit
+
+exit code: 0
