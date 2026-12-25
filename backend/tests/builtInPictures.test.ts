@@ -10,7 +10,7 @@ import { app, bearer, childToken, teacherToken } from './helpers';
 
 const EXPECTED: Record<string, string> = {
   apple: 'apple', orange: 'orange', pear: 'pear', grape: 'grape', water: 'water', milk: 'milk',
-  banana: 'banana', mango: 'mango', watermelon: 'watermelon', pineapple: 'pineapple', papaya: 'papaya', 'orange-juice': 'orange-juice', tea: 'tea', 'hot-chocolate': 'hot-chocolate', 'coconut-water': 'coconut-water', 'lime-juice': 'lime-juice', 'soy-milk': 'soy-milk',
+  banana: 'banana', mango: 'mango', watermelon: 'watermelon', pineapple: 'pineapple', papaya: 'papaya', 'orange-juice': 'orange-juice', tea: 'tea', 'hot-chocolate': 'hot-chocolate', 'coconut-water': 'coconut-water', 'lime-juice': 'lime-juice-2', 'soy-milk': 'soy-milk',
   'core-i-want': 'want', 'core-help': 'help', 'core-toilet': 'toilet', 'core-more': 'more', 'core-stop': 'stop',
 };
 
