@@ -25,6 +25,7 @@
  * Motion (only these, all short and gentle)
  * - animate-calm-bounce: one soft bounce on a correct tap (360 ms)
  * - animate-calm-sway:   a gentle sway on a wrong tap (700 ms), no shaking
+ * - animate-calm-hop:    the picture on a home tile rises a little when tapped (320 ms)
  * - animate-calm-appear: soft fade/rise in for a new screen element (400 ms)
  * - animate-calm-breathe: the slow "Waking up" sun (6 s), the only loop
  * No flashing, spinning or confetti. Every animation and transition
@@ -84,6 +85,7 @@
   --color-warn-soft: #fff4d9;
 
   --animate-calm-bounce: calm-bounce 360ms ease-out;
+  --animate-calm-hop: calm-hop 320ms ease-out both;
   --animate-calm-sway: calm-sway 700ms ease-in-out;
   --animate-calm-appear: calm-appear 400ms ease-out both;
   --animate-calm-breathe: calm-breathe 6s ease-in-out infinite;
@@ -107,6 +109,15 @@
     }
     100% {
       transform: scale(1);
+    }
+  }
+
+  @keyframes calm-hop {
+    from {
+      transform: none;
+    }
+    to {
+      transform: translateY(-4%) scale(1.1);
     }
   }
 
@@ -174,6 +185,11 @@
     transform: translateY(0.5625rem);
     box-shadow: 0 1px 0 var(--ledge, #e3d6c0);
   }
+}
+/* Stays down after the tap (the chosen home tile). */
+@utility ledge-down {
+  transform: translateY(0.5625rem);
+  box-shadow: 0 1px 0 var(--ledge, #e3d6c0);
 }
 /* The same, lower: for the smaller cards on the Talk board. */
 @utility ledge-low {

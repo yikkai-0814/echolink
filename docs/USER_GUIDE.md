@@ -36,7 +36,9 @@ Passwords are for local development only.
 
 ## Child: Learn (Section 5, steps 2–3)
 
-1. On the tablet, tap **Adam**. The home screen greets him with his picture and star total (12). Only Fruit is
+1. On the tablet, tap **Adam**. The home screen greets him with his picture and star total (12). Tap the
+   greeting to hear it, or the stars to hear how many. A tapped tile goes down and its picture rises before the page
+   opens; with **Animations** off, it opens at once. Only Fruit is
    under Learn ("Today: Fruit").
 2. Tap **Learn**. The scripted session:
    - Task 1: *"Find the banana"* with orange, banana, grape. The word is only heard, not shown. Tap
