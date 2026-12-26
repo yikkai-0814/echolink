@@ -2,7 +2,7 @@
  * The child's home screen: the top bar greets the child ("Good morning, Adam!") with
  * their picture and star total, and three big choices fill the screen, always
  * in the same place:
- *   Learn -> Receptive Learning Engine   ("Today: Fruit" under it)
+ *   Learn -> Receptive Learning Engine; the child chooses the unit there
  *   Numbers -> Numbers 1 to 5, at the child's own level
  *   Talk  -> Communication board / AAC Engine
  * A tap on a tile opens its page at once, with no animation.
@@ -43,27 +43,22 @@ function TilePicture({ src }: { src: string }) {
 
 interface ChoiceProps {
   label: string;
-  detail?: string;
   picture: string;
   tone: string;
   onTap: () => void;
 }
 
-function BigChoice({ label, detail, picture, tone, onTap }: ChoiceProps) {
+function BigChoice({ label, picture, tone, onTap }: ChoiceProps) {
   const tap = useCalmTap(onTap);
   return (
     <button
       type="button"
       {...tap}
-      className={`relative flex h-full min-h-0 w-full flex-col items-center justify-center gap-5 rounded-[2.25rem] border-[6px] border-white px-2 text-calm-ink ledge [--ledge:rgb(120_132_120/0.32)] stacked:flex-row stacked:gap-3 compact:gap-0 ${tone}`}
+      className={`flex h-full min-h-0 w-full flex-col items-center justify-center gap-5 rounded-[2.25rem] border-[6px] border-white px-2 text-calm-ink ledge [--ledge:rgb(120_132_120/0.32)] stacked:flex-row stacked:gap-3 compact:gap-0 ${tone}`}
     >
       <TilePicture src={picture} />
-      <span className="text-[clamp(2rem,5.4vw,4rem)] leading-tight font-extrabold stacked:relative stacked:w-[42vw] stacked:text-left stacked:text-[clamp(1.75rem,9.2vw,3.5rem)] compact:text-[2.25rem]">
+      <span className="text-[clamp(2rem,5.4vw,4rem)] leading-tight font-extrabold stacked:w-[42vw] stacked:text-left stacked:text-[clamp(1.75rem,9.2vw,3.5rem)] compact:text-[2.25rem]">
         {label}
-        {/* Outside the flow, so the picture and the word sit in the same place on all three tiles. */}
-        {detail && (
-          <span className="absolute inset-x-3 bottom-3 truncate text-2xl leading-8 font-bold text-calm-muted stacked:inset-x-0 stacked:top-full stacked:bottom-auto stacked:text-lg stacked:leading-6 compact:bottom-1 compact:text-base compact:leading-5">{detail}</span>
-        )}
       </span>
     </button>
   );
@@ -88,7 +83,6 @@ export function ChildHome() {
     navigate(path);
   };
 
-  const units = bundle.units.filter((u) => u.cards.length > 0).map((u) => u.name);
   // "Background pictures" sensory setting (default on; older stored bundles don't have it).
   const scene = bundle.settings.backgroundPictures !== false;
 
@@ -114,7 +108,6 @@ export function ChildHome() {
       <main className="child-gutter mx-auto grid min-h-0 w-full max-w-[82rem] flex-1 grid-cols-3 grid-rows-[minmax(0,36rem)] content-center gap-7 pt-6 pb-[calc(var(--scene-h)+0.5rem)] stacked:grid-cols-1 stacked:grid-rows-3 stacked:gap-5 stacked:pt-4 compact:gap-4 compact:pt-1">
         <BigChoice
           label="Learn"
-          detail={units.length ? `Today: ${units.join(', ')}` : undefined}
           picture={HOME_TILES.learn}
           tone="bg-[#d9f0e1]"
           onTap={() => open('/child/learn')}

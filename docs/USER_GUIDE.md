@@ -37,8 +37,8 @@ Passwords are for local development only.
 ## Child: Learn (Section 5, steps 2–3)
 
 1. On the tablet, tap **Adam**. The home screen greets him with his picture and star total (12). Tap the
-   greeting to hear it, or the stars to hear how many. Only Fruit is under
-   Learn ("Today: Fruit").
+   greeting to hear it, or the stars to hear how many. Adam has one
+   unit, Fruit, so **Learn** opens it.
 2. Tap **Learn**. The scripted session:
    - Task 1: *"Find the banana"* with orange, banana, grape. The word is only heard, not shown. Tap
      **orange** first: it sways gently, *"Let's try again"* plays, then the prompt repeats. Tap **banana**: a soft
@@ -62,7 +62,7 @@ The scripted plan is used once. To repeat the demo, run `npm run db:reset` (or `
 Tap **Numbers** on the home screen. Five questions, with the same stars, speaker and **Next** button as Learn.
 
 - **Level 1**, know the numbers 1 to 5: *"Find three"*, then tap the number.
-- **Level 2**, count to 5: *"How many?"*. Tapping a picture counts it aloud (1, 2, 3...). This is only a help: it is not an
+- **Level 2**, count to 5: *"How many apples are there?"*. Tapping a picture counts it aloud (1, 2, 3...). This is only a help: it is not an
   answer and is not saved.
 - After one wrong tap, dots appear under the numbers. After two, the right number glows.
 
