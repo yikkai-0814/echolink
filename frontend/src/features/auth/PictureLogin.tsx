@@ -5,7 +5,7 @@
  *
  * While the server starts, the "Waking up" screen shows instead of an error,
  * and this page comes back by itself. The title and the pictures sit together in
- * the middle of the screen, and appear together once the list has arrived, so
+ * just above the middle of the screen, and appear together once the list has arrived, so
  * nothing jumps.
  *
  * No star counts here: this screen is public, and stars are a personal reward,
@@ -96,8 +96,8 @@ export function PictureLogin() {
   return (
     <div className="child-gutter child-bottom relative isolate flex min-h-full flex-col items-center pt-[max(1rem,env(safe-area-inset-top))] text-calm-ink">
       <MeadowScene />
-      {/* Equal space above and below; on a short screen the space above gives way first. */}
-      <div className="shrink-0 grow basis-[0px]" />
+      {/* A little above the middle: 3 parts of the free space above, 5 below. On a short screen the space above gives way first. */}
+      <div className="shrink-0 grow-[3] basis-[0px]" />
       <h1 className={`${ready ? '' : 'invisible'} text-center text-[clamp(1.875rem,7vmin,3.5rem)] leading-tight font-extrabold`}>Who is here today?</h1>
       <p className={`${ready ? '' : 'invisible'} mt-2 text-[clamp(1.125rem,3.6vmin,1.75rem)] font-bold`}>Tap your picture</p>
 
@@ -107,7 +107,7 @@ export function PictureLogin() {
       </main>
 
       {/* For adults, at the bottom. */}
-      <div className="flex w-full shrink-0 grow basis-[0px] items-end justify-end">
+      <div className="flex w-full shrink-0 grow-[5] basis-[0px] items-end justify-end">
         <Link
           to="/staff/login"
           data-adult-link
