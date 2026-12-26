@@ -53,7 +53,7 @@ export function ChildTopBar({ start, center, end, title, greeting = false, avata
   if (greeting) {
     const hello = greetingFor(new Date().getHours());
     return (
-      <header className="child-gutter safe-top flex h-34 shrink-0 items-end justify-between gap-4 stacked:h-22 stacked:gap-2 compact:h-18 compact:items-center">
+      <header className="child-gutter safe-top flex h-29 shrink-0 items-end justify-between gap-4 stacked:h-19 stacked:gap-2 compact:h-18 compact:items-center">
         <div className="relative flex h-26 min-w-0 items-center gap-5 rounded-full bg-[#fffdf8] pr-8.5 pl-2 stacked:h-16 stacked:gap-2.5 stacked:pr-5 stacked:pl-1.5 compact:h-14 compact:gap-3 compact:pr-6 compact:pl-1.5">
           {/* The whole pill can be tapped, not only the picture. */}
           <TapToSay say={`${hello}, ${student.name}!`} label="Say hello" className="shrink-0 rounded-full after:absolute after:inset-0 after:rounded-full">

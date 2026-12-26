@@ -134,7 +134,7 @@ export function ChildHome() {
     <div className="relative isolate flex h-full flex-col [--scene-h:clamp(5.5rem,13vh,8rem)] stacked:[--scene-h:max(10vh,4.5rem)] compact:[--scene-h:12vh]">
       {scene && <MeadowScene />}
       <ChildTopBar greeting end={inTopBar && logOut} />
-      <main className="child-gutter mx-auto grid min-h-0 w-full max-w-[82rem] flex-1 grid-cols-3 grid-rows-[minmax(0,36rem)] content-center gap-7 pt-6 pb-[calc(var(--scene-h)+0.5rem)] stacked:grid-cols-1 stacked:grid-rows-3 stacked:gap-5 stacked:pt-4 compact:gap-4 compact:pt-1">
+      <main className="child-gutter mx-auto grid min-h-0 w-full max-w-[82rem] flex-1 grid-cols-3 grid-rows-[minmax(0,36rem)] content-center gap-7 pt-5 pb-[calc(var(--scene-h)+2rem)] stacked:grid-cols-1 stacked:grid-rows-3 stacked:gap-5 stacked:pt-3 stacked:pb-[calc(var(--scene-h)+1.5rem)] compact:gap-4 compact:pt-1 compact:pb-[calc(var(--scene-h)+0.5rem)]">
         <BigChoice
           label="Learn"
           detail={units.length ? `Today: ${units.join(', ')}` : undefined}
