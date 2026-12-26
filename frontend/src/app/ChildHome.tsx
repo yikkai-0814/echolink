@@ -5,8 +5,7 @@
  *   Learn -> Receptive Learning Engine   ("Today: Fruit" under it)
  *   Numbers -> Numbers 1 to 5, at the child's own level
  *   Talk  -> Communication board / AAC Engine
- * A tap answers at once: the tile goes down, its picture rises and the other two
- * fade back, then the page opens (OPEN_MS). With animations off it opens at once.
+ * A tap on a tile opens its page at once, with no animation.
  * The child's picture and the stars speak when tapped (ChildTopBar).
  * The adult-only "Log out" needs a long press so it can't be hit by accident.
  * It sits at the bottom right (in the top bar on a landscape phone).
@@ -19,7 +18,7 @@
  * login is behind it all (MeadowScene.tsx); a strip at the bottom stays free,
  * so its plants can be seen.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthProvider';
 import { useProfile } from './ProfileProvider';
@@ -33,17 +32,13 @@ import { MeadowScene } from '../components/MeadowScene';
 import { applyUpdateAtSafePoint } from '../services/pwa';
 import { HOME_TILES } from '../components/pictures';
 import { audioService } from '../services/audioService';
-import { motionAllowed } from '../features/rewards/celebrate';
-
-/** Time to see which tile was tapped before its page opens. */
-const OPEN_MS = 320;
 
 /** Tile pictures: as big as the tile allows, 4rem to 18rem. */
 const ART = 'size-[clamp(4rem,min(24vw,34vh,100vh-28.5rem),18rem)] shrink-0 compact:size-[clamp(4rem,min(24vw,34vh),18rem)] stacked:size-[clamp(4rem,min(34vw,17vh),11rem)]';
 
 /** Decorative: the tile's own words name the action. */
-function TilePicture({ src, hop }: { src: string; hop: boolean }) {
-  return <img src={src} alt="" draggable={false} className={`${ART} ${hop ? 'animate-calm-hop' : ''}`} />;
+function TilePicture({ src }: { src: string }) {
+  return <img src={src} alt="" draggable={false} className={ART} />;
 }
 
 interface ChoiceProps {
@@ -51,21 +46,18 @@ interface ChoiceProps {
   detail?: string;
   picture: string;
   tone: string;
-  /** This tile was tapped, another one was, or none yet. */
-  state: 'chosen' | 'other' | 'waiting';
   onTap: () => void;
 }
 
-function BigChoice({ label, detail, picture, tone, state, onTap }: ChoiceProps) {
+function BigChoice({ label, detail, picture, tone, onTap }: ChoiceProps) {
   const tap = useCalmTap(onTap);
   return (
     <button
       type="button"
       {...tap}
-      style={{ transitionProperty: 'transform, box-shadow, opacity' }}
-      className={`relative flex h-full min-h-0 w-full flex-col items-center justify-center gap-5 rounded-[2.25rem] border-[6px] border-white px-2 text-calm-ink ledge [--ledge:rgb(120_132_120/0.32)] stacked:flex-row stacked:gap-3 compact:gap-0 ${tone} ${state === 'chosen' ? 'ledge-down' : ''} ${state === 'other' ? 'opacity-50' : ''}`}
+      className={`relative flex h-full min-h-0 w-full flex-col items-center justify-center gap-5 rounded-[2.25rem] border-[6px] border-white px-2 text-calm-ink ledge [--ledge:rgb(120_132_120/0.32)] stacked:flex-row stacked:gap-3 compact:gap-0 ${tone}`}
     >
-      <TilePicture src={picture} hop={state === 'chosen'} />
+      <TilePicture src={picture} />
       <span className="text-[clamp(2rem,5.4vw,4rem)] leading-tight font-extrabold stacked:relative stacked:w-[42vw] stacked:text-left stacked:text-[clamp(1.75rem,9.2vw,3.5rem)] compact:text-[2.25rem]">
         {label}
         {/* Outside the flow, so the picture and the word sit in the same place on all three tiles. */}
@@ -88,28 +80,13 @@ export function ChildHome() {
     applyUpdateAtSafePoint(); // a waiting app update is installed here, never mid-session
   }, [refresh]);
 
-  // One choice at a time: the first tap wins, later taps wait for the new page.
-  const [chosen, setChosen] = useState<string | null>(null);
-  const opening = useRef<number | null>(null);
-  useEffect(
-    () => () => {
-      if (opening.current !== null) window.clearTimeout(opening.current);
-      opening.current = null;
-      audioService.stopVoice(); // the greeting never talks over the next page
-    },
-    [],
-  );
+  // The greeting never talks over the next page.
+  useEffect(() => () => audioService.stopVoice(), []);
+
   const open = (path: string) => {
-    if (opening.current !== null) return;
     audioService.unlock(); // browsers only allow sound after a tap
-    if (!motionAllowed()) return navigate(path);
-    setChosen(path);
-    opening.current = window.setTimeout(() => navigate(path), OPEN_MS);
+    navigate(path);
   };
-  const choice = (path: string) => ({
-    state: chosen === null ? ('waiting' as const) : chosen === path ? ('chosen' as const) : ('other' as const),
-    onTap: () => open(path),
-  });
 
   const units = bundle.units.filter((u) => u.cards.length > 0).map((u) => u.name);
   // "Background pictures" sensory setting (default on; older stored bundles don't have it).
@@ -140,19 +117,19 @@ export function ChildHome() {
           detail={units.length ? `Today: ${units.join(', ')}` : undefined}
           picture={HOME_TILES.learn}
           tone="bg-[#d9f0e1]"
-          {...choice('/child/learn')}
+          onTap={() => open('/child/learn')}
         />
         <BigChoice
           label="Numbers"
           picture={HOME_TILES.numbers}
           tone="bg-[#e8e1f6]"
-          {...choice('/child/numbers')}
+          onTap={() => open('/child/numbers')}
         />
         <BigChoice
           label="Talk"
           picture={HOME_TILES.talk}
           tone="bg-[#d6e7f7]"
-          {...choice('/child/talk')}
+          onTap={() => open('/child/talk')}
         />
       </main>
       {/* For adults: are all records uploaded, and log out. */}
