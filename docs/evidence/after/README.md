@@ -1,6 +1,6 @@
 # After the first part of the new look and features
 
-State of EchoLink on the branch `levels-and-numbers`, commit 8802c0e, captured on 26 December 2026. Not live yet.
+State of EchoLink on the branch `levels-and-numbers`, commit 8802c0e, captured on 26 December 2026.
 Compare with [before](../before/README.md): the same file name is the same page. `child-14` is a new page, and
 `child-02` is now "Waking up". The unit choice page (`child-13` before) was not captured again.
 The admin page now has two tabs, so `admin-01-teachers` and `admin-02-enrol` replace `admin-01-users-and-enrol`.
