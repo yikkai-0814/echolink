@@ -1,10 +1,11 @@
 /**
- * The calm full-screen meadow behind the picture login, "Waking up", the
+ * The calm full-screen meadow behind the picture login, the
  * child's home and (`garden`: higher hills, more plants) "All done"; and, as a
  * tall picture (`panel`), beside the staff sign-in form. Sky, soft
  * sun, three hills and a few plants. Decoration only, and still.
  * The child's "Background pictures" setting hides it on home and "All done".
- * It is anchored to the bottom and cropped at the sides on narrow screens.
+ * SunriseScene is the same meadow for "Waking up": its sun rises and its flowers open.
+ * Both are anchored to the bottom and cropped at the sides on narrow screens.
  */
 const PETALS = [0, 45, 90, 135, 180, 225, 270, 315];
 
@@ -113,6 +114,67 @@ export function MeadowScene({ garden = false, panel = false }: { garden?: boolea
           <Tree x={890} y={764} />
         </>
       )}
+    </svg>
+  );
+}
+
+const SUNRISE_FLOWERS = ['#D99A8F', '#E3BE7E', '#A99BC4', '#E3BE7E', '#D99A8F'];
+
+/** One flower of the waiting page: a bud until `open`. */
+function OpeningFlower({ x, y, petal, open }: { x: number; y: number; petal: string; open: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(1.05)`} data-open={open}>
+      <path d="M0 0q-5-34 2-66" fill="none" stroke="#6F9272" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M-1-10c-20-4-28-18-30-30 16 2 28 12 30 30z" fill="#8FB08C" />
+      <path d="M-1-20c16-4 24-16 26-28-15 3-25 12-26 28z" fill="#7C9F7C" />
+      <g transform="translate(2 -72)">
+        <g className="transition-opacity duration-1000" style={{ opacity: open ? 0 : 1 }}>
+          <ellipse cy="-2" rx="8" ry="12" fill="#7C9F7C" />
+          <path d="M-4-10q4-8 8 0z" fill={petal} />
+        </g>
+        <g className="transition-transform duration-1500 ease-out" style={{ transform: `scale(${open ? 1 : 0})` }}>
+          {PETALS.map((a, i) => (
+            <ellipse key={a} cy="-14" rx="8" ry="14" fill={petal} opacity={i % 2 ? 1 : 0.85} transform={`rotate(${a})`} />
+          ))}
+          <circle r="7" fill={petal === '#E3BE7E' ? '#B98A45' : '#E8C88A'} />
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/** The waiting page: `sun` from 0 (behind the hill, early morning sky) to 1 (up), and how many flowers are open. */
+export function SunriseScene({ sun, open }: { sun: number; open: number }) {
+  return (
+    <svg data-background aria-hidden viewBox="0 0 1180 820" preserveAspectRatio="xMidYMax slice" className="pointer-events-none fixed inset-0 -z-10 h-full w-full">
+      <defs>
+        {fade('sunrise-sky', '#E3ECEF', '#FBF3E4')}
+        {fade('sunrise-early', '#CFD6E6', '#F3DCD0')}
+        {fade('sunrise-back', '#D3DFD0', '#E4EADB')}
+        {fade('sunrise-middle', '#BFD1B9', '#D3DFC8')}
+        {fade('sunrise-front', '#A9C3A2', '#C3D6B6')}
+        <radialGradient id="sunrise-glow">
+          <stop offset="0" stopColor="#FFE9B0" />
+          <stop offset="1" stopColor="#FFE9B0" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="1180" height="820" fill="url(#sunrise-sky)" />
+      <rect width="1180" height="820" fill="url(#sunrise-early)" className="transition-opacity duration-1000 ease-linear" style={{ opacity: 1 - sun }} />
+      {/* On a wide, low screen the sun rises beside the words, not behind them. */}
+      <g className="[@media(min-aspect-ratio:3/2)]:translate-x-[17rem]">
+        <g className="transition-transform duration-1000 ease-linear" style={{ transform: `translateY(${570 - sun * 235}px)` }}>
+          <circle cx="590" r="230" fill="url(#sunrise-glow)" />
+          <circle cx="590" r="62" fill="#F4C766" />
+        </g>
+      </g>
+      <path d="M0 490c180-70 330-50 500-10s420 20 680-60V820H0z" fill="url(#sunrise-back)" />
+      <path d="M0 590c260-80 460-60 640-14s360 20 540-50V820H0z" fill="url(#sunrise-middle)" />
+      <path d="M0 676c300-60 520-34 720-6s320 4 460-26V820H0z" fill="url(#sunrise-front)" />
+      <Tree x={960} y={712} size={1} />
+      <Bush x={215} y={715} size={0.9} />
+      {SUNRISE_FLOWERS.map((petal, i) => (
+        <OpeningFlower key={i} x={454 + i * 68} y={676 + (i % 2) * 10} petal={petal} open={i < open} />
+      ))}
     </svg>
   );
 }

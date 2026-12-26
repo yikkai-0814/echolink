@@ -79,6 +79,7 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
   place or size stays below 80%, dots after one wrong tap, glow after two, counting aloud, Malay words, and that every
   picture and recording exists.
 - **`services/serverReady.test.ts`**: what counts as "the server is waking up", and waiting until it is ready.
+- **`components/wakingSteps.test.ts`**: the waiting page: when each flower opens, how high the sun is, when "Try again" shows.
 - **`features/learning/activities/pictureMatching/pictureMatching.test.ts`**: question planning (levels 1 and 2,
   automatic or 2/3/4 pictures, no repeats in a row, scripted plan; at level 1, always tapping the fruit, or the same
   side, stays below 80%) and first-try scoring.

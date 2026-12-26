@@ -26,7 +26,6 @@
  * - animate-calm-bounce: one soft bounce on a correct tap (360 ms)
  * - animate-calm-sway:   a gentle sway on a wrong tap (700 ms), no shaking
  * - animate-calm-appear: soft fade/rise in for a new screen element (400 ms)
- * - animate-calm-breathe: the slow "Waking up" sun (6 s), the only loop
  * No flashing, spinning or confetti. Every animation and transition
  * is switched off when the child's profile has animations off
  * (data-animations="off" on <html>) or the device asks for reduced motion.
@@ -86,17 +85,6 @@
   --animate-calm-bounce: calm-bounce 360ms ease-out;
   --animate-calm-sway: calm-sway 700ms ease-in-out;
   --animate-calm-appear: calm-appear 400ms ease-out both;
-  --animate-calm-breathe: calm-breathe 6s ease-in-out infinite;
-
-  @keyframes calm-breathe {
-    0%,
-    100% {
-      transform: scale(0.84);
-    }
-    50% {
-      transform: scale(1);
-    }
-  }
 
   @keyframes calm-bounce {
     0% {
