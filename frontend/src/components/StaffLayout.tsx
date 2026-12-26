@@ -58,7 +58,7 @@ export function StaffLayout({ title, subtitle, actions, children }: Props) {
     <div className="staff-theme flex min-h-full flex-col md:flex-row md:gap-3 md:p-3 print:block print:bg-white print:p-0">
       <aside className="no-print hidden w-14 shrink-0 md:block lg:w-52">
         {/* The aside fills the page height; its content stays in view while scrolling. */}
-        <div className="sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col pt-4">
+        <div className="sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col overflow-y-auto pt-4">
           <div className="flex items-center gap-2.75 px-2.5 pb-5.5">
             <Logo />
             <span className="hidden text-xl font-semibold tracking-tight lg:inline">EchoLink</span>
@@ -155,24 +155,33 @@ function NavItems({ rail = false, onNavigate }: { rail?: boolean; onNavigate?: (
           </NavLink>
         ))}
       </nav>
-      <div className={`flex items-center gap-2.75 pt-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${rail ? 'justify-center max-lg:flex-col lg:justify-start lg:px-4.5' : 'px-5'}`}>
-        <span aria-hidden className="grid size-9.5 shrink-0 place-items-center rounded-full bg-[#d6e2fa] text-xs font-semibold text-accent-strong">
-          {initials}
-        </span>
-        <div className="min-w-0">
-          <p className={`truncate leading-tight font-semibold ${rail ? 'hidden lg:block' : ''}`}>{user?.name}</p>
-          <button
-            type="button"
-            title="Log out"
-            onClick={() => {
-              logout();
-              navigate('/staff/login');
-            }}
-            className={`inline-flex min-h-8 items-center text-xs text-calm-muted hover:text-calm-ink hover:underline ${rail ? 'max-lg:min-h-11 max-lg:min-w-11 max-lg:justify-center' : ''}`}
-          >
-            {rail && <LogoutIcon className="size-6 lg:hidden" />}
-            <span className={label}>Log out</span>
-          </button>
+      {/* The signed-in person, in a box in line with the menu. A long name takes two lines. */}
+      <div className={`mt-3 mb-[max(0.5rem,env(safe-area-inset-bottom))] shrink-0 ${rail ? 'lg:px-2' : 'px-3'}`}>
+        <div
+          className={`flex items-center gap-2.5 rounded-[0.6875rem] ${
+            rail ? 'max-lg:flex-col max-lg:gap-1 lg:bg-calm-surface lg:p-2.5 lg:shadow-[0_1px_3px_rgb(22_27_38/0.07)]' : 'bg-calm-surface p-2.5'
+          }`}
+        >
+          <span aria-hidden className="grid size-9.5 shrink-0 place-items-center rounded-full bg-[#d6e2fa] text-xs font-semibold text-accent-strong">
+            {initials}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p title={user?.name} className={`line-clamp-2 text-sm leading-tight font-semibold [overflow-wrap:anywhere] ${rail ? 'max-lg:hidden' : ''}`}>
+              {user?.name}
+            </p>
+            <button
+              type="button"
+              title="Log out"
+              onClick={() => {
+                logout();
+                navigate('/staff/login');
+              }}
+              className={`inline-flex items-center text-xs text-calm-muted hover:text-calm-ink hover:underline ${rail ? 'min-h-6 max-lg:min-h-11 max-lg:min-w-11 max-lg:justify-center' : 'min-h-11'}`}
+            >
+              {rail && <LogoutIcon className="size-6 lg:hidden" />}
+              <span className={label}>Log out</span>
+            </button>
+          </div>
         </div>
       </div>
     </>
@@ -198,7 +207,7 @@ function MenuDrawer({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
-        className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-calm-bg pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] shadow-lifted"
+        className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-calm-bg pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] shadow-lifted"
       >
         <div className="flex h-16 items-center gap-2 px-5">
           <Logo />
