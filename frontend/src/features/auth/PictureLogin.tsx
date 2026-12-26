@@ -4,8 +4,9 @@
  * password. Staff use the small button in the corner.
  *
  * While the server starts, the "Waking up" screen shows instead of an error,
- * and this page comes back by itself. The pictures appear once the list has
- * arrived, already in their final place, so nothing jumps.
+ * and this page comes back by itself. The title and the pictures sit together in
+ * the middle of the screen, and appear together once the list has arrived, so
+ * nothing jumps.
  *
  * No star counts here: this screen is public, and stars are a personal reward,
  * not something to compare (Proposal Module 7).
@@ -90,24 +91,28 @@ export function PictureLogin() {
     }
   };
 
-  return (
-    <div className="child-gutter child-bottom relative isolate flex min-h-full flex-col items-center pt-[max(clamp(1rem,9vh,5.25rem),env(safe-area-inset-top))] text-calm-ink">
-      <MeadowScene />
-      <h1 className="text-center text-[clamp(1.875rem,7vmin,3.5rem)] leading-tight font-extrabold">Who is here today?</h1>
-      <p className="mt-2 text-[clamp(1.125rem,3.6vmin,1.75rem)] font-bold">Tap your picture</p>
+  const ready = Boolean(avatars) || problem;
 
-      <main aria-busy={!avatars && !problem} className="my-[clamp(1rem,6vh,3.25rem)] flex w-full max-w-6xl flex-wrap justify-center gap-[clamp(1rem,3vmin,1.625rem)]">
+  return (
+    <div className="child-gutter child-bottom relative isolate flex min-h-full flex-col items-center pt-[max(1rem,env(safe-area-inset-top))] text-calm-ink">
+      <MeadowScene />
+      {/* Equal space above and below; on a short screen the space above gives way first. */}
+      <div className="shrink-0 grow basis-[0px]" />
+      <h1 className={`${ready ? '' : 'invisible'} text-center text-[clamp(1.875rem,7vmin,3.5rem)] leading-tight font-extrabold`}>Who is here today?</h1>
+      <p className={`${ready ? '' : 'invisible'} mt-2 text-[clamp(1.125rem,3.6vmin,1.75rem)] font-bold`}>Tap your picture</p>
+
+      <main aria-busy={!ready} className="mt-[clamp(1rem,5vh,2.75rem)] flex w-full max-w-6xl flex-wrap justify-center gap-[clamp(1rem,3vmin,1.625rem)]">
         {avatars?.map((a) => <AvatarTile key={a.id} avatar={a} onChoose={(x) => void choose(x)} />)}
         {problem && <p className="rounded-tile bg-[#fffdf8] px-6 py-4 text-xl font-bold">Please ask your teacher for help.</p>}
       </main>
 
       {/* For adults, at the bottom. */}
-      <div className="mt-auto flex w-full justify-end">
+      <div className="flex w-full shrink-0 grow basis-[0px] items-end justify-end">
         <Link
           to="/staff/login"
           data-adult-link
           aria-label="Staff: teacher and admin login"
-          className="flex min-h-touch shrink-0 items-center gap-3 rounded-full border-2 border-[#d9cdbb] bg-white px-6 text-[1.375rem] font-extrabold"
+          className="mt-8 flex min-h-touch shrink-0 items-center gap-3 rounded-full border-2 border-[#d9cdbb] bg-white px-6 text-[1.375rem] font-extrabold"
         >
           <LockIcon />
           Staff
