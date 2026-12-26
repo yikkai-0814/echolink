@@ -19,7 +19,7 @@ export function UnitPicker() {
 
   return (
     <div className="flex h-full flex-col">
-      <ChildTopBar start={<HoldButton onHold={() => navigate('/child')} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-6 w-6" />} />} />
+      <ChildTopBar start={<HoldButton round onHold={() => navigate('/child')} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="size-9 stacked:size-7 compact:size-7" />} />} />
       <main className="child-gutter child-bottom flex min-h-0 flex-1 flex-col items-center justify-center gap-8">
         {units.length === 0 && <p className="text-3xl font-bold text-calm-muted">No lessons yet. Your teacher will add one.</p>}
         <div className="flex flex-wrap justify-center gap-[clamp(1rem,3vmin,2rem)]">

@@ -35,13 +35,13 @@
 
 @theme {
   /* Surfaces */
-  --color-calm-bg: #fff8ef; /* warm cream page background */
+  --color-calm-bg: #fff8ee; /* warm cream page background */
   --color-calm-surface: #ffffff;
   --color-calm-line: #eee3d3;
 
   /* Text */
-  --color-calm-ink: #3b3747;
-  --color-calm-muted: #655e72;
+  --color-calm-ink: #33313f;
+  --color-calm-muted: #57546a;
 
   /* Warm pastels (backgrounds for tiles, cards, folders) */
   --color-calm-sky: #dcebf8;
@@ -144,12 +144,12 @@
 /*
  * Child screens: one side margin everywhere (top bar, home, Learn, Talk), so
  * nothing ever sits against the screen edge. 1rem on a small phone growing to
- * 2rem on a tablet, and more where a device's safe area needs it (the app
+ * 2.5rem on a tablet, and more where a device's safe area needs it (the app
  * runs edge to edge: viewport-fit=cover, e.g. a phone's notch in landscape).
  */
 @utility child-gutter {
-  padding-left: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-left, 0px));
-  padding-right: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-right, 0px));
+  padding-left: max(clamp(1rem, 4vw, 2.5rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(1rem, 4vw, 2.5rem), env(safe-area-inset-right, 0px));
 }
 @utility child-bottom {
   padding-bottom: max(clamp(0.5rem, 2.5vh, 1.25rem), env(safe-area-inset-bottom, 0px));

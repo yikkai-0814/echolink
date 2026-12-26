@@ -23,7 +23,7 @@ export function SyncStatusLine() {
   if (s.parked > 0) text += ` · ${s.parked} kept on this tablet (not accepted)`;
 
   return (
-    <p role="status" className="h-5 max-w-full truncate text-right text-xs leading-5 text-calm-muted" title={s.lastError ?? undefined}>
+    <p role="status" className="min-w-0 truncate rounded-full bg-[#fffdf8]/85 px-3 py-1 text-xs leading-5 font-semibold text-calm-muted" title={s.lastError ?? undefined}>
       {text}
     </p>
   );

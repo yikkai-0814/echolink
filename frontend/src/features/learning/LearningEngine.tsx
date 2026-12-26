@@ -232,7 +232,7 @@ function Session({ unit, activity }: { unit: UnitData | null; activity: Activity
 
   // Talk is reached from the home screen only (no shortcut here), so a
   // session can't be left by an accidental tap.
-  const homeButton = <HoldButton onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="h-6 w-6" />} />;
+  const homeButton = <HoldButton round onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="size-9 stacked:size-7 compact:size-7" />} />;
 
   if (questions.length === 0) {
     return (
@@ -273,7 +273,7 @@ function Session({ unit, activity }: { unit: UnitData | null; activity: Activity
   const last = index + 1 === questions.length;
   return (
     <div className="flex h-full flex-col">
-      <header className="child-gutter safe-top grid h-24 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 stacked:h-20 compact:h-[4.5rem]">
+      <header className="child-gutter safe-top grid h-28 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 stacked:h-20 compact:h-[4.5rem]">
         <div>{homeButton}</div>
         <StarRow total={questions.length} earned={stars} rowRef={starRowRef} />
       </header>
@@ -314,7 +314,7 @@ function SpeakerButton({ onTap }: { onTap(): void }) {
       aria-label="Listen again"
       className="ledge grid h-[clamp(4.5rem,14vh,7.25rem)] w-[clamp(7.5rem,24vh,12.5rem)] place-items-center rounded-[3rem] bg-[#ffe7a8] [--ledge:#ebcb7a] compact:h-24 compact:w-24 compact:rounded-[2rem]"
     >
-      <SpeakerIcon className="size-[clamp(2.5rem,8vh,4rem)]" />
+      <SpeakerIcon className="size-[clamp(2.75rem,9.2vh,4.75rem)]" />
     </button>
   );
 }

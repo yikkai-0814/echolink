@@ -10,17 +10,17 @@ export const StarIcon = ({ className = 'h-6 w-6' }: IconProps) => (
   </svg>
 );
 
+/** Child: hear it. White inside, so it stands out on the yellow buttons. */
 export const SpeakerIcon = ({ className = 'h-8 w-8' }: IconProps) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 9h4l5-4v14l-5-4H4z" />
-    <path d="M16.5 8.5a5 5 0 010 7" />
+  <svg viewBox="0 0 60 60" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M8 23v14h10l14 12V11L18 23z" fill="#fff" />
+    <path d="M39 22q7 8 0 16M46 15q13 15 0 30" />
   </svg>
 );
 
 export const HomeIcon = ({ className = 'h-8 w-8' }: IconProps) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 11l9-7 9 7" />
-    <path d="M5 10v10h14V10" />
+  <svg viewBox="0 0 36 36" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 17L18 6l13 11M9 15v15h18V15M15 30v-9h6v9" />
   </svg>
 );
 

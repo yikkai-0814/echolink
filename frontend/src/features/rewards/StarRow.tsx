@@ -14,17 +14,17 @@ interface Props {
 
 export function StarRow({ total, earned, rowRef }: Props) {
   return (
-    <div ref={rowRef} role="img" aria-label={`${earned} of ${total} stars`} className="flex justify-center gap-[clamp(0.375rem,1.7vw,1.25rem)]">
+    <div ref={rowRef} role="img" aria-label={`${earned} of ${total} stars`} className="flex justify-center gap-[clamp(0.375rem,1.2vw,0.875rem)]">
       {Array.from({ length: total }, (_, i) => (
         <span key={i} className="block">
           <svg
-            viewBox="0 0 24 24"
+            viewBox="0 0 32 32"
             aria-hidden
-            className={`size-[clamp(1.875rem,6vmin,2.875rem)] ${i < earned ? 'fill-[#f2bc45] stroke-[#a8761a]' : 'fill-white stroke-[#cdbfa9]'}`}
-            strokeWidth="1.4"
+            className={`size-[clamp(1.875rem,6.1vmin,3.125rem)] ${i < earned ? 'fill-[#f2bc45] stroke-[#a8761a]' : 'fill-white stroke-[#cdbfa9]'}`}
+            strokeWidth="1.8"
             strokeLinejoin="round"
           >
-            <path d="M12 1.8l3 6.4 7 .9-5.1 4.8 1.3 6.9L12 17.4l-6.2 3.4 1.3-6.9L2 9.1l7-.9z" />
+            <path d="M16 3l4 8.5 9 1.2-6.6 6.3 1.7 9.2L16 23.7l-8.1 4.5 1.7-9.2L3 12.7l9-1.2z" />
           </svg>
         </span>
       ))}

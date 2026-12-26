@@ -12,12 +12,11 @@
  * smoothly when the child's profile has animations off (theme.css switches
  * off all transitions there).
  *
- * Look (the same for Home and Log out): a calm outlined pill with an icon
- * and its label ("Hold to log out"), 48 px tall inside a 64 px touch area,
- * in a neutral colour so it reads as an adult control, not a game button.
- * While held, a thick ring fills around the icon and the label says
- * "Keep holding…". On phones only the icon shows (the top bar needs the
- * width); the hint bubble and the accessible name still say what it is.
+ * Look: Home is a round white button with a house (`round`). Log out is a
+ * white pill with its label ("Hold to log out"). While held, a ring fills
+ * around the icon and the pill says "Keep holding…". In a landscape phone's
+ * low top bar the pill shows its icon only; the hint bubble and the accessible
+ * name still say what it is.
  *
  * Touch details: `touch-action: none` and pointer capture stop the browser
  * from cancelling the hold when the finger drifts. Sliding well off the
@@ -39,12 +38,16 @@ interface Props {
   icon: ReactNode;
   /** Which edge the hint bubble lines up with (use "end" near the right edge of the screen). */
   align?: 'start' | 'end';
+  /** A round button with only the icon (Home). */
+  round?: boolean;
+  /** The bubble opens upwards (a button at the bottom of the screen). */
+  hintAbove?: boolean;
   holdMs?: number;
 }
 
-export function HoldButton({ onHold, label, hint = label, icon, align = 'start', holdMs = HOLD_MS }: Props) {
-  // Phones (stacked / compact): the icon only, so the top bar fits.
-  const showLabel = useChildLayout().layout === 'wide';
+export function HoldButton({ onHold, label, hint = label, icon, align = 'start', round = false, hintAbove = false, holdMs = HOLD_MS }: Props) {
+  const { layout } = useChildLayout();
+  const showLabel = !round && layout !== 'compact';
   const onHoldRef = useRef(onHold);
   onHoldRef.current = onHold;
 
@@ -147,17 +150,21 @@ export function HoldButton({ onHold, label, hint = label, icon, align = 'start',
         onKeyUp={(e) => isHoldKey(e) && end(true)}
         onBlur={() => end(false)}
         style={{ touchAction: 'none' }}
-        // 64 px touch area around a 48 px outlined pill
+        // At least a 64 px touch area around the visible button
         className="group inline-flex min-h-touch min-w-touch items-center justify-center rounded-full"
       >
         <span
-          className={`inline-flex h-12 items-center rounded-full border-2 text-base font-bold text-calm-muted transition-colors ${
-            showLabel ? 'gap-2 pr-4 pl-1' : 'w-12 justify-center'
-          } ${holding ? 'border-calm-accent/60 bg-calm-sky' : 'border-calm-muted/40 bg-calm-surface/90'}`}
+          className={`inline-flex items-center rounded-full border-2 font-extrabold text-calm-ink transition-colors ${
+            round
+              ? 'size-18 justify-center stacked:size-14 compact:size-14'
+              : showLabel
+                ? 'h-14 gap-1.5 pr-6 pl-2 text-[1.1875rem] stacked:h-12 stacked:pr-4 stacked:pl-1 stacked:text-base'
+                : 'size-12 justify-center'
+          } ${holding ? 'border-calm-accent/60 bg-calm-sky' : 'border-[#d9cdbb] bg-calm-surface'}`}
         >
-          <span className="relative grid h-10 w-10 shrink-0 place-items-center">
+          <span className={`relative grid shrink-0 place-items-center ${round ? 'size-full' : 'size-10'}`}>
             <svg viewBox="0 0 48 48" aria-hidden className="absolute inset-0 h-full w-full -rotate-90">
-              <circle cx="24" cy="24" r="21" fill="none" strokeWidth="6" className="stroke-calm-line" style={{ opacity: holding ? 1 : 0 }} />
+              <circle cx="24" cy="24" r="21" fill="none" strokeWidth="5" className="stroke-calm-line" style={{ opacity: holding ? 1 : 0 }} />
               <circle
                 ref={ringRef}
                 data-testid="hold-ring"
@@ -165,7 +172,7 @@ export function HoldButton({ onHold, label, hint = label, icon, align = 'start',
                 cy="24"
                 r="21"
                 fill="none"
-                strokeWidth="6"
+                strokeWidth="5"
                 strokeLinecap="round"
                 pathLength={100}
                 strokeDasharray="100"
@@ -188,7 +195,7 @@ export function HoldButton({ onHold, label, hint = label, icon, align = 'start',
       </button>
       <span
         role="status"
-        className={`pointer-events-none absolute top-full z-20 mt-1 whitespace-nowrap ${align === 'end' ? 'right-0' : 'left-0'}`}
+        className={`pointer-events-none absolute z-20 whitespace-nowrap ${hintAbove ? 'bottom-full mb-1' : 'top-full mt-1'} ${align === 'end' ? 'right-0' : 'left-0'}`}
       >
         {hintVisible && (
           <span className="block animate-calm-appear rounded-xl bg-calm-ink px-3 py-2 text-sm font-semibold text-white shadow-soft">

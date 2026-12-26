@@ -49,10 +49,10 @@ Passwords are for local development only.
    ends in success.
 4. The yellow **speaker** button plays the prompt again at any time.
 
-To leave a lesson early, **press and hold** the **Hold for home** button (top left, an outlined button with a house)
-until the ring around the icon fills (1.2 s); while holding, the label says *Keep holding…*. A tap does nothing on
-purpose, so a child can't leave by accident; it only shows a "Hold to go home" hint. **Hold to log out** (top right
-of the home screen) works the same way. On a phone both show only their icon; the hint still names them.
+To leave a lesson early, **press and hold** the **Hold for home** button (top left, a round white button with a house)
+until the ring around the icon fills (1.2 s). A tap does nothing on
+purpose, so a child can't leave by accident; it only shows a "Hold to go home" hint. **Hold to log out** (bottom right
+of the home screen) works the same way. Home shows only its icon; the hint names it.
 
 The scripted plan is used once. To repeat the demo, run `npm run db:reset` (or `npm run db:seed -w backend`).
 
@@ -168,8 +168,8 @@ npm run preview    # builds the app, then API on :4000 + built app (with service
    pictures and recordings in the background (a few seconds).
 2. Go offline: Chrome DevTools → *Network* → **Offline**, or Airplane Mode on a tablet.
 3. Reload: the app still opens, with Adam's board and units.
-4. Talk → **I want** + **water** → **Speak**. The recording plays at once. On the home screen, the small line under
-   *Hold to log out* says *"Offline · 1 saved on this tablet, will upload later"*. Reloading or closing the tab loses
+4. Talk → **I want** + **water** → **Speak**. The recording plays at once. On the home screen, the small line at
+   the bottom left says *"Offline · 1 saved on this tablet, will upload later"*. Reloading or closing the tab loses
    nothing. A whole Learn session also works offline.
 5. Go back online. Within a moment the line says **"All saved"**, and the teacher's Progress tab shows the sentence
    within 15 seconds, without reloading. An offline Learn session triggers the Mastery Bridge as soon as it is
