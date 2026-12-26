@@ -66,7 +66,7 @@ export function PhotoPicker({ label, value, onChange, round = false }: Props) {
 
   return (
     <div className="space-y-2">
-      <p id={`${id}-label`} className="text-sm font-medium">
+      <p id={`${id}-label`} className="font-semibold">
         {label}
       </p>
       <div
@@ -91,8 +91,8 @@ export function PhotoPicker({ label, value, onChange, round = false }: Props) {
         }}
         onDrop={onDrop}
         className={`relative grid w-full cursor-pointer place-items-center overflow-hidden border-2 border-dashed transition-colors ${
-          round ? 'aspect-square max-w-44 rounded-full' : 'aspect-[4/3] max-w-xs rounded-xl'
-        } ${dragging ? 'border-calm-accent bg-accent-soft' : error ? 'border-warn/60 bg-calm-bg' : 'border-calm-line bg-calm-bg hover:border-calm-accent/60'}`}
+          round ? 'aspect-square max-w-40 rounded-full' : 'aspect-[4/3] max-w-60 rounded-[1.25rem]'
+        } ${dragging ? 'border-calm-accent bg-accent-soft' : error ? 'border-warn/60 bg-calm-bg' : 'border-[#8db2f2] bg-pale hover:border-calm-accent'}`}
       >
         {preview ? (
           <img src={preview} alt={`Chosen picture for ${label.toLowerCase()}`} className="h-full w-full object-contain" />
@@ -140,10 +140,10 @@ export function PhotoPicker({ label, value, onChange, round = false }: Props) {
           </>
         ) : (
           <>
-            <button type="button" className={`${buttonClass.secondary} inline-flex items-center gap-2`} onClick={() => cameraInput.current?.click()} disabled={busy}>
+            <button type="button" className={buttonClass.secondary} onClick={() => cameraInput.current?.click()} disabled={busy}>
               <CameraIcon /> Take photo
             </button>
-            <button type="button" className={`${buttonClass.secondary} inline-flex items-center gap-2`} onClick={openFiles} disabled={busy}>
+            <button type="button" className={buttonClass.secondary} onClick={openFiles} disabled={busy}>
               <ImageIcon className="h-5 w-5" /> Choose from device
             </button>
           </>

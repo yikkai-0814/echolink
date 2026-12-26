@@ -1,141 +1,45 @@
 /**
- * The shared card library, grouped by core row / unit / board only.
- * Each card shows which recordings it has (otherwise the tablet uses
- * text-to-speech). The card's maker, or an admin, can record or re-record
- * them here: e.g. an admin records the Bahasa Melayu core row.
+ * The shared card library as a grid of cards, all together or one group at a
+ * time (core row, a unit, Talk only). Choosing a card opens CardDetails.
  */
-import { useCallback, useState } from 'react';
-import { api, ApiError } from '../../services/apiClient';
-import { Notice, Panel, PlayButton, Segmented, buttonClass } from '../../components/staffUi';
-import type { ClipKind, Lang, Library, LibraryCard } from './contentTypes';
-import { VoiceRecorder } from './VoiceRecorder';
-import { extensionFor, promptFor } from './recording';
+import { useState } from 'react';
+import { Segmented, boxClass } from '../../components/staffUi';
+import type { Library, LibraryCard } from './contentTypes';
 
-const LANG_NAME: Record<Lang, string> = { en: 'English', ms: 'BM' };
+const hasRecording = (c: LibraryCard) => Object.values(c.audio).some((clips) => clips.word || clips.prompt);
 
-export function CardLibrary({ library, onChanged }: { library: Library; onChanged(): void }) {
-  const [open, setOpen] = useState<string | null>(null);
+export function CardLibrary({ library, selected, onSelect }: { library: Library; selected: string | null; onSelect(cardId: string): void }) {
+  const [group, setGroup] = useState('all');
 
-  const groups: Array<{ title: string; cards: LibraryCard[] }> = [
-    { title: 'Core row (on every board)', cards: library.cards.filter((c) => c.isCore) },
-    ...library.units.map((u) => ({ title: `${u.nameEn} (unit)`, cards: library.cards.filter((c) => c.unitId === u.id) })),
-    { title: 'Board only (no unit)', cards: library.cards.filter((c) => !c.isCore && !c.unitId) },
+  const groups: Array<{ value: string; label: string; cards: LibraryCard[] }> = [
+    { value: 'all', label: 'All', cards: library.cards },
+    { value: 'core', label: 'Core row', cards: library.cards.filter((c) => c.isCore) },
+    ...library.units.map((u) => ({ value: u.id, label: u.nameEn, cards: library.cards.filter((c) => c.unitId === u.id) })),
+    { value: 'talk', label: 'Talk only', cards: library.cards.filter((c) => !c.isCore && !c.unitId) },
   ].filter((g) => g.cards.length > 0);
+  const shown = groups.find((g) => g.value === group) ?? groups[0];
 
+  if (!shown) return <p className="text-calm-muted">No cards yet.</p>;
   return (
-    <Panel title="Card library" description="Shared by all teachers. A missing recording is read by the tablet's text-to-speech voice instead.">
-      {groups.map((g) => (
-        <div key={g.title} className="mb-6">
-          <h3 className="mb-2 font-semibold">{g.title}</h3>
-          <ul className="divide-y divide-calm-line rounded-xl border border-calm-line">
-            {g.cards.map((c) => (
-              <li key={c.id} className="p-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <img src={c.imageUrl} alt="" className="h-14 w-14 rounded-lg bg-calm-bg object-contain p-1" />
-                  <div className="min-w-40 flex-1">
-                    <p className="font-medium">
-                      {c.labelEn}
-                      {c.labelMs && <span className="font-normal text-calm-muted"> / {c.labelMs}</span>}
-                    </p>
-                    <p className="text-xs text-calm-muted">{c.createdBy ? `Made by ${c.createdBy.name}` : (c.imageCredit ?? '')}</p>
-                  </div>
-                  <AudioStatus card={c} />
-                  {c.canEditAudio && (
-                    <button type="button" className={buttonClass.secondary} onClick={() => setOpen(open === c.id ? null : c.id)} aria-expanded={open === c.id}>
-                      {open === c.id ? 'Close' : 'Record voice'}
-                    </button>
-                  )}
-                </div>
-                {open === c.id && <RecordPanel card={c} onSaved={onChanged} />}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </Panel>
-  );
-}
-
-function AudioStatus({ card }: { card: LibraryCard }) {
-  const items = (['en', 'ms'] as const).flatMap((lang) =>
-    (['word', 'prompt'] as const).map((kind) => ({ lang, kind, url: card.audio[lang][kind] })),
-  );
-  const recorded = items.filter((i) => i.url);
-  if (recorded.length === 0) return <span className="text-xs text-calm-muted">No recordings (text-to-speech)</span>;
-  return (
-    <div className="flex flex-wrap gap-1">
-      {recorded.map((i) => (
-        <PlayButton key={`${i.lang}-${i.kind}`} url={i.url!} label={`${LANG_NAME[i.lang]} ${i.kind}`} />
-      ))}
-    </div>
-  );
-}
-
-function RecordPanel({ card, onSaved }: { card: LibraryCard; onSaved(): void }) {
-  const [language, setLanguage] = useState<Lang>('en');
-  const [kind, setKind] = useState<ClipKind>('word'); // core cards only have a word recording
-  const [clip, setClip] = useState<Blob | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
-  const onClip = useCallback((b: Blob | null) => setClip(b), []);
-
-  const label = (language === 'ms' ? card.labelMs : card.labelEn) ?? card.labelEn;
-  const script = kind === 'word' ? `Say: “${label}”` : `Say: “${promptFor(label, language)}”`;
-
-  async function save() {
-    if (!clip) return;
-    setBusy(true);
-    const form = new FormData();
-    form.append('kind', kind);
-    form.append('language', language);
-    form.append('audio', clip, `${kind}.${extensionFor(clip.type)}`);
-    try {
-      await api.put(`/content/cards/${card.id}/audio`, form);
-      setNotice({ tone: 'ok', text: 'Recording saved. Tablets use it the next time they load this card.' });
-      setClip(null);
-      onSaved();
-    } catch (e) {
-      setNotice({ tone: 'error', text: e instanceof ApiError ? e.message : 'Could not save the recording.' });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="mt-3 space-y-3 rounded-xl bg-calm-bg p-3">
-      <div className="flex flex-wrap gap-4">
-        <Segmented
-          label="Language"
-          value={language}
-          options={[
-            { value: 'en', label: 'English' },
-            { value: 'ms', label: 'Bahasa Melayu' },
-          ]}
-          onChange={(v) => {
-            setLanguage(v);
-            setNotice(null);
-          }}
-        />
-        {!card.isCore && (
-          <Segmented
-            label="Recording"
-            value={kind}
-            options={[
-              { value: 'word', label: 'Word' },
-              { value: 'prompt', label: 'Learning prompt' },
-            ]}
-            onChange={(v) => {
-              setKind(v);
-              setNotice(null);
-            }}
-          />
-        )}
-      </div>
-      <VoiceRecorder key={`${language}-${kind}`} label={kind === 'word' ? 'Word' : 'Learning prompt'} script={script} value={clip} onChange={onClip} />
-      <button type="button" className={buttonClass.primary} disabled={!clip || busy} onClick={() => void save()}>
-        {busy ? 'Saving…' : card.audio[language][kind] ? 'Replace recording' : 'Save recording'}
-      </button>
-      {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
-    </div>
+    <section aria-label="Cards" className={`${boxClass} flex min-w-0 flex-col items-start gap-4.5 p-4 sm:p-5.5`}>
+      <Segmented label="Show" value={shown.value} options={groups.map(({ value, label }) => ({ value, label }))} onChange={setGroup} />
+      <ul className="grid w-full gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(8.625rem,1fr))]">
+        {shown.cards.map((c) => (
+          <li key={c.id}>
+            <button
+              type="button"
+              aria-pressed={selected === c.id}
+              onClick={() => onSelect(c.id)}
+              className={`flex h-full w-full flex-col items-center gap-1 rounded-[1.25rem] border px-2 pt-3.5 pb-3 text-center ${selected === c.id ? 'border-calm-accent bg-accent-soft' : 'border-calm-line hover:bg-pale'}`}
+            >
+              <img src={c.imageUrl} alt="" className="mb-0.5 size-19.5 object-contain" />
+              <span className="max-w-full text-lg leading-tight font-semibold [overflow-wrap:anywhere]">{c.labelEn}</span>
+              {c.labelMs && <span className="text-calm-muted">{c.labelMs}</span>}
+              {!hasRecording(c) && <span className="text-xs text-calm-muted">no recording</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

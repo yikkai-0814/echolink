@@ -14,7 +14,7 @@ export function UnitForm({ onCreated }: { onCreated(): void }) {
     setBusy(true);
     try {
       await api.post('/content/units', { nameEn: nameEn.trim(), nameMs: nameMs.trim() });
-      setNotice({ tone: 'ok', text: `Unit “${nameEn.trim()}” created. Add cards to it above, then assign it on a student's page.` });
+      setNotice({ tone: 'ok', text: `Unit “${nameEn.trim()}” created. Add cards to it with New card, then assign it on a student's page.` });
       setNameEn('');
       setNameMs('');
       onCreated();
@@ -27,14 +27,14 @@ export function UnitForm({ onCreated }: { onCreated(): void }) {
 
   return (
     <Panel title="New unit" description="A unit is a set of words practised together under Learn, e.g. Fruit.">
-      <form onSubmit={(e) => void submit(e)} className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]">
+      <form onSubmit={(e) => void submit(e)} className="space-y-4">
         <Field label="Name (English)">
           <input className={inputClass} value={nameEn} onChange={(e) => setNameEn(e.target.value)} required maxLength={40} placeholder="e.g. Classroom" />
         </Field>
         <Field label="Name (Bahasa Melayu)">
           <input className={inputClass} value={nameMs} onChange={(e) => setNameMs(e.target.value)} maxLength={40} placeholder="e.g. Bilik darjah" />
         </Field>
-        <button type="submit" className={buttonClass.primary} disabled={busy}>
+        <button type="submit" className={`${buttonClass.primary} min-h-13 w-full text-lg!`} disabled={busy}>
           {busy ? 'Creating…' : 'Create unit'}
         </button>
       </form>

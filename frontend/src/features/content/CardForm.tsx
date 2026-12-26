@@ -69,18 +69,18 @@ export function CardForm({ library, onCreated }: { library: Library; onCreated()
   }
 
   return (
-    <Panel title="New card" description="Use a photo of the real object the child knows, e.g. their own water bottle, and record your own voice.">
+    <Panel title="New card" description="Use a photo of the real object the child knows, e.g. their own water bottle.">
       <form key={formKey} onSubmit={(e) => void submit(e)} className="space-y-5">
         <PhotoPicker label="Picture" value={photo} onChange={setPhoto} />
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid items-start gap-4 sm:grid-cols-2">
           <Field label="Name (English)">
-            <input className={inputClass} value={labelEn} onChange={(e) => setLabelEn(e.target.value)} required maxLength={40} placeholder="e.g. water bottle" />
+            <input className={inputClass} value={labelEn} onChange={(e) => setLabelEn(e.target.value)} required maxLength={40} placeholder="water bottle" />
           </Field>
-          <Field label="Name (Bahasa Melayu)" hint="Optional. Used for children whose language is Bahasa Melayu.">
-            <input className={inputClass} value={labelMs} onChange={(e) => setLabelMs(e.target.value)} maxLength={40} placeholder="e.g. botol air" />
+          <Field label="Name (Bahasa Melayu)" hint="Optional">
+            <input className={inputClass} value={labelMs} onChange={(e) => setLabelMs(e.target.value)} maxLength={40} placeholder="botol air" />
           </Field>
-          <Field label="Board folder" hint="Where the card shows on a child's communication board.">
+          <Field label="Folder in Talk">
             <select className={inputClass} value={folderId} onChange={(e) => setFolderId(e.target.value)} required>
               {library.folders.map((f) => (
                 <option key={f.id} value={f.id}>
@@ -89,9 +89,9 @@ export function CardForm({ library, onCreated }: { library: Library; onCreated()
               ))}
             </select>
           </Field>
-          <Field label="Practise in unit" hint="Board only = no Learn practice; add it to a board directly.">
+          <Field label="Unit in Learn">
             <select className={inputClass} value={unitId} onChange={(e) => setUnitId(e.target.value)}>
-              <option value="">Board only (no unit)</option>
+              <option value="">Talk only, no unit</option>
               {library.units.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.nameEn}
@@ -101,7 +101,8 @@ export function CardForm({ library, onCreated }: { library: Library; onCreated()
           </Field>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2.5">
+          <h3 className="font-semibold">Your voice</h3>
           <Segmented
             label="Language of your recordings"
             value={language}
@@ -111,13 +112,13 @@ export function CardForm({ library, onCreated }: { library: Library; onCreated()
             ]}
             onChange={setLanguage}
           />
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="space-y-2.5">
             <VoiceRecorder label="Word" script={`Say: “${spoken}”`} value={wordAudio} onChange={onWord} />
-            <VoiceRecorder label="Learning prompt" script={`Say: “${promptFor(spoken, language)}”`} value={promptAudio} onChange={onPrompt} />
+            <VoiceRecorder label="Question" script={`Say: “${promptFor(spoken, language)}”`} value={promptAudio} onChange={onPrompt} />
           </div>
         </div>
 
-        <button type="submit" className={buttonClass.primary} disabled={busy}>
+        <button type="submit" className={`${buttonClass.primary} min-h-13 w-full text-lg!`} disabled={busy}>
           {busy ? 'Saving…' : 'Save card'}
         </button>
         {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
