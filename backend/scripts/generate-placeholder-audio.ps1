@@ -68,7 +68,7 @@ foreach ($pack in $voice.packs) {
   if ($lang -eq 'en') {
     $numbers = Join-Path $root 'media/audio/numbers-en'
     New-Item -ItemType Directory -Force $numbers | Out-Null
-    Save-Clip $numbers 'how-many' 'How many?'
+    foreach ($t in 'apples', 'balls', 'bananas', 'oranges', 'pears') { Save-Clip $numbers "how-many-$t" "How many $t are there?" }
     $n = 0
     foreach ($w in 'one', 'two', 'three', 'four', 'five') { $n++; Save-Clip $numbers "$n" $w; Save-Clip $numbers "find-$n" "Find $w" }
   }

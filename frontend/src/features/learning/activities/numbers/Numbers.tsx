@@ -2,13 +2,13 @@
  * Numbers, one question.
  *
  *   level 1  hear "Find 3", choose the number
- *   level 2  hear "How many?", count the pictures, choose the number. Tapping
- *            a picture puts 1, 2, 3... under it and says that number. This
+ *   level 2  hear "How many apples are there?", count the pictures, choose the
+ *            number. Tapping a picture puts 1, 2, 3... under it and says that number. This
  *            only helps the child count; it is not an answer and is not saved.
  *
  * Hints: after one wrong tap, dots appear under every number, to count. After
  * two, the right number glows. The dots have their space from the start, so
- * the cards never change size. No picture names anywhere.
+ * the cards never change size. The picture's name is only heard, never written.
  */
 import { useRef, useState } from 'react';
 import { useChildLayout } from '../../../../app/childLayout';
@@ -44,7 +44,7 @@ export function Numbers(props: QuestionProps<NumberQuestion>) {
     <div className="flex h-full w-full flex-col items-center justify-center gap-[4cqh]">
       {thing && (
         <Things
-          thing={thing}
+          thing={thing.src}
           count={answer}
           stacked={stacked}
           done={state.phase === 'correct'}

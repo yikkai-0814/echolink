@@ -61,13 +61,21 @@ describe('planning Numbers', () => {
 
 describe('Numbers pictures and sounds', () => {
   it('every recording exists, and the pictures are built into the app (offline)', () => {
-    expect(new Set(THINGS_TO_COUNT).size).toBe(5);
-    for (const p of THINGS_TO_COUNT) expect(p).toMatch(/^data:image\/svg/);
+    expect(new Set(THINGS_TO_COUNT.map((t) => t.src)).size).toBe(5);
+    for (const p of THINGS_TO_COUNT) expect(p.src).toMatch(/^data:image\/svg/);
     for (const url of numberSoundUrls('en')) expect(existsSync(`../backend${url}`), url).toBe(true);
+  });
+  it('level 2 asks for the thing in the picture by name; level 1 says the number to find', () => {
+    for (const thing of THINGS_TO_COUNT) {
+      const q = { answer: 1, choices: [1, 2, 3], thing };
+      expect(numbers.promptFor(q, 'en')).toEqual({ url: `/media/audio/numbers-en/how-many-${thing.name}.wav`, text: `How many ${thing.name} are there?` });
+      expect(numberSoundUrls('en')).toContain(numbers.promptFor(q, 'en').url);
+    }
+    expect(numbers.promptFor({ answer: 3, choices: [2, 3, 4], thing: null }, 'en').text).toBe('Find three');
   });
   it('Malay has the right words, and no recording address until there are recordings', () => {
     expect(sayFind(3, 'ms')).toEqual({ url: null, text: 'Cari tiga' });
-    expect(sayHowMany('ms')).toEqual({ url: null, text: 'Berapa banyak?' });
+    expect(sayHowMany('bananas', 'ms')).toEqual({ url: null, text: 'Ada berapa biji pisang?' });
     expect(numberSoundUrls('ms')).toEqual([]);
   });
 });

@@ -6,6 +6,7 @@
  */
 import apple from '../../../backend/media/pictures/apple.svg?inline';
 import ball from '../../../backend/media/pictures/ball.svg?inline';
+import banana from '../../../backend/media/pictures/banana.svg?inline';
 import bear from '../../../backend/media/pictures/bear.svg?inline';
 import cat from '../../../backend/media/pictures/cat.svg?inline';
 import dog from '../../../backend/media/pictures/dog.svg?inline';
@@ -13,7 +14,6 @@ import fox from '../../../backend/media/pictures/fox.svg?inline';
 import frog from '../../../backend/media/pictures/frog.svg?inline';
 import homeLearn from '../../../backend/media/pictures/home-learn.svg?inline';
 import homeTalk from '../../../backend/media/pictures/home-talk.svg?inline';
-import milk from '../../../backend/media/pictures/milk.svg?inline';
 import num from '../../../backend/media/pictures/num.svg?inline';
 import orange from '../../../backend/media/pictures/orange.svg?inline';
 import owl from '../../../backend/media/pictures/owl.svg?inline';
@@ -36,5 +36,17 @@ export const ANIMAL_PICTURES: Record<Animal, { src: string; bg: string }> = {
 
 export const HOME_TILES = { learn: homeLearn, numbers: num, talk: homeTalk };
 
+export interface ThingToCount {
+  src: string;
+  /** Its name in "How many ... are there?" (numberSounds.ts), also the recording's file name. */
+  name: 'apples' | 'balls' | 'bananas' | 'oranges' | 'pears';
+}
+
 /** Pictures of exactly one thing, so there is no doubt what to count. */
-export const THINGS_TO_COUNT = [apple, ball, orange, pear, milk];
+export const THINGS_TO_COUNT: ThingToCount[] = [
+  { name: 'apples', src: apple },
+  { name: 'balls', src: ball },
+  { name: 'bananas', src: banana },
+  { name: 'oranges', src: orange },
+  { name: 'pears', src: pear },
+];

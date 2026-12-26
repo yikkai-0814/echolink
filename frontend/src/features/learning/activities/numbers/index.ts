@@ -15,10 +15,10 @@ const numbers: ActivityPlugin<NumberQuestion> = {
   name: { en: 'Numbers', ms: 'Nombor' },
   buildQuestions: planNumbers,
   assetsFor: (q, lang) => ({
-    images: q.thing ? [q.thing] : [],
+    images: q.thing ? [q.thing.src] : [],
     audio: [numbers.promptFor(q, lang).url, sayNumber(q.answer, lang).url, ...(q.thing ? [1, 2, 3, 4, 5].map((n) => sayNumber(n, lang).url) : [])],
   }),
-  promptFor: (q, lang) => (q.thing ? sayHowMany(lang) : sayFind(q.answer, lang)),
+  promptFor: (q, lang) => (q.thing ? sayHowMany(q.thing.name, lang) : sayFind(q.answer, lang)),
   answerFor: (q, lang) => sayNumber(q.answer, lang),
   Component: Numbers,
   score: firstTryAccuracy,

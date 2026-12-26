@@ -4,13 +4,13 @@
  * - Level 1, know the numbers 1 to 5: "Find 3" and three number cards. The
  *   right number is on the left, in the middle and on the right about equally
  *   often.
- * - Level 2, count to 5: "How many?", one to five of the same picture, and
+ * - Level 2, count to 5: "How many apples are there?", one to five of the same picture, and
  *   three numbers in a row (2, 3, 4), always in counting order.
  *
  * Every number from 1 to 5 is asked once in a session of five, so always
  * tapping the same place or the biggest number stays below 80%.
  */
-import { THINGS_TO_COUNT } from '../../../../components/pictures';
+import { THINGS_TO_COUNT, type ThingToCount } from '../../../../components/pictures';
 import type { ActivityContext } from '../../activityTypes';
 import { shuffle } from '../../sessionPlanner';
 
@@ -23,7 +23,7 @@ export interface NumberQuestion {
   /** In screen order, left to right. */
   choices: number[];
   /** Level 2: the picture shown `answer` times. Level 1: null. */
-  thing: string | null;
+  thing: ThingToCount | null;
 }
 
 const upTo = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
