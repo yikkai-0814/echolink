@@ -94,17 +94,17 @@ Cikgu Aina (the teacher) teaches both.
 <img src="docs/screenshots/14-student-settings.png" alt="A student's sensory settings and unit assignment" width="320" align="right">
 
 1. **Log in:** on the picture login screen tap **Teacher / Admin login**.
-2. **Dashboard:** this week's figures, accuracy and sessions charts, and recent activity.
-3. **Approval queue** (on the dashboard): when a child's first-try accuracy for a word over its last 3 sessions
-   reaches their mastery threshold (80% by default) at Learn level 2, the word appears here. **Approve** puts the card on the child's Talk board; **Keep practising** leaves it in Learn.
-4. **Student progress:** **Students** → a child → *Progress*: accuracy per session and per word, hints, response
+2. **Dashboard:** this week's figures, accuracy and sessions charts, most used words and recent activity.
+3. **Waiting for your approval** (on the dashboard): when a child's first-try accuracy for a word over its last 3 sessions
+   reaches their mastery threshold (80% by default) at Learn level 2, the word appears here. **Add to board** puts the card on the child's Talk board; **Not yet** leaves it in Learn.
+4. **Student progress:** **Students** → a child → *Progress*: Learn and Numbers levels, accuracy per session and per word, hints, response
    time, sentences spoken. **Reports** prints a summary for every child.
 5. **Sensory settings:** the child's page → *Settings*: volume and its maximum, animations, names in Talk, background
-   pictures, language, pictures to choose from and when the word shows in Learn, board grid size, mastery threshold → **Save settings**.
+   pictures, language, pictures to choose from and when the word shows in Learn, cards on each page, mastery → **Save settings**.
 6. **Units:** on the same tab, tick the units the child practises → **Save units**.
-7. **A new card:** **Content library** → *New card*: **Take photo** or **Choose from device** (or drag a photo onto
-   the box), type the name, pick the folder and unit, **Record** the word and the learning prompt in your own voice
-   (**Stop**, **Play** to check), then **Save card**.
+7. **A new card:** **Content library** → **New card**: **Take photo** or **Choose from device** (or drag a photo onto
+   the box), type the name, pick the folder and unit, record the word and the question in your own voice with
+   the microphone button (**Play** to check), then **Save card**.
 
 <br clear="right">
 
@@ -113,9 +113,9 @@ Cikgu Aina (the teacher) teaches both.
 <img src="docs/screenshots/11-admin.png" alt="Admin: teachers and students" width="320" align="right">
 
 1. Log in with the admin account (same login page as teachers).
-2. **Teachers:** *Add a teacher* with a name, email and first password; **Reset password** or **Deactivate** later.
-3. **Enrol a student:** a name, an optional photo for the picture login (otherwise the child gets their own animal),
-   and their teacher → **Enrol student**.
+2. **Teachers:** **Add teacher** with a name, email and first password; **Reset password** or **Deactivate** later.
+3. **Enrol a student:** *Students* → **Enrol student**: a name, an optional photo for the picture login (otherwise the child gets their own animal),
+   and their teacher.
 4. **Move a student:** change the *Teacher* next to the student. A teacher only ever sees their own students.
 
 <br clear="right">
@@ -132,7 +132,7 @@ from fresh demo data (see the tips below).
 | **1. Configuration** | Teacher: **Students** → **Adam** → *Settings*. Show low volume, Automatic pictures (3 at level 2), 2 × 2 board, names on, Fruit assigned (change one to show it saves). |
 | **2. Child login** | Tablet: tap **Adam**. Only Fruit is under Learn, and only his own board is under Talk. |
 | **3. Practice** | **Learn** → *"Find the banana"*: tap orange (it sways, *"Let's try again"*), then banana. Then grape, **apple**, orange, papaya, each right the first time (glow, check mark, star). |
-| **4. Mastery Bridge** | *All done!* (4 of 5 first time). Teacher dashboard: **apple**, *"3 of 3 first try"* → **Approve**. |
+| **4. Mastery Bridge** | *All done!* (4 of 5 first time). Teacher dashboard: **apple**, *"3 of 3 first try"* → **Add to board**. |
 | **5. Communicate** | Tablet: **Home** → **Talk**. Apple is now in *Food & Drinks*. **I want** + **apple** → **Speak** → *"I want apple"*. |
 | **6. Offline** | See below: **I want** + **water** → **Speak** with no connection; the sentence reaches the teacher once the tablet is back online. |
 
@@ -428,7 +428,7 @@ The full layout with every module is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE
   under a Creative Commons licence [BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).* Used
   unmodified and non-commercially; the source is stored with every card. Details:
   [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#symbols-and-licences).
-- **Fonts:** [Nunito](https://fonts.google.com/specimen/Nunito) and [Inter](https://fonts.google.com/specimen/Inter),
+- **Fonts:** [Nunito](https://fonts.google.com/specimen/Nunito) and [Geist](https://fonts.google.com/specimen/Geist),
   both under the SIL Open Font License 1.1, self-hosted through Fontsource. The banner text is drawn from Nunito.
 - **Original artwork:** the meadow background, the app icon and the banner (with Echo the bird, no longer used in the
   app) were drawn for EchoLink.

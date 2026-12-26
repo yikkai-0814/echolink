@@ -30,7 +30,7 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
   every old ARASAAC address returns the new picture and no ARASAAC file can be reached.
 - **`mastery.test.ts`**: the Mastery Bridge through the API, replaying Section 5 steps 3–5. No suggestion while the
   session is running, exactly one (apple) when it ends, none twice on re-sync; another teacher can't see or approve it
-  (404); approving puts apple on the board after the existing cards; deciding twice gets 409; "Keep practising"
+  (404); approving puts apple on the board after the existing cards; deciding twice gets 409; "Not yet"
   re-suggests only after new practice; AAC sentences sync idempotently.
 - **`teacherTools.test.ts`**: settings reach the child's bundle; a partial change keeps the rest; volume never above
   the maximum; invalid values and unknown fields get 400; background pictures default on; unit assignment; board cards

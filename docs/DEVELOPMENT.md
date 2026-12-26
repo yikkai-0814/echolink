@@ -57,7 +57,7 @@ no Malay voice, so the browser reads Malay text with an English voice.
 - **Preferred fix:** record real BM clips and drop them in `backend/media/audio/ms-default/` with the names in that
   folder's `README.txt`: at least the five core-row words, `word-<cardKey>` for every card on the BM demo board (Siti:
   `water`, `orange-juice`) and the two phrases. Then run `npm run db:reset`.
-- **In the app (no files):** log in as the admin → *Content library* → *Card library* → **Record voice** on each core
+- **In the app (no files):** log in as the admin → *Content library* → *Core row* → choose each core
   card (and Siti's board words) → *Bahasa Melayu* → Record → Save. These recordings live in the database and
   `backend/media/uploads/` (not in git), so `npm run db:reset` forgets them; for the final demo prefer the files.
 - **Possible safety net:** if no `ms` voice exists, prefer an Indonesian (`id`) voice, which is much closer to Malay

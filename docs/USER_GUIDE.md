@@ -66,7 +66,7 @@ Tap **Numbers** on the home screen. Five questions, with the same stars, speaker
 - After one wrong tap, dots appear under the numbers. After two, the right number glows.
 
 Each child has one level for Learn and one for Numbers. The teacher sets them under **Students** → the child →
-*Settings* → **Levels**.
+*Progress*, with **+** and **−** next to each level.
 
 ### Learn levels
 
@@ -80,13 +80,13 @@ If the teacher sets *Pictures to choose from* to 2, 3 or 4, that number is used 
 
 ## Teacher: Mastery Bridge (step 4)
 
-1. Log in as the teacher. The dashboard's **Mastery approval queue** shows apple with *"3 of 3 first try · last 3
-   sessions"*. Banana is not suggested (it needed a hint), and neither is grape, which has only 2 sessions so far.
-2. Click **Approve**: apple goes onto Adam's Food & Drinks board, after the cards already there.
-3. **Keep practising** keeps the card off the board; it is suggested again only after the child practises it in a new
+1. Log in as the teacher. The dashboard's **Waiting for your approval** list shows *Adam knows "apple"* with *"3 of 3 first try,
+   last 3 sessions"*. Banana is not suggested (it needed a hint), and neither is grape, which has only 2 sessions so far.
+2. Click **Add to board**: apple goes onto Adam's Food & Drinks board, after the cards already there.
+3. **Not yet** keeps the card off the board; it is suggested again only after the child practises it in a new
    session that still meets the rule.
 
-The queue refreshes every 15 seconds and when the window gets focus, so a new suggestion can take a moment.
+The list refreshes every 15 seconds and when the window gets focus, so a new suggestion can take a moment.
 
 ## Child: Talk (step 5)
 
@@ -106,43 +106,48 @@ The queue refreshes every 15 seconds and when the window gets focus, so a new su
 
 Click **Students**, then **Adam**. His page has a profile header and three tabs:
 
-- **Progress**: headline numbers (first-try accuracy, sessions, answers that needed a hint, median response time,
-  sentences spoken), a first-try accuracy chart per session with the mastery threshold, accuracy per word and per
-  unit, recent sessions, and board use (most-used cards and the sentence log). Choose the last 7 days, 30 days or all
-  time. "–" means no data yet, not 0%.
-- **Settings**: volume and maximum volume, animations, names under pictures in Talk, background pictures, language,
-  pictures to choose from (*Automatic* follows the Learn level), when Learn shows the word, board grid size, mastery threshold, and which units the child practises. Adam's seed values are already the Section 5
-  ones, so for the demo change one (e.g. 2×2 → 3×3), save, and show it on the tablet. The tablet picks changes up when
-  it next shows the home screen or opens the board.
-- **Board**: the cards on the child's board in board order, **Remove**, and **Add a card directly** (for example a
-  photo of the child's own things). New cards always go at the end. Adding a card that is waiting in the approval
-  queue approves it at the same time.
+- **Progress**: the child's Learn and Numbers levels; first-try accuracy with one bar per session (green once it reaches
+  the child's mastery level, the dashed line); sessions, hints, usual time to answer, sentences in Talk and stars;
+  accuracy per word (hints and times under *Show as table*) and per unit; the sentences and cards used most in Talk
+  (*Show every sentence* for the full list); recent sessions. Choose the last 7 days, 30 days or all time. "–" means no
+  data yet, not 0%.
+- **Settings**, in three groups. *Sound and movement*: volume and maximum volume, animations, background pictures.
+  *Learn and Numbers*: pictures to choose from (*Automatic* follows the Learn level), when Learn shows the word, mastery.
+  *Talk*: language, cards on each page, names under pictures. Beside them is a preview of what the child sees in Talk.
+  Choose **Save settings**. *Learning units*, below, has its own **Save units**. Adam's seed values are already the
+  Section 5 ones, so for the demo change one (e.g. 2×2 → 3×3), save, and show it on the tablet. The tablet picks changes
+  up when it next shows the home screen or opens the board.
+- **Board**: the cards on the child's board, folder by folder, each with **Remove**, and **Add a card now** (for example
+  a photo of the child's own things). New cards always go at the end. Adding a card that is waiting for approval
+  approves it at the same time.
 
 ## Teacher: dashboard, students, reports
 
-- **Dashboard**: students, sessions this week, first-try accuracy this week, pending approvals and sentences spoken;
-  first-try accuracy per day (4 weeks) and sessions per day (this week), each with a "Show as table" view; the
-  approval queue; and a recent activity feed. Everything refreshes every 15 seconds.
-- **Students**: search by name or unit, and sort by any column (name, units, last active, accuracy, stars, pending
-  approvals).
-- **Reports**: one row per student for 7 days, 30 days or all time, with the words that need most practice. Print or
-  save as PDF from the browser.
-- The top bar shows when the screen last got data. It never claims that tablets are synced: each tablet shows its own
+- **Dashboard**: the words waiting for your approval; this week's first-try accuracy with its trend over 4 weeks; sessions
+  per day and sentences in Talk this week; the most used words; recent activity. The charts have a "Show as table" view.
+  Everything refreshes every 15 seconds.
+- **Students**: search by name or unit, and sort by any column (name, units, Learn and Numbers level, accuracy, last
+  active, stars, waiting).
+- **Reports**: one row per student for 7 days, 30 days or all time, with the words that need practice. **Print or save
+  PDF** uses the browser.
+- The green label at the top right shows when the screen last got data. It never claims that tablets are synced: each tablet shows its own
   upload status on its home screen.
 
 ## Content library
 
-1. **New card:** add the photo: tap the dashed picture box (or use **Choose from device**), **Take photo** with the
+The cards are shown together, or one group at a time (core row, a unit, Talk only).
+
+1. **New card** (top right): add the photo: tap the dashed picture box (or use **Choose from device**), **Take photo** with the
    tablet's camera, or drag a photo onto the box on a computer. JPG, PNG or WebP up to 20 MB; big photos are scaled to
    800 px. The preview has **Replace** and **Remove**; a wrong file type or a too-big file is explained right under the
-   box. Type the name (English, and Bahasa Melayu if you have it), pick the board folder and, optionally, a unit.
-   **Record** the word and the prompt (*"Find the water bottle"*) with the microphone (a red dot and a timer show while
-   recording, 8 s maximum), **Stop**, **Play** to listen back, and **Save card**. A card with a unit is
-   practised by every child who has that unit; a "board only" card is added from the student's Board tab.
-2. **New unit:** e.g. *Classroom / Bilik darjah*, then assign it on a student's Settings tab.
-3. **Card library:** every card with its recordings (▶ to listen). A card without a recording is read by the tablet's
-   text-to-speech voice. The teacher who made a card, or an admin, can record or replace its voice here. An admin can
-   record the Bahasa Melayu core row here.
+   box. Type the name (English, and Bahasa Melayu if you have it), pick the folder in Talk and, optionally, a unit in Learn.
+   Record the word and the question (*"Find the water bottle"*) with the round microphone button (a red dot and a timer show while
+   recording, 8 s maximum; press it again to stop), **Play** to listen back, and **Save card**. A card with a unit is
+   practised by every child who has that unit; a "Talk only" card is added from the student's Board tab.
+2. **New unit** (top right): e.g. *Classroom / Bilik darjah*, then assign it on a student's Settings tab.
+3. **A card's recordings:** choose the card to see and play them (▶). A card without a recording is read by the tablet's
+   text-to-speech voice. The teacher who made a card, or an admin, can record or replace its voice there, e.g. an
+   admin records the Bahasa Melayu core row.
 
 Recording needs the microphone on a secure page: `http://localhost` works; a tablet on the laptop's LAN address needs
 the HTTPS preview ([TABLET_SETUP.md](TABLET_SETUP.md)). Without it, the recorder offers **choose a file** instead.
