@@ -1,9 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
-// Self-hosted fonts (offline, no font CDN): Nunito for child screens, Inter for the staff portal.
+// Self-hosted fonts (offline, no font CDN): Nunito for child screens, Geist for the staff portal.
 import '@fontsource-variable/nunito';
-import '@fontsource-variable/inter';
+import '@fontsource-variable/geist';
 import './components/theme.css';
 import { AuthProvider } from './app/AuthProvider';
 import { router } from './app/router';
@@ -20,7 +20,7 @@ startPwa();
 // From the service worker cache this takes a few milliseconds.
 const staffPage = /^\/(teacher|admin|staff)/.test(location.pathname);
 const fontsReady = Promise.race([
-  Promise.all([document.fonts?.load('800 1em "Nunito Variable"'), staffPage ? document.fonts?.load('400 1em "Inter Variable"') : null]),
+  Promise.all([document.fonts?.load('800 1em "Nunito Variable"'), staffPage ? document.fonts?.load('400 1em "Geist Variable"') : null]),
   new Promise((resolve) => setTimeout(resolve, 1000)),
 ]).catch(() => undefined);
 

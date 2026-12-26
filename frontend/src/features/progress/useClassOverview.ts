@@ -27,7 +27,13 @@ async function loadOverview(): Promise<StudentOverview[]> {
         api.get<StudentDetail>(`/students/${student.id}`).catch(() => null),
         api.get<ProgressReport>(`/students/${student.id}/progress`).catch(() => null),
       ]);
-      return { student, units: detail?.units.map((u) => u.nameEn) ?? [], report };
+      return {
+        student,
+        units: detail?.units.map((u) => u.nameEn) ?? [],
+        learnLevel: detail?.settings.learnLevel,
+        numbersLevel: detail?.settings.numbersLevel,
+        report,
+      };
     }),
   );
 }

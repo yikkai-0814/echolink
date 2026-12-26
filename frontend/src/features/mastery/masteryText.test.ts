@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evidenceText, suggestionHeadline, suggestionQuestion, type Suggestion, shortEvidence } from './masteryText';
+import { evidenceText, suggestionHeadline, type Suggestion, shortEvidence } from './masteryText';
 
 const apple: Suggestion = {
   id: 's1',
@@ -12,9 +12,8 @@ const apple: Suggestion = {
 
 describe('mastery suggestion wording', () => {
   it('reads like the proposal example', () => {
-    expect(suggestionHeadline(apple)).toBe('Adam has mastered “apple”');
+    expect(suggestionHeadline(apple)).toBe('Adam knows “apple”');
     expect(evidenceText(apple.evidence)).toBe('correct on the first try in 3 of the last 3 sessions (100%, threshold 80%)');
-    expect(suggestionQuestion(apple)).toBe('Add “apple” to Adam’s Food & Drinks board?');
   });
 
   it('counts answers when a card was asked more than once per session', () => {

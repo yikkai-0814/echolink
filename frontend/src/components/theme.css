@@ -4,9 +4,9 @@
  * 1. CHILD screens (default): calm, minimal, low-stimulation. Rounded
  *    friendly font (Nunito), warm pastels, big targets, no hover effects.
  * 2. STAFF portal (.staff-theme, set by StaffLayout / StaffLogin): a clean
- *    SaaS dashboard. The SAME token names are re-defined inside .staff-theme
- *    with a neutral palette, tighter radii and the Inter font, so every staff
- *    component switches look without touching the child screens.
+ *    dashboard. The SAME token names are re-defined inside .staff-theme
+ *    with a cool grey and blue palette, tighter radii and the Geist font, so
+ *    every staff component switches look without touching the child screens.
  *
  * Fonts are self-hosted (@fontsource, imported in main.tsx), so they work
  * offline and no request goes to a font CDN.
@@ -68,13 +68,18 @@
   --shadow-lifted: 0 10px 24px -8px rgb(120 90 60 / 0.25);
 
   --font-sans: 'Nunito Variable', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
-  --font-staff: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-staff: 'Geist Variable', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
 
   /* Staff portal extras (status colours never appear on child screens). */
-  --color-accent-strong: #335b84;
-  --color-accent-soft: #e9f0f7;
-  --color-ok: #2e6b4a;
-  --color-ok-soft: #e5f4ec;
+  --color-accent-strong: #1b4fa8;
+  --color-accent-soft: #e4edfc;
+  --color-field: #c9cfda; /* border of inputs and white buttons */
+  --color-pale: #f8f9fb; /* table headings */
+  --color-track: #ebeef3; /* empty part of a meter */
+  --color-meter: #7fa6ec; /* meters and bars below the mastery threshold */
+  --color-reached: #2c9c66; /* ... and at or above it */
+  --color-ok: #17663f;
+  --color-ok-soft: #e8f5ee;
   --color-warn: #7a4f00;
   --color-warn-soft: #fff4d9;
 
@@ -189,28 +194,34 @@
 
 /*
  * Staff portal palette. Measured WCAG contrast (normal text needs 4.5:1):
- *   ink #22252b on white 15.4:1, on page #f6f5f3 14.1:1
- *   muted #5d6470 on white 6.0:1, on page 5.5:1
- *   white on accent #41709f 5.2:1; accent text on white 5.2:1
- *   accent-strong #335b84 on accent-soft #e9f0f7 6.2:1 (active nav item)
- *   ok #2e6b4a on ok-soft #e5f4ec 5.6:1; warn #7a4f00 on warn-soft #fff4d9 6.5:1
- *   chart marks: accent #41709f on white 5.2:1 (graphics need 3:1)
+ *   ink #161b26 on white 17.2:1, on page #edf0f5 15.1:1
+ *   muted #5a6374 on white 6.0:1, on page 5.3:1
+ *   white on accent #2563c9 5.7:1; accent-strong #1b4fa8 on white 7.7:1,
+ *   on accent-soft #e4edfc 6.5:1
+ *   ok #17663f on ok-soft #e8f5ee 6.2:1; warn #7a4f00 on warn-soft #fff4d9 6.5:1
+ * Meters and bars always have their number next to them.
  */
 .staff-theme {
-  --color-calm-bg: #f6f5f3;
+  --color-calm-bg: #edf0f5;
   --color-calm-surface: #ffffff;
-  --color-calm-line: #e6e3de;
-  --color-calm-ink: #22252b;
-  --color-calm-muted: #5d6470;
-  --color-calm-sky: #e9f0f7;
-  --color-calm-mint: #e5f4ec;
+  --color-calm-line: #e3e7ee;
+  --color-calm-ink: #161b26;
+  --color-calm-muted: #5a6374;
+  --color-calm-accent: #2563c9;
+  --color-calm-sky: #e4edfc;
+  --color-calm-mint: #e8f5ee;
   --color-calm-peach: #fdeee2;
-  --color-calm-butter: #fff4d9;
+  --color-calm-butter: #fff4d6;
   --color-calm-lavender: #efedf6;
-  --radius-tile: 0.875rem;
-  --radius-big: 1.25rem;
-  --shadow-soft: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.07);
-  --shadow-lifted: 0 4px 12px -2px rgb(16 24 40 / 0.1), 0 2px 4px rgb(16 24 40 / 0.06);
+  --radius-tile: 1rem;
+  --radius-big: 1.375rem;
+  /* Body text is 15 px, small print 14 px. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.5;
   font-family: var(--font-staff);
   background: var(--color-calm-bg);
   color: var(--color-calm-ink);

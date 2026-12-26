@@ -87,34 +87,30 @@ export const ReplayIcon = ({ className = 'h-8 w-8' }: IconProps) => (
 );
 
 // Staff portal (sidebar, tables)
+const nav = { ...line, strokeWidth: 2 } as const;
 export const DashboardIcon = ({ className = 'h-5 w-5' }: IconProps) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
-    <rect x="4" y="4" width="7" height="8" rx="1.5" />
-    <rect x="13" y="4" width="7" height="5" rx="1.5" />
-    <rect x="13" y="11" width="7" height="9" rx="1.5" />
-    <rect x="4" y="14" width="7" height="6" rx="1.5" />
+  <svg viewBox="0 0 25 25" className={className} aria-hidden {...nav}>
+    <rect x="3" y="3" width="8" height="8" rx="2" />
+    <rect x="14" y="3" width="8" height="8" rx="2" />
+    <rect x="3" y="14" width="8" height="8" rx="2" />
+    <rect x="14" y="14" width="8" height="8" rx="2" />
   </svg>
 );
 export const StudentsIcon = ({ className = 'h-5 w-5' }: IconProps) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
-    <circle cx="9" cy="8.5" r="3.2" />
-    <path d="M3.5 19c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2" />
-    <circle cx="16.8" cy="9.5" r="2.5" />
-    <path d="M16 13.9c2.4-.2 4.1 1.4 4.6 4.1" />
+  <svg viewBox="0 0 25 25" className={className} aria-hidden {...nav}>
+    <circle cx="9" cy="8" r="4" />
+    <path d="M2 21c0-5 3-7 7-7s7 2 7 7M16 4.5a4 4 0 0 1 0 7M18.5 14.5c2.5.8 4 2.8 4 6.5" />
   </svg>
 );
 export const LibraryIcon = ({ className = 'h-5 w-5' }: IconProps) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
-    <rect x="4" y="4" width="7" height="7" rx="1.5" />
-    <rect x="13" y="4" width="7" height="7" rx="1.5" />
-    <rect x="4" y="13" width="7" height="7" rx="1.5" />
-    <path d="M16.5 14v5M14 16.5h5" />
+  <svg viewBox="0 0 25 25" className={className} aria-hidden {...nav}>
+    <rect x="3" y="5" width="13" height="17" rx="2.5" />
+    <path d="M9 2.5h11a2 2 0 0 1 2 2V18M6.5 17l3-4 2 2.5 1.5-2" />
   </svg>
 );
 export const ReportsIcon = ({ className = 'h-5 w-5' }: IconProps) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden {...line}>
-    <path d="M4 20h16" />
-    <path d="M7 16v-5M12 16V6M17 16v-8" />
+  <svg viewBox="0 0 25 25" className={className} aria-hidden {...nav}>
+    <path d="M3 22h19M6 18v-6M12.5 18V5M19 18v-9" />
   </svg>
 );
 export const AdminIcon = ({ className = 'h-5 w-5' }: IconProps) => (

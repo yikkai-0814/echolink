@@ -16,6 +16,9 @@ import type { ProgressReport } from './progressTypes';
 export interface StudentOverview {
   student: StudentSummary;
   units: string[];
+  /** The child's levels (1 when the details could not be loaded). */
+  learnLevel?: number;
+  numbersLevel?: number;
   report: ProgressReport | null;
 }
 
@@ -108,11 +111,24 @@ export function sessionsPerDay(rows: StudentOverview[], now: Date) {
   return counts;
 }
 
+/** The cards used most in Talk sentences, all students together (of each student's own top cards). */
+export function topWords(rows: StudentOverview[], limit = 4) {
+  const words = new Map<string, { cardId: string; label: string; imageUrl: string | null; count: number }>();
+  for (const { report } of rows) {
+    for (const c of report?.aac.topCards ?? []) {
+      const seen = words.get(c.cardId);
+      if (seen) seen.count += c.count;
+      else words.set(c.cardId, { ...c });
+    }
+  }
+  return [...words.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)).slice(0, limit);
+}
+
 export interface Activity {
   id: string;
   at: string;
   student: { id: string; name: string; avatarUrl: string | null; avatarAnimal?: string | null };
-  kind: 'session' | 'sentence';
+  area: 'Learn' | 'Numbers' | 'Talk';
   text: string;
 }
 
@@ -126,14 +142,14 @@ export function activityFeed(rows: StudentOverview[], limit = 10): Activity[] {
         id: `s-${s.id}`,
         at: s.startedAt,
         student: who,
-        kind: 'session',
+        area: s.activityId === 'numbers' ? 'Numbers' : 'Learn',
         text: s.completed
-          ? `${student.name} finished a ${s.unitName} session (${s.firstTryCorrect}/${s.questionCount})`
-          : `${student.name} stopped a ${s.unitName} session after ${s.answered} of ${s.questionCount}`,
+          ? `${student.name} finished ${s.unitName}, ${s.firstTryCorrect} of ${s.questionCount}`
+          : `${student.name} stopped ${s.unitName} after ${s.answered} of ${s.questionCount}`,
       });
     }
     for (const x of report?.aac.sentences ?? []) {
-      items.push({ id: `a-${x.id}`, at: x.createdAt, student: who, kind: 'sentence', text: `${student.name} said: “${x.text}”` });
+      items.push({ id: `a-${x.id}`, at: x.createdAt, student: who, area: 'Talk', text: `${student.name} said “${x.text}”` });
     }
   }
   return items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, limit);
@@ -148,24 +164,31 @@ export interface StudentRow {
   avatarAnimal?: string | null;
   active: boolean;
   units: string;
+  learn: number;
+  numbers: number;
   lastActive: string | null;
   accuracy: number | null;
+  /** The child's own mastery threshold. */
+  threshold: number;
   stars: number;
   pending: number;
 }
 
-export type SortKey = 'name' | 'units' | 'lastActive' | 'accuracy' | 'stars' | 'pending';
+export type SortKey = 'name' | 'units' | 'learn' | 'numbers' | 'lastActive' | 'accuracy' | 'stars' | 'pending';
 
 export function toRows(rows: StudentOverview[]): StudentRow[] {
-  return rows.map(({ student, units, report }) => ({
+  return rows.map(({ student, units, learnLevel = 1, numbersLevel = 1, report }) => ({
     id: student.id,
     name: student.name,
     avatarUrl: student.avatarUrl,
     avatarAnimal: student.avatarAnimal,
     active: student.active,
     units: units.join(', '),
+    learn: learnLevel,
+    numbers: numbersLevel,
     lastActive: lastActive(report),
     accuracy: report?.summary.accuracy ?? null,
+    threshold: report?.masteryThreshold ?? 0.8,
     stars: student.starTotal,
     pending: student.pendingSuggestions,
   }));

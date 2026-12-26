@@ -1,10 +1,10 @@
 /**
  * The child's levels: one for Learn, one for Numbers. Only a teacher changes
- * them. A tap saves at once (PUT /api/students/:id/levels).
+ * them. + and − save at once (PUT /api/students/:id/levels).
  */
 import { useState } from 'react';
 import { api, ApiError } from '../../services/apiClient';
-import { Notice, Panel, Segmented } from '../../components/staffUi';
+import { Notice, boxClass, buttonClass, headingClass } from '../../components/staffUi';
 import type { StudentDetail } from './studentTypes';
 
 /** Levels that are built, with what the child does. Same limits as the server (levelRules.ts). */
@@ -31,24 +31,49 @@ export function LevelSettings({ student, onSaved }: { student: StudentDetail; on
     }
   }
 
-  const row = (area: Area, label: string, level: number) => (
-    <div>
-      <Segmented label={label} value={level} options={LEVELS[area].map((_, i) => ({ value: i + 1, label: `Level ${i + 1}` }))} onChange={(v) => void set(area, v)} />
-      <p className="mt-2 text-xs text-calm-muted">{LEVELS[area][level - 1]}</p>
-    </div>
-  );
+  const box = (area: Area, name: string, level: number) => {
+    const top = LEVELS[area].length;
+    const step = (by: number, sign: string, word: string) => (
+      <button
+        type="button"
+        aria-label={`${name}: one level ${word}`}
+        disabled={busy || level + by < 1 || level + by > top}
+        onClick={() => void set(area, level + by)}
+        className={`${buttonClass.secondary} w-11 px-0! text-[1.375rem]! leading-none`}
+      >
+        {sign}
+      </button>
+    );
+    return (
+      <section className={`${boxClass} flex flex-col gap-3.5 px-5.5 py-5`}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className={headingClass}>
+              {name}, Level {level}
+            </h2>
+            <p className="text-calm-muted">{LEVELS[area][level - 1]}</p>
+          </div>
+          <div className="flex gap-2">
+            {step(-1, '−', 'down')}
+            {step(1, '+', 'up')}
+          </div>
+        </div>
+        <div aria-hidden className="flex gap-1.5">
+          {LEVELS[area].map((_, i) => (
+            <span key={i} className={`h-2 flex-1 rounded-full ${i < level ? 'bg-calm-accent' : 'bg-track'}`} />
+          ))}
+        </div>
+      </section>
+    );
+  };
 
   return (
-    <Panel title="Levels" description="Only you change these. Each one is saved as soon as you choose it.">
-      <div className="grid gap-6 md:grid-cols-2">
-        {row('learn', 'Learn', student.settings.learnLevel ?? 1)}
-        {row('numbers', 'Numbers', student.settings.numbersLevel ?? 1)}
+    <>
+      <div className="grid gap-4 md:grid-cols-2">
+        {box('learn', 'Learn', student.settings.learnLevel ?? 1)}
+        {box('numbers', 'Numbers', student.settings.numbersLevel ?? 1)}
       </div>
-      {notice && (
-        <div className="mt-4">
-          <Notice tone={notice.tone}>{notice.text}</Notice>
-        </div>
-      )}
-    </Panel>
+      {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
+    </>
   );
 }

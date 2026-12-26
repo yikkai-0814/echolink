@@ -1,7 +1,6 @@
 /**
  * Wording for the Mastery Bridge suggestion on the Teacher Dashboard, e.g.
- *   "Adam has mastered 'apple': correct on the first try in 3 of the last 3 sessions."
- *   "Add 'apple' to Adam's Food & Drinks board?"
+ *   "Adam knows 'apple'", "3 of 3 first try"
  * (Proposal Module 3.) Kept pure so the wording is easy to test and change.
  */
 
@@ -37,12 +36,7 @@ export function evidenceText(e: MasteryEvidence): string {
 }
 
 export function suggestionHeadline(s: Suggestion): string {
-  return `${s.student.name} has mastered “${s.card.label}”`;
-}
-
-export function suggestionQuestion(s: Suggestion): string {
-  const board = s.folderName ? `${s.folderName} board` : 'board';
-  return `Add “${s.card.label}” to ${s.student.name}’s ${board}?`;
+  return `${s.student.name} knows “${s.card.label}”`;
 }
 
 /** Short evidence for the rich approval card, e.g. "3 of 3 first try". */

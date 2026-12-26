@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activityFeed, dailyAccuracy, filterRows, lastActive, sessionsPerDay, sortRows, startOfWeek, toRows, weekSummary, type StudentOverview } from './classOverview';
+import { activityFeed, dailyAccuracy, filterRows, lastActive, sessionsPerDay, sortRows, startOfWeek, toRows, topWords, weekSummary, type StudentOverview } from './classOverview';
 import type { ProgressReport } from './progressTypes';
 import { timeAgo } from '../../services/staffLive';
 
@@ -93,9 +93,18 @@ describe('class overview', () => {
 
   it('lists recent activity newest first, in plain words', () => {
     expect(activityFeed(rows, 3).map((a) => a.text)).toEqual([
-      'Adam stopped a Fruit session after 3 of 5',
-      'Adam said: “I want apple”',
-      'Siti finished a Drinks session (5/5)',
+      'Adam stopped Fruit after 3 of 5',
+      'Adam said “I want apple”',
+      'Siti finished Drinks, 5 of 5',
+    ]);
+  });
+
+  it('adds up the most used words over all students', () => {
+    const using = (...cards: Array<[string, number]>) => ({ ...rows[0], report: { ...rows[0].report!, aac: { sentences: [], topCards: cards.map(([label, count]) => ({ cardId: label, label, imageUrl: null, count })) } } });
+    const top = topWords([using(['water', 3], ['milk', 1]), using(['more', 4], ['water', 2]), rows[2]], 2);
+    expect(top.map((w) => [w.label, w.count])).toEqual([
+      ['water', 5],
+      ['more', 4],
     ]);
   });
 

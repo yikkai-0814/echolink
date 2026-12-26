@@ -17,6 +17,7 @@ import type { ReactNode } from 'react';
 import { useProfile } from '../app/ProfileProvider';
 import { StarTotal } from '../features/rewards/StarTotal';
 import { ChildAvatar } from './ChildAvatar';
+import { greetingFor } from './greeting';
 
 interface Props {
   start?: ReactNode;
@@ -25,12 +26,6 @@ interface Props {
   title?: string;
   greeting?: boolean;
   avatarOnly?: boolean;
-}
-
-/** The greeting for an hour of the day (0 to 23). */
-export function greetingFor(hour: number): string {
-  if (hour < 12) return 'Good morning';
-  return hour < 18 ? 'Good afternoon' : 'Good evening';
 }
 
 export function ChildTopBar({ start, center, end, title, greeting = false, avatarOnly = false }: Props) {

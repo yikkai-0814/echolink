@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { meterWidth, NO_DATA, pct, seconds, sortWords } from './progressFormat';
+import { meterWidth, NO_DATA, pct, seconds, sortWords, topSentences } from './progressFormat';
 import type { WordProgress } from './progressTypes';
 
 const word = (label: string, accuracy: number | null, hinted = 0): WordProgress => ({
@@ -44,5 +44,15 @@ describe('progress formatting', () => {
     expect(meterWidth(0.8, 1)).toBe(80);
     expect(meterWidth(5, 4)).toBe(100);
     expect(meterWidth(3, 0)).toBe(0);
+  });
+});
+
+describe('sentences spoken most', () => {
+  it('counts the same sentence together, most often first', () => {
+    const said = ['I want water', 'More milk', 'I want water', 'Help'].map((text) => ({ text }));
+    expect(topSentences(said, 2)).toEqual([
+      { text: 'I want water', count: 2 },
+      { text: 'More milk', count: 1 },
+    ]);
   });
 });

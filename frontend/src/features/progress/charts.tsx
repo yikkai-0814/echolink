@@ -1,9 +1,9 @@
 /**
  * Staff charts (Recharts). Design rules:
- * - One series per chart, in the brand accent (#41709f, 5.2:1 on white), so
- *   no legend is needed: the card title names the series.
- * - 2 px line, 8 px markers; bars with 4 px rounded tops; one y-axis only.
- * - Recessive solid horizontal gridlines; axis text in the muted text colour.
+ * - One series per chart, so no legend is needed: the box title names it.
+ * - Bars are light blue; a session bar is green once it reaches the child's
+ *   mastery threshold (the dashed line). Every value is also in the table.
+ * - The dashboard's trend is a white line on the blue box around it.
  * - Hover tooltip on every point / bar, and a "Show as table" view with the
  *   same numbers (screen readers, printing, exact values).
  * - No animation (calm, and nothing moves when the data refreshes).
@@ -11,18 +11,19 @@
  * routes), never on the child's tablet screens.
  */
 import type { ReactNode } from 'react';
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, Cell, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { DayPoint } from './classOverview';
 
-const ACCENT = '#41709f';
-const GRID = '#ebe8e3';
-const AXIS = '#5d6470';
+const BAR = '#7fa6ec'; // --color-meter
+const REACHED = '#2c9c66'; // --color-reached
+const GRID = '#cfd5df';
+const AXIS = '#5a6374';
 const pct = (v: number) => `${Math.round(v * 100)}%`;
-const axisTick = { fill: AXIS, fontSize: 12 };
+const axisTick = { fill: AXIS, fontSize: 14 };
 
 function TooltipBox({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-lg border border-calm-line bg-calm-surface px-3 py-2 text-sm shadow-lifted">
+    <div className="rounded-lg border border-calm-line bg-calm-surface px-3 py-2 text-calm-ink shadow-lifted">
       <p className="font-semibold">{title}</p>
       <div className="text-calm-muted">{children}</div>
     </div>
@@ -31,15 +32,15 @@ function TooltipBox({ title, children }: { title: string; children: ReactNode })
 
 function DataTable({ head, rows }: { head: string[]; rows: Array<Array<string | number>> }) {
   return (
-    <details className="mt-2 text-sm">
-      <summary className="cursor-pointer text-calm-muted">Show as table</summary>
+    <details className="mt-2 text-xs">
+      <summary className="cursor-pointer py-1 opacity-85">Show as table</summary>
       <table className="mt-2 w-full text-left tabular-nums">
-        <thead className="text-calm-muted">
+        <thead>
           <tr>{head.map((h) => <th key={h} className="py-1 pr-3 font-medium">{h}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} className="border-t border-calm-line">
+            <tr key={i} className="border-t border-current/20">
               {r.map((c, j) => <td key={j} className="py-1 pr-3">{c}</td>)}
             </tr>
           ))}
@@ -49,19 +50,20 @@ function DataTable({ head, rows }: { head: string[]; rows: Array<Array<string | 
   );
 }
 
-/** Dashboard: first-try accuracy per day, all students pooled (gaps = no answers that day). */
+/** Dashboard: first-try accuracy per day, all students pooled (gaps = no answers that day). White on the blue box. */
 export function AccuracyTrendChart({ data }: { data: DayPoint[] }) {
   const withData = data.filter((d) => d.accuracy !== null);
+  const white = { fill: '#fff', fontSize: 14 };
   return (
     <figure aria-label="First-try accuracy per day, last 4 weeks">
-      <div className="h-60">
+      <div className="h-40">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
-            <CartesianGrid vertical={false} stroke={GRID} />
-            <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={{ stroke: GRID }} interval={6} />
-            <YAxis domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={pct} tick={axisTick} tickLine={false} axisLine={false} />
+          <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
+            <XAxis dataKey="label" ticks={data.length ? [data[0].label, data[data.length - 1].label] : []} interval={0} tick={<EndTick />} tickLine={false} axisLine={false} />
+            <YAxis domain={[0, 1]} hide />
+            <ReferenceLine y={0.8} stroke="#fff" strokeOpacity={0.7} strokeDasharray="5 5" label={{ value: '80%', position: 'insideTopLeft', ...white }} />
             <Tooltip
-              cursor={{ stroke: GRID, strokeWidth: 2 }}
+              cursor={{ stroke: '#fff', strokeOpacity: 0.4 }}
               content={({ active, payload }) => {
                 const p = payload?.[0]?.payload as DayPoint | undefined;
                 if (!active || !p) return null;
@@ -70,7 +72,7 @@ export function AccuracyTrendChart({ data }: { data: DayPoint[] }) {
                 );
               }}
             />
-            <Line type="linear" dataKey="accuracy" stroke={ACCENT} strokeWidth={2} dot={{ r: 4, fill: ACCENT, stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 6 }} connectNulls isAnimationActive={false} />
+            <Line type="linear" dataKey="accuracy" stroke="#fff" strokeWidth={3} dot={{ r: 4, fill: '#fff', stroke: '#fff' }} activeDot={{ r: 6, fill: '#fff' }} connectNulls isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -79,25 +81,35 @@ export function AccuracyTrendChart({ data }: { data: DayPoint[] }) {
   );
 }
 
+/** The first and last date under the trend, kept inside the box. */
+function EndTick({ x, y, index, payload }: { x?: number; y?: number; index?: number; payload?: { value: string } }) {
+  return (
+    <text x={x} y={(y ?? 0) + 14} textAnchor={index === 0 ? 'start' : 'end'} fill="#fff" fontSize={14}>
+      {payload?.value}
+    </text>
+  );
+}
+
 /** Dashboard: learning sessions per day, Monday to Sunday of this week. */
 export function SessionsPerDayChart({ data }: { data: Array<{ day: string; sessions: number }> }) {
   return (
     <figure aria-label="Learning sessions per day this week">
-      <div className="h-60">
+      <div className="h-44">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -20 }}>
-            <CartesianGrid vertical={false} stroke={GRID} />
-            <XAxis dataKey="day" tick={axisTick} tickLine={false} axisLine={{ stroke: GRID }} />
-            <YAxis allowDecimals={false} tick={axisTick} tickLine={false} axisLine={false} />
+          <BarChart data={data} margin={{ top: 22, right: 0, bottom: 0, left: 0 }}>
+            <XAxis dataKey="day" tick={axisTick} tickLine={false} axisLine={{ stroke: GRID }} interval={0} />
+            <YAxis domain={[0, (max: number) => Math.max(1, max)]} hide />
             <Tooltip
-              cursor={{ fill: '#f1efeb' }}
+              cursor={{ fill: '#edf0f5' }}
               content={({ active, payload }) => {
                 const p = payload?.[0]?.payload as { day: string; sessions: number } | undefined;
                 if (!active || !p) return null;
                 return <TooltipBox title={p.day}>{p.sessions === 1 ? '1 session' : `${p.sessions} sessions`}</TooltipBox>;
               }}
             />
-            <Bar dataKey="sessions" fill={ACCENT} radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false} />
+            <Bar dataKey="sessions" fill={BAR} radius={[8, 8, 3, 3]} maxBarSize={38} isAnimationActive={false}>
+              <LabelList dataKey="sessions" position="top" formatter={(v: unknown) => (v ? String(v) : '')} fill="#161b26" fontSize={15} fontWeight={600} />
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -107,6 +119,7 @@ export function SessionsPerDayChart({ data }: { data: Array<{ day: string; sessi
 }
 
 export interface SessionPoint {
+  id: string;
   label: string;
   unit: string;
   accuracy: number;
@@ -118,20 +131,15 @@ export interface SessionPoint {
 export function SessionAccuracyChart({ data, threshold }: { data: SessionPoint[]; threshold: number }) {
   return (
     <figure aria-label="First-try accuracy per session">
-      <div className="h-56">
+      <p className="mb-2 text-xs font-medium text-ok">Dashed line: {pct(threshold)} mastery</p>
+      <div className="h-52">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 12, right: 16, bottom: 0, left: -12 }}>
-            <CartesianGrid vertical={false} stroke={GRID} />
-            <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={{ stroke: GRID }} />
-            <YAxis domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={pct} tick={axisTick} tickLine={false} axisLine={false} />
-            <ReferenceLine
-              y={threshold}
-              stroke={AXIS}
-              strokeWidth={1}
-              label={{ value: `Mastery threshold ${pct(threshold)}`, position: 'insideBottomRight', fill: AXIS, fontSize: 12 }}
-            />
+          <BarChart data={data} margin={{ top: 2, right: 0, bottom: 0, left: 0 }}>
+            {/* Two sessions on one day are two bars, so the bars go by id. */}
+            <XAxis dataKey="id" tickFormatter={(id: string) => data.find((d) => d.id === id)?.label ?? ''} tick={axisTick} tickLine={false} axisLine={{ stroke: GRID }} />
+            <YAxis domain={[0, 1]} hide />
             <Tooltip
-              cursor={{ stroke: GRID, strokeWidth: 2 }}
+              cursor={{ fill: '#edf0f5' }}
               content={({ active, payload }) => {
                 const p = payload?.[0]?.payload as SessionPoint | undefined;
                 if (!active || !p) return null;
@@ -142,8 +150,14 @@ export function SessionAccuracyChart({ data, threshold }: { data: SessionPoint[]
                 );
               }}
             />
-            <Line type="linear" dataKey="accuracy" stroke={ACCENT} strokeWidth={2} dot={{ r: 4, fill: ACCENT, stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 6 }} isAnimationActive={false} />
-          </LineChart>
+            {/* A session with nothing right still shows a thin bar. */}
+            <Bar dataKey="accuracy" radius={[6, 6, 0, 0]} maxBarSize={60} minPointSize={3} isAnimationActive={false}>
+              {data.map((d) => (
+                <Cell key={d.id} fill={d.accuracy >= threshold ? REACHED : BAR} />
+              ))}
+            </Bar>
+            <ReferenceLine y={threshold} stroke={REACHED} strokeWidth={2} strokeDasharray="6 5" />
+          </BarChart>
         </ResponsiveContainer>
       </div>
       <DataTable head={['Session', 'Unit', 'First try']} rows={data.map((d) => [d.label, d.unit, `${d.firstTry} of ${d.answered} (${pct(d.accuracy)})`])} />

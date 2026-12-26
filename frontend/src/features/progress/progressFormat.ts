@@ -29,5 +29,12 @@ export function sortWords(words: WordProgress[], mode: WordSort): WordProgress[]
   );
 }
 
+/** The sentences spoken most, most often first; the same count: newest first (the order the server sends). */
+export function topSentences(sentences: Array<{ text: string }>, limit = 5): Array<{ text: string; count: number }> {
+  const counts = new Map<string, number>();
+  for (const s of sentences) counts.set(s.text, (counts.get(s.text) ?? 0) + 1);
+  return [...counts].map(([text, count]) => ({ text, count })).sort((a, b) => b.count - a.count).slice(0, limit);
+}
+
 /** Fill width for a meter, 0..100 (%), clamped. */
 export const meterWidth = (value: number, max: number) => (max <= 0 ? 0 : Math.max(0, Math.min(100, (value / max) * 100)));

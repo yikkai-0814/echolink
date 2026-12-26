@@ -1,6 +1,7 @@
 /**
  * The calm full-screen meadow behind the picture login, "Waking up", the
- * child's home and (`garden`: higher hills, more plants) "All done": sky, soft
+ * child's home and (`garden`: higher hills, more plants) "All done"; and, as a
+ * tall picture (`panel`), beside the staff sign-in form. Sky, soft
  * sun, three hills and a few plants. Decoration only, and still.
  * The child's "Background pictures" setting hides it on home and "All done".
  * It is anchored to the bottom and cropped at the sides on narrow screens.
@@ -59,10 +60,16 @@ const fade = (id: string, top: string, bottom: string) => (
   </linearGradient>
 );
 
-export function MeadowScene({ garden = false }: { garden?: boolean }) {
-  const hills = garden ? [410, 510, 596] : [490, 590, 676];
+export function MeadowScene({ garden = false, panel = false }: { garden?: boolean; panel?: boolean }) {
+  const hills = garden ? [410, 510, 596] : panel ? [540, 640, 726] : [490, 590, 676];
   return (
-    <svg data-background aria-hidden viewBox="0 0 1180 820" preserveAspectRatio="xMidYMax slice" className="pointer-events-none fixed inset-0 -z-10 h-full w-full">
+    <svg
+      data-background
+      aria-hidden
+      viewBox={panel ? '610 200 480 620' : '0 0 1180 820'}
+      preserveAspectRatio="xMidYMax slice"
+      className={`pointer-events-none inset-0 -z-10 h-full w-full ${panel ? 'absolute' : 'fixed'}`}
+    >
       <defs>
         {fade('meadow-sky', '#E3ECEF', '#FBF3E4')}
         {fade('meadow-back', '#D3DFD0', '#E4EADB')}
@@ -87,6 +94,14 @@ export function MeadowScene({ garden = false }: { garden?: boolean }) {
           <Flower x={760} y={742} petal="#A99BC4" />
           <Grass x={850} y={772} />
           <Grass x={520} y={784} />
+        </>
+      ) : panel ? (
+        <>
+          <Tree x={1010} y={778} size={0.95} />
+          <Bush x={900} y={786} size={0.75} />
+          <Flower x={690} y={784} petal="#D99A8F" />
+          <Flower x={752} y={800} size={0.8} petal="#A99BC4" />
+          <Grass x={820} y={802} />
         </>
       ) : (
         <>

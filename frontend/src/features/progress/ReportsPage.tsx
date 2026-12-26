@@ -11,8 +11,9 @@ import { api } from '../../services/apiClient';
 import { markRefreshFailed, markRefreshed } from '../../services/staffLive';
 import { StaffLayout } from '../../components/StaffLayout';
 import { ChildAvatar } from '../../components/ChildAvatar';
-import { Segmented, buttonClass } from '../../components/staffUi';
+import { Segmented, boxClass, buttonClass, tableClass } from '../../components/staffUi';
 import type { StudentSummary } from '../profile/studentTypes';
+import { Meter } from './Meter';
 import type { ProgressReport } from './progressTypes';
 import { pct, seconds, sortWords } from './progressFormat';
 
@@ -52,14 +53,14 @@ export function ReportsPage() {
   return (
     <StaffLayout
       title="Reports"
-      subtitle={`${PERIOD_NAME[period]} · progress per student`}
+      subtitle="One row for each student, ready to print"
       actions={
         <button type="button" className={buttonClass.secondary} onClick={() => window.print()}>
-          Print / save as PDF
+          Print or save PDF
         </button>
       }
     >
-      <div className="no-print mb-4">
+      <div className="no-print">
         <Segmented
           label="Period"
           value={period}
@@ -72,74 +73,80 @@ export function ReportsPage() {
         />
       </div>
       {/* Only on paper: what the report is. */}
-      <h2 className="mb-4 hidden text-xl font-semibold print:block">
+      <h2 className="hidden text-xl font-semibold print:block">
         EchoLink progress report · {PERIOD_NAME[period]} · printed {printed}
       </h2>
 
-      {/* Above the table, so it never moves when the rows arrive. */}
-      <p className="mb-3 text-xs text-calm-muted">
-        First-try accuracy: answers right on the first tap (answers after a hint don't count). “Needs most practice”: words below the child's mastery threshold.
-      </p>
-      {error && !rows && <p className="text-sm text-calm-muted">{error}</p>}
+      {error && !rows && <p className="text-calm-muted">{error}</p>}
 
       {/* A table; stacked cards on a phone (theme.css .stack-table). */}
-      <div className="table-wrap rounded-tile border border-calm-line bg-calm-surface shadow-soft">
-        <table className="stack-table w-full min-w-[38rem] text-left text-sm">
-          <thead className="bg-calm-bg text-xs text-calm-muted uppercase">
-            <tr>
-              <th className="px-3 py-2 font-semibold">Student</th>
-              <th className="px-3 py-2 text-right font-semibold">Sessions</th>
-              <th className="px-3 py-2 text-right font-semibold">First-try accuracy</th>
-              <th className="px-3 py-2 text-right font-semibold">Needed a hint</th>
-              <th className="px-3 py-2 text-right font-semibold">Median response</th>
-              <th className="px-3 py-2 text-right font-semibold">Sentences</th>
-              <th className="w-40 px-3 py-2 font-semibold">Needs most practice</th>
-            </tr>
-          </thead>
-          <tbody className="tabular-nums">
-            {rows?.map(({ student, report }) => {
-              const s = report?.summary;
-              const practise = report ? sortWords(report.words, 'attention').filter((w) => (w.accuracy ?? 1) < report.masteryThreshold).slice(0, 3) : [];
-              return (
-                <tr key={student.id} className="border-t border-calm-line align-top">
-                  <td className="px-3 py-3">
-                    <div className="flex items-center gap-3">
-                      <ChildAvatar id={student.id} avatarUrl={student.avatarUrl} animal={student.avatarAnimal} className="h-8 w-8" />
-                      <Link to={`/teacher/students/${student.id}`} className="inline-block min-w-6 py-1 font-medium hover:underline">
-                        {student.name}
-                      </Link>
-                    </div>
-                  </td>
-                  <td data-label="Sessions" className="px-3 py-3 text-right">
-                    {s ? s.sessions : '–'}
-                    {s && s.sessions > 0 && <span className="block text-xs text-calm-muted">{s.completedSessions} finished</span>}
-                  </td>
-                  <td data-label="First-try accuracy" className="px-3 py-3 text-right">
-                    {pct(s?.accuracy ?? null)}
-                    {s && s.answers > 0 && <span className="block text-xs text-calm-muted">{s.firstTryCorrect} of {s.answers}</span>}
-                  </td>
-                  <td data-label="Needed a hint" className="px-3 py-3 text-right">{s && s.answers > 0 ? pct(s.hinted / s.answers) : '–'}</td>
-                  <td data-label="Median response" className="px-3 py-3 text-right">{seconds(s?.medianResponseMs ?? null)}</td>
-                  <td data-label="Sentences" className="px-3 py-3 text-right">
-                    {s ? s.sentences : '–'}
-                    {s && s.sentences > 0 && <span className="block text-xs text-calm-muted">{s.multiWordSentences} with 2+ words</span>}
-                  </td>
-                  <td data-label="Needs most practice" className="px-3 py-3">
-                    {practise.length ? practise.map((w) => `${w.label} (${pct(w.accuracy)})`).join(', ') : <span className="text-calm-muted">–</span>}
+      <div className={`${boxClass} overflow-hidden`}>
+        <div className="table-wrap">
+          <table className="stack-table w-full min-w-[42rem] text-left">
+            <thead className={tableClass.head}>
+              <tr>
+                {['Student', 'Sessions', 'First-try accuracy', 'Used a hint', 'Usual time', 'Sentences', 'Needs practice'].map((h) => (
+                  <th key={h} className={`${tableClass.th} ${h === 'First-try accuracy' ? 'w-[22%]' : h === 'Needs practice' ? 'w-[22%]' : ''}`}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="tabular-nums">
+              {rows?.map(({ student, report }) => {
+                const s = report?.summary;
+                const practise = report ? sortWords(report.words, 'attention').filter((w) => (w.accuracy ?? 1) < report.masteryThreshold).slice(0, 3) : [];
+                return (
+                  <tr key={student.id} className={tableClass.row}>
+                    <td className={tableClass.td}>
+                      <div className="flex items-center gap-3">
+                        <ChildAvatar id={student.id} avatarUrl={student.avatarUrl} animal={student.avatarAnimal} className="size-9.5" />
+                        <Link to={`/teacher/students/${student.id}`} className="inline-flex min-h-11 min-w-6 items-center font-semibold text-accent-strong hover:underline">
+                          {student.name}
+                        </Link>
+                      </div>
+                    </td>
+                    <td data-label="Sessions" className={tableClass.td}>
+                      <span>
+                        {s ? s.sessions : '–'}
+                        {s && s.sessions > 0 && <span className="block text-xs text-calm-muted">{s.completedSessions} finished</span>}
+                      </span>
+                    </td>
+                    <td data-label="First-try accuracy" className={tableClass.td}>
+                      <div className="flex w-full max-w-60 items-center gap-2.5">
+                        {s && s.accuracy !== null && <Meter value={s.accuracy} target={report?.masteryThreshold} title={`${s.firstTryCorrect} of ${s.answers} right on the first try`} />}
+                        <span className="ml-auto w-11 shrink-0 text-right font-semibold">{pct(s?.accuracy ?? null)}</span>
+                      </div>
+                      {s && s.answers > 0 && <span className="block text-xs whitespace-nowrap text-calm-muted">{s.firstTryCorrect} of {s.answers}</span>}
+                    </td>
+                    <td data-label="Used a hint" className={tableClass.td}>{s && s.answers > 0 ? pct(s.hinted / s.answers) : '–'}</td>
+                    <td data-label="Usual time" className={tableClass.td}>{seconds(s?.medianResponseMs ?? null)}</td>
+                    <td data-label="Sentences" className={tableClass.td}>
+                      <span>
+                        {s ? s.sentences : '–'}
+                        {s && s.sentences > 0 && <span className="block text-xs text-calm-muted">{s.multiWordSentences} with 2+ words</span>}
+                      </span>
+                    </td>
+                    <td data-label="Needs practice" className={tableClass.td}>
+                      {practise.length ? practise.map((w) => `${w.label} (${pct(w.accuracy)})`).join(', ') : <span className="text-calm-muted">–</span>}
+                    </td>
+                  </tr>
+                );
+              })}
+              {!rows && !error && (
+                <tr>
+                  <td colSpan={7} className="px-5 py-8 text-center text-calm-muted">
+                    Loading…
                   </td>
                 </tr>
-              );
-            })}
-            {!rows && !error && (
-              <tr>
-                <td colSpan={7} className="px-3 py-8 text-center text-calm-muted">
-                  Loading…
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
+      <p className="text-calm-muted">
+        First-try accuracy counts only answers that were right on the first tap. “Needs practice”: the weakest words below the child's mastery level. Usual time: from the end of the question to the first tap.
+      </p>
     </StaffLayout>
   );
 }

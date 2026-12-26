@@ -44,12 +44,12 @@ export function UnitAssignment({ student, library, onSaved }: { student: Student
       <ul className="grid gap-2 sm:grid-cols-2">
         {library.units.map((u) => (
           <li key={u.id}>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-calm-line px-3 py-2">
+            <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[0.625rem] border border-field px-4 py-2 has-checked:border-calm-accent has-checked:bg-accent-soft">
               <input type="checkbox" className="h-5 w-5 accent-calm-accent" checked={chosen.has(u.id)} onChange={() => toggle(u.id)} />
-              <span className="flex-1">
-                {u.nameEn} <span className="text-sm text-calm-muted">/ {u.nameMs}</span>
+              <span className="flex-1 font-medium">
+                {u.nameEn} <span className="font-normal text-calm-muted">/ {u.nameMs}</span>
               </span>
-              <span className="text-sm text-calm-muted">{cardCount(u.id)} cards</span>
+              <span className="text-calm-muted">{cardCount(u.id)} cards</span>
             </label>
           </li>
         ))}
