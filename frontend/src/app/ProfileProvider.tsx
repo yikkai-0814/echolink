@@ -11,10 +11,10 @@
  */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Outlet } from 'react-router-dom';
-import { bundleMediaUrls, fetchChildBundle, type ChildBundle } from '../services/childBundle';
+import { STORED_AFTER_MS, bundleMediaUrls, fetchChildBundle, type ChildBundle } from '../services/childBundle';
 import { audioService } from '../services/audioService';
 import { warmMediaCache } from '../services/pwa';
-import { SLOW_MS, isConnectionProblem } from '../services/serverReady';
+import { isConnectionProblem } from '../services/serverReady';
 import { WakingUp } from '../components/WakingUp';
 
 interface ProfileContextValue {
@@ -42,7 +42,8 @@ export function ProfileProvider({ children }: { children?: ReactNode }) {
 
   useEffect(() => {
     if (bundle) return;
-    const t = window.setTimeout(() => setWaking(true), SLOW_MS);
+    // Later than the stored copy opens, so a child who has one never sees "Waking up".
+    const t = window.setTimeout(() => setWaking(true), STORED_AFTER_MS + 500);
     return () => window.clearTimeout(t);
   }, [bundle]);
 
