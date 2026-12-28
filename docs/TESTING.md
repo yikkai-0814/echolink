@@ -49,7 +49,7 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
   can re-record; a replaced recording's old file is deleted.
 - **`admin.test.ts`**: create a teacher who can log in; duplicate email 409, short password 400; deactivate /
   reactivate at once; password reset; enrolling a student; moving a student between teachers; a deactivated or
-  non-teacher account can't be assigned; placeholder avatars contain no markup from the name.
+  non-teacher account can't be assigned; enrolling works when the picture storage is down.
 - **`avatarAnimals.test.ts`** and the avatar tests in `admin.test.ts`: seeded children keep the animal named in the
   seed data (Adam a cat, Siti a dog) after every reset; a newly enrolled child gets an animal no other child has yet,
   stored with them and the same everywhere they appear; backend and frontend know the same animals.

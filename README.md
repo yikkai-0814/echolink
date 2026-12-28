@@ -27,7 +27,7 @@
   <img alt="SQLite 3 (development)" src="https://img.shields.io/badge/SQLite-3_(dev)-003B57?logo=sqlite&logoColor=white">
   <img alt="PostgreSQL 17 (production, Neon)" src="https://img.shields.io/badge/PostgreSQL-17_(Neon)-4169E1?logo=postgresql&logoColor=white">
   <img alt="Hosted on Render" src="https://img.shields.io/badge/hosted_on-Render-4351E8?logo=render&logoColor=white">
-  <img alt="Cloudinary (uploads)" src="https://img.shields.io/badge/uploads-Cloudinary-3457C5?logo=cloudinary&logoColor=white">
+  <img alt="Cloudinary (uploads)" src="https://img.shields.io/badge/uploads-Cloudinary-3448C5?logo=cloudinary&logoColor=white">
   <img alt="Zod 4" src="https://img.shields.io/badge/Zod-4-3E67B1?logo=zod&logoColor=white">
   <img alt="JWT (jsonwebtoken 9)" src="https://img.shields.io/badge/JWT-jsonwebtoken_9-D63AFF?logo=jsonwebtokens&logoColor=white">
   <img alt="Vitest 3" src="https://img.shields.io/badge/Vitest-3-6E9F18?logo=vitest&logoColor=white">
@@ -457,7 +457,7 @@ The full layout with every module is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE
 | No. | Name | Matric no. |
 |---|---|---|
 | 1 | Wong Min Jian | 25100350 |
-| 2 | Goh Ming Chei | 24304579 |
+| 2 | Goh Ming Chei | 24304529 |
 | 3 | Wang Juan | 24300544 |
 | 4 | Lee Yik Kai | 24304348 |
 | 5 | Chee Yu Jun | 24303590 |
