@@ -228,7 +228,7 @@ and staff pages 1280 px wide.
     <td valign="top"><img src="docs/screenshots/05-all-done.png" alt="All done, Adam! with the stars of this session over a calm meadow" width="100%"><br><b>All done</b><br><sub>A calm, clear end to every session.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/screenshots/16-numbers-count.png" alt="Numbers level 3: nine oranges to count and the numbers 7, 8 and 9" width="100%"><br><b>Numbers: counting</b><br><sub>Tapping a picture counts it aloud.</sub></td>
+    <td valign="top"><img src="docs/screenshots/16-numbers-count.png" alt="Numbers level 3: nine apples to count and the numbers 8, 9 and 10" width="100%"><br><b>Numbers: counting</b><br><sub>Tapping a picture counts it aloud.</sub></td>
     <td valign="top"><img src="docs/screenshots/17-numbers-add.png" alt="Numbers level 4: four bananas plus one banana, with 4 + 1 = 5 after the right answer" width="100%"><br><b>Numbers: adding</b><br><sub>The sum shows after the right answer.</sub></td>
   </tr>
   <tr>
