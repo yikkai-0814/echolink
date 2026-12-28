@@ -131,6 +131,9 @@ export function CommunicationBoard() {
   }, [navigate]);
 
   const wide = layout === 'wide';
+  // Wide screens: a column of tabs with names. When that would not fit, small tiles side by side, so every tab stays in view.
+  const inColumn = wide && shelves.length <= (viewport.height < 700 ? 3 : 4);
+  const tabCols = shelves.length <= 6 ? 2 : 3;
   const homeButton = <HoldButton round onHold={goHome} label="Hold for home" hint="Hold to go home" icon={<HomeIcon className="size-9 stacked:size-7 compact:size-7" />} />;
   const stripProps = {
     strip,
@@ -168,19 +171,22 @@ export function CommunicationBoard() {
   const tabs = (
     <nav
       aria-label="Folders"
-      className={wide ? 'flex w-[13.125rem] shrink-0 flex-col gap-3.5 overflow-y-auto' : layout === 'stacked' ? 'grid shrink-0 gap-1.5' : 'grid shrink-0 content-start gap-2'}
+      className={inColumn ? 'flex w-[13.125rem] shrink-0 flex-col gap-3.5 overflow-y-auto' : wide ? 'grid shrink-0 content-start gap-2' : layout === 'stacked' ? 'grid shrink-0 gap-1.5' : 'grid shrink-0 content-start gap-2'}
       style={
-        wide
+        inColumn
           ? undefined
-          : layout === 'stacked'
-            ? { gridTemplateColumns: 'repeat(auto-fit, minmax(4rem, 1fr))' }
-            : { gridAutoFlow: 'column', gridTemplateRows: `repeat(${arr.tabRows}, 4rem)`, gridAutoColumns: '4.5rem' }
+          : wide
+            ? { gridTemplateColumns: `repeat(${tabCols}, ${tabCols === 2 ? 6.3 : 5}rem)` }
+            : layout === 'stacked'
+              ? { gridTemplateColumns: 'repeat(auto-fit, minmax(4rem, 1fr))' }
+              : { gridAutoFlow: 'column', gridTemplateRows: `repeat(${arr.tabRows}, 4rem)`, gridAutoColumns: '4.5rem' }
       }
     >
       {shelves.map((f) => (
         <FolderTab
           key={f.id}
-          small={!wide}
+          small={!inColumn}
+          tall={wide}
           name={f.name}
           picture={folderPicture(folders.find((x) => x.id === f.id)?.key ?? '', f.cards)}
           selected={f.id === folder?.id}
@@ -315,9 +321,9 @@ function gridStyle({ rows, cols }: Grid, sidePager: boolean, gapRem: number, wid
 
 /**
  * A folder tab: its picture (folderPicture.ts) and name.
- * `small` (phones): a 64 px tile, picture above a short two-line name.
+ * `small` (phones, or many folders; `tall` on a tablet): a tile of at least 64 px, picture above a short two-line name.
  */
-function FolderTab({ name, picture, selected, small = false, onTap }: { name: string; picture?: string; selected: boolean; small?: boolean; onTap(): void }) {
+function FolderTab({ name, picture, selected, small = false, tall = false, onTap }: { name: string; picture?: string; selected: boolean; small?: boolean; tall?: boolean; onTap(): void }) {
   const tap = useCalmTap(onTap);
   const look = selected ? 'border-[#2b5c8a] bg-[#d6e7f7]' : 'border-[#c9ddf0] bg-white';
   if (small) {
@@ -327,7 +333,7 @@ function FolderTab({ name, picture, selected, small = false, onTap }: { name: st
         {...tap}
         aria-pressed={selected}
         aria-label={name}
-        className={`flex h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[1.25rem] border-[3px] px-1 text-center text-[0.6875rem] leading-tight font-extrabold ${look}`}
+        className={`flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-[1.25rem] border-[3px] px-1 text-center leading-tight font-extrabold ${tall ? 'h-19 text-xs' : 'h-16 text-[0.6875rem]'} ${look}`}
       >
         <img src={picture} alt="" draggable={false} className="h-7 w-7 shrink-0 object-contain" />
         <span className="line-clamp-2 max-w-full hyphens-auto">{name}</span>
