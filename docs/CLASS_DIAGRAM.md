@@ -34,6 +34,8 @@ One `User` table holds all three roles. A child's account owns one `StudentProfi
 settings); a teacher is linked to the profiles of the children they teach. Learning records (`LearningSession`,
 `Attempt`) and talking records (`AacEvent`) belong to the profile. The Mastery Bridge turns enough first-try-correct
 attempts into a `MasterySuggestion`; approving it creates an `UnlockedCard`, which puts the card on the child's board.
+Learn and Numbers each have their own level on the profile; a `LevelSuggestion` proposes the next one, and approving it
+changes the level.
 
 ```mermaid
 classDiagram
@@ -67,6 +69,9 @@ classDiagram
     +Float maxVolume
     +Boolean animationsOn
     +Int matchingChoices
+    +Int learnLevel
+    +Int numbersLevel
+    +String showWord
     +String boardGrid
     +Boolean labelsOn
     +Boolean backgroundPictures
@@ -144,7 +149,10 @@ classDiagram
   class LearningSession {
     <<entity>>
     +String id
+    +String area
+    +Int? level
     +String activityId
+    +String? scriptedPlanId
     +DateTime startedAt
     +DateTime? endedAt
     +Int questionCount
@@ -173,6 +181,18 @@ classDiagram
     +DateTime? decidedAt
   }
 
+  class LevelSuggestion {
+    <<entity>>
+    +String id
+    +String area
+    +Int fromLevel
+    +Int toLevel
+    +String status
+    +String evidence
+    +DateTime createdAt
+    +DateTime? decidedAt
+  }
+
   class AacEvent {
     <<entity>>
     +String id
@@ -187,6 +207,7 @@ classDiagram
   User "0..1" -- "0..*" StudentProfile : teaches
   User "0..1" -- "0..*" Card : created
   User "0..1" -- "0..*" MasterySuggestion : decided
+  User "0..1" -- "0..*" LevelSuggestion : decided
 
   StudentProfile "1" *-- "0..*" UnitAssignment
   Unit "1" *-- "0..*" UnitAssignment
@@ -195,10 +216,11 @@ classDiagram
   StudentProfile "1" *-- "0..*" ScriptedPlan
   Unit "1" *-- "0..*" ScriptedPlan
   StudentProfile "1" *-- "0..*" LearningSession
-  Unit "1" -- "0..*" LearningSession
-  LearningSession "1" *-- "1..*" Attempt
+  Unit "0..1" -- "0..*" LearningSession
+  LearningSession "1" *-- "0..*" Attempt
   StudentProfile "1" *-- "0..*" MasterySuggestion
   Card "1" *-- "0..*" MasterySuggestion
+  StudentProfile "1" *-- "0..*" LevelSuggestion
   StudentProfile "1" *-- "0..*" AacEvent
 
   Unit "0..1" -- "0..*" Card : practised in
@@ -214,7 +236,12 @@ Notes:
 - `LearningSession`, `Attempt` and `AacEvent` ids are created on the tablet, so a record that is uploaded twice is
   stored once (offline sync).
 - A core-row card (*I want, Help, Toilet, More, Stop*) has `isCore = true`, a `coreOrder` and no unit.
-- `Attempt.targetCardId` and `firstSelectedCardId` are plain card ids, not foreign keys.
+- `area` is `learn` or `numbers`. A Numbers session has no unit. `LearningSession.level` is the level that was played
+  (empty for sessions recorded before levels existed).
+- `Attempt.targetCardId` and `firstSelectedCardId` are plain card ids, not foreign keys. In Numbers they hold the number,
+  e.g. `number:3`.
+- A suggestion's `status` is `PENDING`, `APPROVED` or `REJECTED`. A `LevelSuggestion` can also be `SUPERSEDED`: the teacher
+  set the level directly while it was waiting.
 
 ## 2. Backend
 
@@ -224,7 +251,7 @@ and a service (the business rules), which uses Prisma for the database. Uploaded
 
 ```mermaid
 classDiagram
-  direction TB
+  direction LR
 
   class ApiRouter {
     <<router>>
@@ -234,6 +261,7 @@ classDiagram
     /api/sync
     /api/students
     /api/mastery
+    /api/levels
     /api/content
     /api/admin
   }
@@ -264,6 +292,7 @@ classDiagram
   class MeController { <<controller>> }
   class StudentController { <<controller>> }
   class MasteryController { <<controller>> }
+  class LevelController { <<controller>> }
   class ContentController { <<controller>> }
   class AdminController { <<controller>> }
 
@@ -288,6 +317,7 @@ classDiagram
     +listStudents(caller)
     +getStudent(studentId)
     +updateSettings(studentId, patch)
+    +setLevel(caller, studentId, area, level)
     +setUnits(studentId, unitIds)
     +addBoardCard(caller, studentId, cardId)
     +removeBoardCard(studentId, cardId)
@@ -302,6 +332,13 @@ classDiagram
     +listPendingSuggestions(caller)
     +approveSuggestion(caller, id)
     +rejectSuggestion(caller, id)
+  }
+  class LevelService {
+    <<service>>
+    +evaluateLevel(studentId, area)
+    +listPendingLevels(caller)
+    +approveLevel(caller, id)
+    +rejectLevel(caller, id)
   }
   class ContentService {
     <<service>>
@@ -323,6 +360,18 @@ classDiagram
     <<pure>>
     +MASTERY_SESSION_WINDOW = 3
     +evaluateCard(answers, threshold) MasteryResult
+  }
+  class LevelRule {
+    <<pure>>
+    +LEVEL_SESSION_WINDOW = 3
+    +LEVEL_UP_AT = 0.8
+    +readyToMoveUp(sessions, area, level) LevelEvidence
+  }
+  class LevelRules {
+    <<pure>>
+    +MAX_LEVEL = learn 2, numbers 5
+    +MASTERY_FROM_LEVEL = 2
+    +isNumberAnswer(id) Boolean
   }
   class StarRules {
     <<pure>>
@@ -372,46 +421,46 @@ classDiagram
     PostgreSQL (production)
   }
 
-  ApiRouter ..> Authenticate
-  ApiRouter ..> RequireRole
-  ApiRouter ..> OwnsStudent
-  ApiRouter ..> AuthController
-  ApiRouter ..> MeController
-  ApiRouter ..> StudentController
-  ApiRouter ..> MasteryController
-  ApiRouter ..> ContentController
-  ApiRouter ..> AdminController
-  ApiRouter ..> SyncService : POST /sync
-  HttpError --|> Error
-  ErrorHandler ..> HttpError
+  note for PrismaClient "Every service uses it,<br>except MediaStore"
 
-  AuthController ..> AuthService
-  MeController ..> BundleService
-  StudentController ..> StudentService
-  StudentController ..> ProgressService
-  MasteryController ..> MasteryService
-  ContentController ..> ContentService
-  AdminController ..> AdminService
-
-  SyncService ..> MasteryService : after each upload
-  SyncService ..> StarRules
-  MasteryService ..> MasteryRule
   ProgressService ..> ProgressReportRules
-  AdminService ..> AvatarAnimals
-  AdminService ..> MediaStore
-  ContentService ..> MediaStore
-  MediaStore ..> MediaStorage
-  LocalStorage ..|> MediaStorage
+  MasteryService ..> MasteryRule
+  AuthController ..> AuthService
   CloudinaryStorage ..|> MediaStorage
+  ApiRouter ..> StudentController
+  ContentService ..> MediaStore
+  HttpError --|> Error
+  SyncService ..> MasteryService : finished Learn session
+  SyncService ..> StarRules
+  ApiRouter ..> MeController
+  ApiRouter ..> OwnsStudent
+  ApiRouter ..> AdminController
+  ApiRouter ..> AuthController
 
-  AuthService ..> PrismaClient
-  BundleService ..> PrismaClient
-  SyncService ..> PrismaClient
-  StudentService ..> PrismaClient
-  ProgressService ..> PrismaClient
-  MasteryService ..> PrismaClient
-  ContentService ..> PrismaClient
-  AdminService ..> PrismaClient
+  ApiRouter ..> ContentController
+  ApiRouter ..> MasteryController
+  ErrorHandler ..> HttpError
+  LocalStorage ..|> MediaStorage
+  LevelService ..> LevelRule
+  MasteryService ..> LevelRules
+  AdminService ..> AvatarAnimals
+  LevelRule ..> LevelRules
+
+  ApiRouter ..> SyncService : POST /sync
+  MasteryController ..> MasteryService
+  AdminService ..> MediaStore
+  ContentController ..> ContentService
+  ApiRouter ..> LevelController
+  AdminController ..> AdminService
+  StudentController ..> ProgressService
+  StudentController ..> StudentService
+  ApiRouter ..> Authenticate
+  MeController ..> BundleService
+  ApiRouter ..> RequireRole
+  MediaStore ..> MediaStorage
+  SyncService ..> LevelService : finished session
+  LevelController ..> LevelService
+
 ```
 
 Notes:
@@ -420,29 +469,34 @@ Notes:
   `backend/src/routes/index.ts` and [ARCHITECTURE.md](ARCHITECTURE.md#api-and-access-control)). Services throw
   `HttpError` for expected failures; `errorHandler` turns it into a JSON response.
 - **The mastery rule is pure**: `MasteryRule.evaluateCard` looks at a card's answers in the child's last 3 sessions
-  and the child's threshold. `MasteryService` loads the answers and stores a `MasterySuggestion`; `SyncService` calls
-  it after every upload.
+  and the child's threshold. `MasteryService` loads the answers (not those from Learn level 1) and stores a
+  `MasterySuggestion`; `SyncService` calls it when a finished Learn session is uploaded.
+- **The level rule is pure too**: `LevelRule.readyToMoveUp` needs the last 3 finished sessions to be at the child's current
+  level with at least 80% of the answers right on the first tap. `LevelService` stores a `LevelSuggestion`, and only a
+  teacher or admin changes the level: by approving it, or directly with `StudentService.setLevel`. Levels that are not
+  built yet are never suggested (`LevelRules.MAX_LEVEL`).
 - **Storage strategy**: `getStorage()` returns `LocalStorage` or `CloudinaryStorage` depending on `STORAGE`; nothing
   else knows which one is used.
 
 ## 3. Frontend
 
-The Learning Engine runs any activity that implements `ActivityPlugin` (today: picture matching), so a new activity
-is a new folder that registers itself. Every record (session, answer, sentence) goes through one writer into
+The Learning Engine runs any activity that implements `ActivityPlugin` (today: picture matching and Numbers), so
+a new activity is a new folder that registers itself. Every record (session, answer, sentence) goes through one writer into
 IndexedDB, and the sync manager uploads it when there is a connection.
 
 ```mermaid
 classDiagram
-  direction TB
+  direction LR
 
   class ActivityPlugin~Q~ {
     <<interface>>
     +String id
     +name: en, ms
+    +area: learn or numbers
     +buildQuestions(ctx) Q[]
-    +assetsFor(question) images, audio
-    +promptFor(question) Clip
-    +promptWord(question) String
+    +assetsFor(question, lang) images, audio
+    +promptFor(question, lang) Clip
+    +answerFor(question, lang) Clip
     +Component
     +score(results) Number
   }
@@ -462,6 +516,23 @@ classDiagram
     +Component = PictureMatching
     +score(results) Number
   }
+  class NumbersPlugin {
+    +id = "numbers"
+    +area = "numbers"
+    +buildQuestions(ctx) NumberQuestion[]
+    +Component = Numbers
+    +score(results) Number
+  }
+  class PlanQuestions {
+    <<pure>>
+    +pictureCount(matchingChoices, level) Number
+    +planMatchingQuestions(ctx) MatchingQuestion[]
+  }
+  class PlanNumbers {
+    <<pure>>
+    +CHOICES = 3
+    +planNumbers(ctx) NumberQuestion[]
+  }
   class ActivityRegistry {
     +getActivity(id) ActivityPlugin
     +listActivities() ActivityPlugin[]
@@ -471,8 +542,9 @@ classDiagram
     -questions
     -index
     -stars
+    -answered
     +begin()
-    +finish()
+    +next()
   }
   class ErrorlessPrompt {
     <<hook>>
@@ -574,44 +646,50 @@ classDiagram
   }
   note for SyncManager "Uploads with fetch POST /api/sync<br>using each child's saved token"
 
+  RecordWriter ..> SyncManager : sync now
+  PictureMatchingPlugin ..> PlanQuestions
+  ApiError --|> Error
+  NumbersPlugin ..> ErrorlessPrompt
   PictureMatchingPlugin ..|> ActivityPlugin
-  ActivityRegistry o-- "1..*" ActivityPlugin : registers
-  LearningEngine ..> ActivityRegistry : getActivity()
-  LearningEngine ..> QuestionProps : gives the activity
-  LearningEngine ..> AudioService
-  LearningEngine ..> RecordWriter : session, attempts
-  LearningEngine ..> Celebrate : star to the counter
-  PictureMatchingPlugin ..> ErrorlessPrompt
-  ErrorlessPrompt ..> Errorless
-
-  CommunicationBoard ..> BoardArrangement : per screen size
-  CommunicationBoard ..> BoardLayout
-  CommunicationBoard ..> Sentence
-  CommunicationBoard ..> AudioService
-  CommunicationBoard ..> RecordWriter : AAC sentence
-
-  LearningEngine ..> ProfileProvider : bundle
+  NumbersPlugin ..|> ActivityPlugin
   CommunicationBoard ..> ProfileProvider : bundle
-  ProfileProvider ..> ChildBundleLoader
   ChildBundleLoader ..> ApiClient : GET /me/bundle
   ChildBundleLoader ..> EchoLinkDb : offline copy
-  AuthProvider ..> ApiClient : login
-  AuthProvider ..> SyncManager : remember child login
+  CommunicationBoard ..> AudioService
+  PictureMatchingPlugin ..> ErrorlessPrompt
   RecordWriter ..> EchoLinkDb : queue
-  RecordWriter ..> SyncManager : sync now
   SyncManager ..> EchoLinkDb : read and mark records
+
+  CommunicationBoard ..> Sentence
+  CommunicationBoard ..> RecordWriter : AAC sentence
+  LearningEngine ..> Celebrate : star to the counter
+  CommunicationBoard ..> BoardLayout
+  ActivityRegistry o-- "1..*" ActivityPlugin : registers
+
+  LearningEngine ..> ActivityRegistry : getActivity()
+  ErrorlessPrompt ..> Errorless
+  LearningEngine ..> AudioService
+  ProfileProvider ..> ChildBundleLoader
+  LearningEngine ..> RecordWriter : session, attempts
+  AuthProvider ..> SyncManager : remember child login
+  LearningEngine ..> QuestionProps : gives the activity
+  CommunicationBoard ..> BoardArrangement : per screen size
+  AuthProvider ..> ApiClient : login
   EchoLinkDb --|> Dexie
-  ApiError --|> Error
+  NumbersPlugin ..> PlanNumbers
+  LearningEngine ..> ProfileProvider : bundle
 ```
 
 Notes:
 
 - **Plug-in (Open/Closed principle):** the Learning Engine only knows `ActivityPlugin` and `QuestionProps`. Adding an
-  activity means a new class that implements them and one line in the registry
-  ([ADDING_AN_ACTIVITY.md](ADDING_AN_ACTIVITY.md)).
+  activity means a new folder whose `index.ts` exports an `ActivityPlugin`; the registry finds it by itself
+  ([ADDING_AN_ACTIVITY.md](ADDING_AN_ACTIVITY.md)). Numbers was added this way.
+- **Levels:** the engine passes the child's level for that area to `buildQuestions(ctx)`, and saves the area and the level
+  with the session. Numbers runs in the same engine, without a unit.
 - **One writer, one queue:** screens never call the API to save a record. `RecordWriter` puts it in IndexedDB
   (`EchoLinkDb.records`) at once, and `SyncManager` uploads queued records in order, retrying until the server has
   them ([OFFLINE_AND_SYNC.md](OFFLINE_AND_SYNC.md)).
-- **Pure rules** (`Errorless`, `BoardArrangement`, `BoardLayout`, `Sentence`) have no React or I/O and are unit-tested
+- **Pure rules** (`Errorless`, `PlanQuestions`, `PlanNumbers`, `BoardArrangement`, `BoardLayout`, `Sentence`) have no React or I/O and are unit-tested
   on their own.
 - `AudioService` is a single shared instance, so only one voice speaks at a time across the app.

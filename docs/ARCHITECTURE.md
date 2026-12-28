@@ -36,7 +36,7 @@ flowchart LR
   end
   subgraph Render["Render web service (Node.js, one HTTPS origin)"]
     APP["/ : the built PWA"]
-    MW["/api: authenticate → requireRole → ownsStudent"] --> CT["controllers (zod)"] --> SV["services<br/>mastery, progress, content, sync"]
+    MW["/api: authenticate → requireRole → ownsStudent"] --> CT["controllers (zod)"] --> SV["services<br/>mastery, levels, progress, content, sync"]
     MEDIA["/media: seeded pictures and audio"]
     ST["storage interface"]
     SV --> ST
@@ -47,7 +47,7 @@ flowchart LR
   ST -- "signed upload / delete" --> CDN
   UI -- "GET /api/me/bundle" --> MW
   SM -- "POST /api/sync" --> MW
-  Portal -- "/api/students, /mastery, /content, /admin" --> MW
+  Portal -- "/api/students, /mastery, /levels, /content, /admin" --> MW
   SW -. "precache" .-> APP
   SW -. "cache-first" .-> MEDIA
   SW -. "cache-first" .-> CDN
@@ -86,6 +86,7 @@ backend/
     middleware/      authenticate -> requireRole -> ownsStudent, errorHandler, upload (multer, in memory)
     controllers/     validate input (zod), call a service, send JSON
     services/        business rules: masteryRule (the pure rule), masteryService (Mastery Bridge),
+                     levelRule (pure), levelService (Move up suggestions), levelRules (highest level built),
                      progressReport (pure dashboard rules), progressService, contentService, adminService,
                      studentService, bundleService, mediaStore (upload type check + saving), autoSeed,
                      storage/ (MediaStorage interface: localStorage, cloudinaryStorage)
@@ -95,20 +96,20 @@ backend/
 frontend/src/
   app/               router (lazy staff routes), RequireRole, AuthProvider, ProfileProvider, child home
   components/        shared UI: CardTile, CalmButton, useCalmTap, HoldButton, ChildTopBar, ChildAvatar,
-                     AnimalAvatar, HomeBackground, Mascot, staffUi, StaffLayout, theme.css (both design modes)
+                     AnimalAvatar, MeadowScene, WakingUp, staffUi, StaffLayout, theme.css (both design modes)
   features/          one folder per proposal module
     auth/            picture login, staff login
     learning/        LearningEngine, activity plug-in contract + registry, activities/<plug-in>/, errorless
     aac/             CommunicationBoard, SentenceStrip, boardLayout, sentence, BoardEditor (teacher)
-    mastery/         ApprovalQueue, masteryText
-    rewards/         StarTotal, StarTray, AllDone, starRules
+    mastery/         ApprovalQueue, masteryText, levelText
+    rewards/         StarTotal, StarRow, AllDone, celebrate, starRules
     progress/        TeacherDashboard, StudentsPage, ReportsPage, StudentPage, ProgressReport, charts,
                      classOverview (class figures)
-    profile/         SettingsForm + settingsRules, UnitAssignment
+    profile/         SettingsForm + settingsRules, LevelSettings, UnitAssignment
     content/         ContentBuilder: CardForm, UnitForm, CardLibrary, VoiceRecorder, PhotoPicker
     admin/           AdminHome: TeachersPanel, StudentsPanel
   services/          apiClient, audioService, recordWriter, offlineStore (Dexie), syncManager, pwa,
-                     childBundle, imagePreloader, perfLog, staffLive
+                     childBundle, imagePreloader, perfLog, serverReady, staffLive
 docs/                architecture notes, guides, assets/ (logo, banner), screenshots/
 ```
 
@@ -156,11 +157,14 @@ ownsStudent   -> is this your student?    404 for another teacher's student (not
 | `POST /api/sync` | child (own data) | queued sessions, answers and sentences from the tablet |
 | `GET /api/students`, `GET /api/students/:id` | teacher (own), admin | student list and profile |
 | `PATCH /api/students/:id/settings` | teacher (own), admin | change some sensory settings |
+| `PUT /api/students/:id/levels` | teacher (own), admin | set the Learn or Numbers level directly |
 | `PUT /api/students/:id/units` | teacher (own), admin | the full list of assigned units |
 | `GET /api/students/:id/progress?days=` | teacher (own), admin | the progress report |
 | `GET/POST /api/students/:id/board-cards`, `DELETE …/:cardId` | teacher (own), admin | the child's board |
 | `GET /api/mastery/suggestions` | teacher (own), admin | the approval queue |
-| `POST /api/mastery/suggestions/:id/approve` / `reject` | teacher (own), admin | Approve / Keep practising |
+| `POST /api/mastery/suggestions/:id/approve` / `reject` | teacher (own), admin | Approve / Not yet |
+| `GET /api/levels/suggestions` | teacher (own), admin | children ready for the next level |
+| `POST /api/levels/suggestions/:id/approve` / `reject` | teacher (own), admin | Move up / Not yet |
 | `GET /api/content/library` | teacher, admin | units, folders, cards with their recordings |
 | `POST /api/content/units` | teacher, admin | new unit |
 | `POST /api/content/cards` (multipart) | teacher, admin | new card: `image`, `wordAudio`, `promptAudio` |
@@ -182,8 +186,20 @@ comes from the verified token.
   `masteryService.evaluateMastery`), so a suggestion never appears halfway through a session. Re-sent batches never
   create duplicates.
 - **Approving** (`POST /api/mastery/suggestions/:id/approve`) writes the decision and the `UnlockedCard` in one
-  transaction. Deciding twice gets 409. **Keep practising** keeps the card off the board; it is suggested again only
+  transaction. Deciding twice gets 409. **Not yet** keeps the card off the board; it is suggested again only
   after the child practises it in a new session that still meets the rule.
+- Answers at Learn level 1 don't count towards mastery: its two pictures are so different that a right answer doesn't show
+  the child knows the word. Numbers are not words, so they are never mastered.
+
+### Levels
+
+- Learn (levels 1–2) and Numbers (levels 1–5) each have their own level on the child's profile.
+- **The rule** (`backend/src/services/levelRule.ts`, a pure function): the last 3 finished sessions are all at the child's
+  current level, and at least 80% of their answers were right on the first tap. A level that isn't built is never
+  suggested (`MAX_LEVEL` in `levelRules.ts`).
+- **When it runs:** after the Mastery Bridge, when a finished session is synced (`levelService.evaluateLevel`).
+- **Only a teacher or admin changes a level.** **Move up** changes it by one. **Not yet** leaves it, and the child is
+  suggested again only after 3 new sessions that meet the rule. Setting a level by hand closes a waiting suggestion.
 
 ### Communication board
 
@@ -242,27 +258,26 @@ The UI has two looks for two very different user groups (`frontend/src/component
 
 **Child screens: calm.** Nunito font, warm pastels, ≥ 64 px targets, no hover effects, no looping animation, no charts.
 
-- Every child screen has the same top bar: picture, name and star total (`ChildTopBar.tsx`). The adult-only
+- The child's screens share one top bar: picture, name and star total (`ChildTopBar.tsx`). During a Learn or Numbers
+  session it shows the session's row of stars instead (`StarRow.tsx`). The adult-only
   hold-for-home and hold-to-log-out buttons need a 0.7 s press, shown by a filling ring (`HoldButton.tsx`).
 - A child without a photo gets an illustrated animal, stored with them (`User.avatarAnimal`: named in the seed data,
   or the least-used animal at enrolment), so it never changes, not even after a database reset (`avatarChoice.ts`,
   `backend/src/services/avatarAnimals.ts`).
   The login tiles show no stars: the screen is public, and stars are a personal reward, not a score to compare.
-- Background scene (`HomeBackground.tsx`): soft rolling hills, a gentle sun, a few clouds and two simple trees in pale
-  tints of the palette, in a strip kept free along the bottom (and clouds in the empty middle of the home top bar),
-  never behind a tile, picture or text. Static, plain shapes, scaled with the screen. Contrast against the page:
-  home 1.34–1.59:1 (turned off by the **Background pictures** sensory setting), login 1.32–1.48:1 (always shown: no
-  child is chosen yet). Text contrast is unchanged (ink 10.9:1, muted 5.9:1 on the page); the screen-size audit
-  checks that no scene shape overlaps a control, picture or text.
-- Learn: "Task X of 5", a prompt panel with a labelled Replay button, the target word highlighted (accent blue,
-  extra bold, underlined; only when labels are on), stars labelled "This session". Talk is reached from home only.
+- Background scene (`MeadowScene.tsx`): a still meadow with sky, soft sun, three hills and a few plants, behind the picture
+  login, the child's home and "All done". The **Background pictures** sensory setting turns it off on home and "All done";
+  the login always shows it, because no child is chosen yet.
+- Learn and Numbers: a row of five stars, a speaker button that says the question again, the cards, and a Next button once
+  the child has the right answer. The question is never written, because that would show the word. Talk is reached from
+  home only.
 - Talk: strip chips with a remove button each (48 px, the one target under 64 px), Clear and Speak, a "Core words"
   panel, folder tabs with icons in a 16rem column beside the grid (phones: see [Screen sizes](#screen-sizes)).
 - One side margin on every child screen (`child-gutter`): 1rem on a small phone up to 2rem on a tablet, more where a
   device's safe area (notch) needs it.
 - All motion stops when the profile has animations off or the device asks for reduced motion.
 
-**Teacher and admin portal: SaaS dashboard.** Inter font and a neutral palette: the same token names are redefined
+**Teacher and admin portal: SaaS dashboard.** Geist font and a neutral palette: the same token names are redefined
 inside `.staff-theme`, so staff components change look without touching child screens.
 
 - Sidebar navigation (an icon rail on a portrait tablet, a menu button and drawer on a phone); the top bar says when
@@ -283,9 +298,9 @@ resized, never while the child is using a screen.
 
 | Layout | Screens | Talk board | Learn |
 |---|---|---|---|
-| wide | tablets, laptops, desktops, smartboards | strip with 5–6 slots, Clear and Speak beside it; core row; folder tabs in a column beside the grid | progress in the top bar, labelled Replay (an icon button below 1024 px) |
-| stacked | portrait phones (and windows under 30rem) | Clear and Speak in the top bar; strip with 3–5 slots; core row 5 across, or 3 + 2 on a phone under 380 px; folder tabs as a row above the grid; page buttons beside the grid, or below it when the grid needs the width | progress and this session's stars in a row under the top bar; prompt on up to two lines; 4 cards as 2 × 2 |
-| compact | landscape phones, short windows, 200% zoom | home, picture, strip (3–6 slots), Clear and Speak in one row; core row; folder tabs in a block beside the grid | everything in one row above the cards |
+| wide | tablets, laptops, desktops, smartboards | strip with 5–6 slots, Clear and Speak beside it; core row; folder tabs in a column beside the grid | stars, speaker button, cards and Next, one under the other |
+| stacked | portrait phones (and windows under 30rem) | Clear and Speak in the top bar; strip with 3–5 slots; core row 5 across, or 3 + 2 on a phone under 380 px; folder tabs as a row above the grid; page buttons beside the grid, or below it when the grid needs the width | the same order, smaller; 4 cards as 2 × 2 |
+| compact | landscape phones, short windows, 200% zoom | home, picture, strip (3–6 slots), Clear and Speak in one row; core row; folder tabs in a block beside the grid | speaker button, cards and Next side by side, under the stars |
 
 - Every touch target stays at least 64 px (the strip's remove buttons 48 px): `boardArrangement.ts` only gives the
   strip as many slots, and the core row as many columns, as fit at that size (`boardArrangement.test.ts` checks every
@@ -334,8 +349,8 @@ with the production build, run `localStorage.setItem('echolink.perf', '1')` in i
 | Tablet 1024 × 768: Learn card / Talk cards / Speak | 0.7–2.4 / 1.4–1.7 / 1.2 ms | 15.0–16.2 / 14.6–17.0 / 14.2 ms |
 | Tablet, CPU slowed 4× | 2.2–11.0 / 5.4–8.7 / 3.8 ms | 15.3–27.7 / 15.2–21.2 / 13.6 ms |
 
-The reward (glow, check mark, the star flying to the counter) runs after the tap's first paint and inside the existing
-1.1 s pause before the next question, so it adds nothing to the wait for the next question.
+The reward (the star floating to its place in the row) runs after the tap's first paint, and the child never has to wait
+for it: Next appears as soon as the answer is right.
 
 Target: under 100 ms. Every picture and recording of a session or board is preloaded and decoded before the first
 tap, so a tap only has to start an already-decoded sound.
