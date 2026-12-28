@@ -344,6 +344,10 @@ classDiagram
     <<service>>
     +getLibrary(caller)
     +createUnit(input)
+    +createFolder(input)
+    +deleteFolder(folderId)
+    +updateCard(caller, cardId, input, image)
+    +deleteCard(caller, cardId)
     +createCard(caller, input, files)
     +setCardAudio(caller, cardId, kind, language, file)
   }

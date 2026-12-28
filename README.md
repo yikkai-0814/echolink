@@ -32,7 +32,7 @@
   <img alt="JWT (jsonwebtoken 9)" src="https://img.shields.io/badge/JWT-jsonwebtoken_9-D63AFF?logo=jsonwebtokens&logoColor=white">
   <img alt="Vitest 3" src="https://img.shields.io/badge/Vitest-3-6E9F18?logo=vitest&logoColor=white">
   <img alt="Supertest 7" src="https://img.shields.io/badge/Supertest-7-4B5563">
-  <img alt="458 tests passing" src="https://img.shields.io/badge/tests-458_passing-2E6B4A">
+  <img alt="472 tests passing" src="https://img.shields.io/badge/tests-472_passing-2E6B4A">
 </p>
 
 ## Contents
@@ -108,8 +108,10 @@ Cikgu Aina (the teacher) teaches both.
    pictures, language, pictures to choose from and when the word shows in Learn, cards on each page, mastery → **Save settings**.
 6. **Units:** on the same tab, tick the units the child practises → **Save units**.
 7. **A new card:** **Content library** → **New card**: **Take photo** or **Choose from device** (or drag a photo onto
-   the box), type the name, pick the folder and unit, record the word and the question in your own voice with
+   the box), type the name, pick the Talk category and unit, record the word and the question in your own voice with
    the microphone button (**Play** to check), then **Save card**.
+8. **Change or delete a card:** choose it in the **Content library** → **Edit card** or **Delete card** (your own cards; an admin can
+   change every card except the five core words). **Talk categories** adds a new tab for Talk, such as *Numbers*.
 
 <br clear="right">
 
@@ -330,7 +332,7 @@ root; test files are described in [docs/TESTING.md](docs/TESTING.md).
 | | Secrets only in Render's settings; production refuses the dev JWT secret; Cloudinary requests signed on the server; HTTPS | `backend/src/config.ts`, `backend/src/services/storage/cloudinaryStorage.ts`, `render.yaml` | `deployment.test.ts` |
 | **Modifiability & extensibility** | Activity plug-in interface: a new activity is a new folder | `frontend/src/features/learning/activityTypes.ts`, `activityRegistry.ts`, `activities/pictureMatching/` | [docs/ADDING_AN_ACTIVITY.md](docs/ADDING_AN_ACTIVITY.md), `pictureMatching.test.ts` |
 | | Cards, units, folders, voice packs and accounts are data | `backend/prisma/seed-data/*.json`, `backend/media/audio/<pack>/`, `backend/prisma/schema.prisma` | No card in code |
-| | Teachers add cards, units and recordings at runtime | `backend/src/services/contentService.ts`, `frontend/src/features/content/` | `content.test.ts` |
+| | Teachers add, edit and delete cards, and add units, Talk categories and recordings at runtime | `backend/src/services/contentService.ts`, `frontend/src/features/content/` | `content.test.ts` |
 | | Seams for change: one record writer, one API client, one schema for SQLite and PostgreSQL, one storage interface (disk or Cloudinary) | `frontend/src/services/recordWriter.ts`, `apiClient.ts`, `backend/scripts/postgres-schema.ts`, `backend/src/services/storage/` | Offline storage added without touching the Learning Engine; the same 187 API tests pass on SQLite and PostgreSQL |
 
 ## Getting started
@@ -350,7 +352,7 @@ npm run dev            # development: API on http://localhost:4000, app on http:
 | `npm run preview` | the demo: builds the PWA, app on http://localhost:4173 with offline mode |
 | `npm run preview:https` | a real tablet on the same Wi-Fi: `https://<laptop-LAN-IP>:4443`, see [docs/TABLET_SETUP.md](docs/TABLET_SETUP.md) |
 | `npm run db:reset` | wipe and re-seed the database, e.g. to repeat the demo |
-| `npm test` | all 458 tests (backend + frontend) |
+| `npm test` | all 472 tests (backend + frontend) |
 | `npm run typecheck` | TypeScript in both workspaces |
 
 Only one EchoLink API can use port 4000: stop `npm run dev` before `npm run preview`. More commands and team notes:

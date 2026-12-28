@@ -5,7 +5,7 @@ npm test             # backend + frontend (Vitest)
 npm run typecheck    # TypeScript, both workspaces
 ```
 
-458 tests: 247 backend (Vitest + Supertest against the real Express app) and 211 frontend (Vitest; IndexedDB tests use
+472 tests: 261 backend (Vitest + Supertest against the real Express app) and 211 frontend (Vitest; IndexedDB tests use
 fake-indexeddb). The backend tests use their own throwaway database (`backend/prisma/test.db`), rebuilt from the
 migrations on every run, and their own uploads folder (`backend/tests/.uploads/`). They never touch the development
 data.
@@ -46,7 +46,9 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
   accuracy per unit, newest sessions first, AAC most-used cards and multi-word sentences, and "no data" as null.
 - **`content.test.ts`**: uploads checked by their bytes (HTML/SVG disguised as a picture refused, no file saved;
   oversized files 413); a new card with recordings reaches the bundle; duplicate names 409; only the maker or an admin
-  can re-record; a replaced recording's old file is deleted.
+  can re-record; a replaced recording's old file is deleted. Editing and deleting a card (same rule; never the core
+  row): the id and board place stay; a deleted card leaves the library, Learn and Talk, while reports and answers saved
+  offline still work. Talk categories: added at the end, only an empty one can be deleted.
 - **`admin.test.ts`**: create a teacher who can log in; duplicate email 409, short password 400; deactivate /
   reactivate at once; password reset; enrolling a student; moving a student between teachers; a deactivated or
   non-teacher account can't be assigned; enrolling works when the picture storage is down.

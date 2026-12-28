@@ -106,7 +106,7 @@ frontend/src/
     progress/        TeacherDashboard, StudentsPage, ReportsPage, StudentPage, ProgressReport, charts,
                      classOverview (class figures)
     profile/         SettingsForm + settingsRules, LevelSettings, UnitAssignment
-    content/         ContentBuilder: CardForm, UnitForm, CardLibrary, VoiceRecorder, PhotoPicker
+    content/         ContentBuilder: CardForm, CardDetails, EditCard, UnitForm, FolderForm, CardLibrary, VoiceRecorder, PhotoPicker
     admin/           AdminHome: TeachersPanel, StudentsPanel
   services/          apiClient, audioService, recordWriter, offlineStore (Dexie), syncManager, pwa,
                      childBundle, imagePreloader, perfLog, serverReady, staffLive
@@ -168,6 +168,9 @@ ownsStudent   -> is this your student?    404 for another teacher's student (not
 | `GET /api/content/library` | teacher, admin | units, folders, cards with their recordings |
 | `POST /api/content/units` | teacher, admin | new unit |
 | `POST /api/content/cards` (multipart) | teacher, admin | new card: `image`, `wordAudio`, `promptAudio` |
+| `PATCH /api/content/cards/:id` (multipart) | card's maker, admin | change names, category, unit, picture (not the core row) |
+| `DELETE /api/content/cards/:id` | card's maker, admin | take it out of the library, Learn and Talk; its row stays, without folder and unit, for the reports |
+| `POST /api/content/folders`, `DELETE /api/content/folders/:id` | teacher, admin | new Talk category; delete an empty one |
 | `PUT /api/content/cards/:id/audio` (multipart) | card's maker, admin | record or replace a word / prompt |
 | `GET/POST /api/admin/teachers`, `PATCH …/:id` | admin | teacher accounts |
 | `POST /api/admin/students` (multipart), `PATCH …/:id` | admin | enrol, assign, deactivate |
@@ -298,7 +301,7 @@ resized, never while the child is using a screen.
 
 | Layout | Screens | Talk board | Learn |
 |---|---|---|---|
-| wide | tablets, laptops, desktops, smartboards | strip with 5–6 slots, Clear and Speak beside it; core row; folder tabs in a column beside the grid | stars, speaker button, cards and Next, one under the other |
+| wide | tablets, laptops, desktops, smartboards | strip with 5–6 slots, Clear and Speak beside it; core row; folder tabs in a column beside the grid (small tiles in rows when there are more than 4) | stars, speaker button, cards and Next, one under the other |
 | stacked | portrait phones (and windows under 30rem) | Clear and Speak in the top bar; strip with 3–5 slots; core row 5 across, or 3 + 2 on a phone under 380 px; folder tabs as a row above the grid; page buttons beside the grid, or below it when the grid needs the width | the same order, smaller; 4 cards as 2 × 2 |
 | compact | landscape phones, short windows, 200% zoom | home, picture, strip (3–6 slots), Clear and Speak in one row; core row; folder tabs in a block beside the grid | speaker button, cards and Next side by side, under the stars |
 

@@ -136,7 +136,7 @@ Click **Students**, then **Adam**. His page has a profile header and three tabs:
   Choose **Save settings**. *Learning units*, below, has its own **Save units**. Adam's seed values are already the
   Section 5 ones, so for the demo change one (e.g. 2×2 → 3×3), save, and show it on the tablet. The tablet picks changes
   up when it next shows the home screen or opens the board.
-- **Board**: the cards on the child's board, folder by folder, each with **Remove**, and **Add a card now** (for example
+- **Board**: the cards on the child's board, category by category, each with **Remove**, and **Add a card now** (for example
   a photo of the child's own things). New cards always go at the end. Adding a card that is waiting for approval
   approves it at the same time.
 
@@ -159,12 +159,17 @@ The cards are shown together, or one group at a time (core row, a unit, Talk onl
 1. **New card** (top right): add the photo: tap the dashed picture box (or use **Choose from device**), **Take photo** with the
    tablet's camera, or drag a photo onto the box on a computer. JPG, PNG or WebP up to 20 MB; big photos are scaled to
    800 px. The preview has **Replace** and **Remove**; a wrong file type or a too-big file is explained right under the
-   box. Type the name (English, and Bahasa Melayu if you have it), pick the folder in Talk and, optionally, a unit in Learn.
+   box. Type the name (English, and Bahasa Melayu if you have it), pick the category in Talk and, optionally, a unit in Learn.
    Record the word and the question (*"Find the water bottle"*) with the round microphone button (a red dot and a timer show while
    recording, 8 s maximum; press it again to stop), **Play** to listen back, and **Save card**. A card with a unit is
    practised by every child who has that unit; a "Talk only" card is added from the student's Board tab.
 2. **New unit** (top right): e.g. *Classroom / Bilik darjah*, then assign it on a student's Settings tab.
-3. **A card's recordings:** choose the card to see and play them (▶). A card without a recording is read by the tablet's
+3. **Talk categories** (top right): add a tab for Talk, e.g. *Numbers / Nombor* (8 at most). The child sees it once they have
+   a card in it. Only an empty category can be deleted: move or delete its cards first.
+4. **Edit or delete a card:** choose the card, then **Edit card** (names, picture, category, unit) or **Delete card**. Only the
+   teacher who made it, or an admin, can do this; the five core words always stay. An edited card keeps its place on
+   every board. If its name changes, record it again. A deleted card leaves Learn and every Talk board, but past reports keep it.
+5. **A card's recordings:** choose the card to see and play them (▶). A card without a recording is read by the tablet's
    text-to-speech voice. The teacher who made a card, or an admin, can record or replace its voice there, e.g. an
    admin records the Bahasa Melayu core row.
 
