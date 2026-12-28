@@ -33,7 +33,7 @@ import { LockIcon } from '../../components/icons';
 import { OfflineBanner } from '../../components/OfflineNotice';
 import { MeadowScene } from '../../components/MeadowScene';
 import { WakingUp } from '../../components/WakingUp';
-import { applyUpdateAtSafePoint } from '../../services/pwa';
+import { applyUpdateAtSafePoint, subscribeUpdate } from '../../services/pwa';
 
 function AvatarTile({ avatar, onChoose }: { avatar: Avatar; onChoose: (a: Avatar) => void }) {
   const tap = useCalmTap(() => onChoose(avatar));
@@ -75,9 +75,15 @@ export function PictureLogin() {
   }, []);
 
   useEffect(() => {
-    applyUpdateAtSafePoint(); // nobody is mid-session here: safe moment for an app update
     void load();
   }, [load]);
+
+  // Nobody is mid-session here: safe moment for an app update. The browser usually
+  // reports a waiting update just after this page has opened, so listen for it too.
+  useEffect(() => {
+    applyUpdateAtSafePoint();
+    return subscribeUpdate(applyUpdateAtSafePoint);
+  }, []);
 
   // Offline: get the full list as soon as there is a connection.
   useEffect(() => {
