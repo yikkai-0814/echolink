@@ -100,6 +100,11 @@ class AudioService {
 
   private generation = 0;
 
+  /** Changes each time something is said or stopped: tells a delayed sound that it is too late. */
+  get turn() {
+    return this.generation;
+  }
+
   private async sayWithoutInterrupting(clip: Clip, lang: 'en' | 'ms') {
     const decoded = clip.url ? await this.load(clip.url) : null;
     if (decoded) return this.playBuffer(decoded);

@@ -41,6 +41,9 @@ export const SESSION_LENGTH = 5;
 const LEVEL_BEFORE_LEVELS = 2;
 /** The word is said after the chime, while the card turns over. */
 const SAY_ANSWER_AFTER_MS = 650;
+/** Time to look at the new cards before the question is said: longer when the page has just opened. */
+const FIRST_QUESTION_AFTER_MS = 1200;
+const NEXT_QUESTION_AFTER_MS = 700;
 
 export function LearningEngine() {
   const { unitId = '' } = useParams();
@@ -102,6 +105,7 @@ function Session({ unit, activity }: { unit: UnitData | null; activity: Activity
    * Response time is measured from when the question's prompt STARTS playing
    * to the first tap. (Measuring from the prompt's end would give 0 ms or
    * negative values when a child taps while the prompt is still playing.)
+   * Before the prompt: from when the question appeared.
    */
   const questionStartedAt = useRef<number>(0);
 
@@ -164,11 +168,22 @@ function Session({ unit, activity }: { unit: UnitData | null; activity: Activity
     [phrases, lang],
   );
 
-  // Play the prompt when each question appears.
+  // Say each question a moment after it appears, not in the same instant.
   useEffect(() => {
     if (phase !== 'running') return;
     questionStartedAt.current = performance.now();
-    void playPrompt();
+    audioService.stopVoice(); // the word of the last question
+    const { turn } = audioService;
+    const timer = window.setTimeout(
+      () => {
+        // The child was faster (a card, the speaker, counting): don't talk over it.
+        if (audioService.turn !== turn) return;
+        questionStartedAt.current = performance.now();
+        void playPrompt();
+      },
+      index === 0 ? FIRST_QUESTION_AFTER_MS : NEXT_QUESTION_AFTER_MS,
+    );
+    return () => window.clearTimeout(timer);
   }, [phase, index, playPrompt]);
 
   useEffect(() => () => window.clearTimeout(answerTimer.current), []);
