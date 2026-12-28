@@ -5,7 +5,7 @@ npm test             # backend + frontend (Vitest)
 npm run typecheck    # TypeScript, both workspaces
 ```
 
-341 tests: 195 backend (Vitest + Supertest against the real Express app) and 146 frontend (Vitest; IndexedDB tests use
+437 tests: 242 backend (Vitest + Supertest against the real Express app) and 195 frontend (Vitest; IndexedDB tests use
 fake-indexeddb). The backend tests use their own throwaway database (`backend/prisma/test.db`), rebuilt from the
 migrations on every run, and their own uploads folder (`backend/tests/.uploads/`). They never touch the development
 data.

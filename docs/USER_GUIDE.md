@@ -32,7 +32,8 @@ keeps both logged in).
   scripted (`DEMO_MODE=true`), so the demo is repeatable.
 - **Siti** speaks Bahasa Melayu, has a 2×3 board, Learn level 1 (2 pictures) and animations off.
 
-Passwords are for local development only.
+These passwords are for local development only. The live site has its own, which are never written in this repository
+(see [DEPLOYMENT.md](DEPLOYMENT.md#live-passwords)).
 
 ## Child: Learn (Section 5, steps 2–3)
 
@@ -51,7 +52,7 @@ Passwords are for local development only.
 4. The yellow **speaker** button plays the prompt again at any time.
 
 To leave a lesson early, **press and hold** the **Hold for home** button (top left, a round white button with a house)
-until the ring around the icon fills (1.2 s). A tap does nothing on
+until the ring around the icon fills (0.7 s). A tap does nothing on
 purpose, so a child can't leave by accident; it only shows a "Hold to go home" hint. **Hold to log out** (bottom right
 of the home screen) works the same way. Home shows only its icon; the hint names it.
 

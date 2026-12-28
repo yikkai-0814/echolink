@@ -32,7 +32,7 @@
   <img alt="JWT (jsonwebtoken 9)" src="https://img.shields.io/badge/JWT-jsonwebtoken_9-D63AFF?logo=jsonwebtokens&logoColor=white">
   <img alt="Vitest 3" src="https://img.shields.io/badge/Vitest-3-6E9F18?logo=vitest&logoColor=white">
   <img alt="Supertest 7" src="https://img.shields.io/badge/Supertest-7-4B5563">
-  <img alt="341 tests passing" src="https://img.shields.io/badge/tests-341_passing-2E6B4A">
+  <img alt="437 tests passing" src="https://img.shields.io/badge/tests-437_passing-2E6B4A">
 </p>
 
 ## Contents
@@ -64,8 +64,11 @@
 | Role | How to log in | Live site | Local (`npm run dev` / `preview`) |
 |---|---|---|---|
 | Child | tap **Adam** or **Siti** on the picture login screen | no password | no password |
-| Teacher | **Teacher / Admin login** → `teacher@echolink.test` | password: `<live teacher password>` | `teacher123` |
-| Admin | **Teacher / Admin login** → `admin@echolink.test` | password: `<live admin password>` | `admin123` |
+| Teacher | **Staff** (bottom right) → `teacher@echolink.test` | password from the team | `teacher123` |
+| Admin | **Staff** (bottom right) → `admin@echolink.test` | password from the team | `admin123` |
+
+The live site is public, so its teacher and admin passwords are not written here. Lecturers and testers get them from
+the team. Changing them: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#live-passwords).
 
 Adam is the child from Proposal Section 5 (low volume, Learn level 2 with 3 pictures, 2 × 2 board, names on, Fruit unit, two
 earlier Fruit sessions with "apple" right the first time). Siti uses Bahasa Melayu, a 2 × 3 board and animations off.
@@ -75,16 +78,18 @@ Cikgu Aina (the teacher) teaches both.
 
 #### Child
 
-<img src="docs/screenshots/12-phone-talk.png" alt="The Talk board on a phone: I want and water in the sentence strip" width="200" align="right">
+<img src="docs/screenshots/12-phone-talk.png" alt="The Talk board on a phone: core words, the Food and Drinks folder, water and milk" width="200" align="right">
 
 1. **Log in:** tap your own picture on *Who is here today?*.
 2. **Learn:** tap **Learn**. Listen to *"Find the banana"* and tap the right picture. A right answer
    turns the card over to show its word and earns a star; tap **Next** to go on. A wrong tap makes the card sway and
    the question repeats; after a second wrong tap the right card glows. After five pictures: *All done!*
-3. **Talk:** tap **Talk**. Tap **I want**, then a picture (e.g. **water**): each word is spoken and added to the
+3. **Numbers:** tap **Numbers**. Five levels: know 1 to 5, count to 5, numbers 6 to 10, add with pictures, take away
+   with pictures. Tapping a picture counts it aloud. The hints, stars and **Next** work as in Learn.
+4. **Talk:** tap **Talk**. Tap **I want**, then a picture (e.g. **water**): each word is spoken and added to the
    sentence strip. Tap **Speak** to hear the whole sentence; **Clear** empties the strip. Folders hold the cards the
    child has learned; the core words (*I want, Help, Toilet, More, Stop*) are always in the same place.
-4. **Adults only:** **Hold for home** and **Hold to log out** work only when held for a moment (0.7 seconds) (a ring fills
+5. **Adults only:** **Hold for home** and **Hold to log out** work only when held for 0.7 seconds (a ring fills
    and the label says *Keep holding…*). A short tap just shows a hint, so a child can't leave by accident.
 
 <br clear="right">
@@ -93,7 +98,7 @@ Cikgu Aina (the teacher) teaches both.
 
 <img src="docs/screenshots/14-student-settings.png" alt="A student's sensory settings and unit assignment" width="320" align="right">
 
-1. **Log in:** on the picture login screen tap **Teacher / Admin login**.
+1. **Log in:** on the picture login screen tap **Staff** (bottom right).
 2. **Dashboard:** this week's figures, accuracy and sessions charts, most used words and recent activity.
 3. **Waiting for your approval** (on the dashboard): when a child's first-try accuracy for a word over its last 3 sessions
    reaches their mastery threshold (80% by default) at Learn level 2, the word appears here. **Add to board** puts the card on the child's Talk board; **Not yet** leaves it in Learn. A child who is ready for the next Learn or Numbers level appears here too, with **Move up** or **Not yet**.
@@ -131,7 +136,7 @@ from fresh demo data (see the tips below).
 |---|---|
 | **1. Configuration** | Teacher: **Students** → **Adam** → *Settings*. Show low volume, Automatic pictures (3 at level 2), 2 × 2 board, names on, Fruit assigned (change one to show it saves). |
 | **2. Child login** | Tablet: tap **Adam**. Only Fruit is under Learn, and only his own board is under Talk. |
-| **3. Practice** | **Learn** → *"Find the banana"*: tap orange (it sways, *"Let's try again"*), then banana. Then grape, **apple**, orange, papaya, each right the first time (glow, check mark, star). |
+| **3. Practice** | **Learn** → *"Find the banana"*: tap orange (it sways, *"Let's try again"*), then banana. Then grape, **apple**, orange, papaya, each right the first time (the card turns over, a star). |
 | **4. Mastery Bridge** | *All done!* (4 of 5 first time). Teacher dashboard: **apple**, *"3 of 3 first try"* → **Add to board**. |
 | **5. Communicate** | Tablet: **Home** → **Talk**. Apple is now in *Food & Drinks*. **I want** + **apple** → **Speak** → *"I want apple"*. |
 | **6. Offline** | See below: **I want** + **water** → **Speak** with no connection; the sentence reaches the teacher once the tablet is back online. |
@@ -184,6 +189,7 @@ control** (no card reaches a board without a teacher's approval). It also keeps 
 
 - Picture login: tap your own photo or illustrated animal; no typing.
 - Learn: *"Find the banana"* with 2–4 picture cards, a replay button, a calm chime and a star for success.
+- Numbers: know, count, add and take away with pictures, in five levels.
 - Errorless help: a wrong tap makes the card sway and the prompt repeat; a second one fades the others and makes the
   right card glow.
 - Talk: a fixed core row (*I want, Help, Toilet, More, Stop*), folders with only unlocked cards, and a sentence strip
@@ -193,7 +199,8 @@ control** (no card reaches a board without a teacher's approval). It also keeps 
 
 **For teachers and admins (dashboard)**
 
-- Dashboard with this week's figures, accuracy and session charts, the mastery approval queue and recent activity.
+- Dashboard with this week's figures, accuracy and session charts, words and levels waiting for approval, and recent activity.
+- A Learn level and a Numbers level for each child: the app suggests the next one, only the teacher changes it.
 - Students table with search and sorting; per-student progress (accuracy per word, hints, response time, AAC use).
 - Sensory settings, unit assignment and the child's board, per student.
 - Content library: new cards from a photo and the teacher's own recorded voice; new units.
@@ -202,26 +209,35 @@ control** (no card reaches a board without a teacher's approval). It also keeps 
 
 ## Screenshots
 
-Captured from the built app with the seeded demo data, at tablet size (1180 × 820), plus one phone.
+Captured from the built app with sample data on 28 December 2026: child screens at tablet size (1180 × 820), one phone,
+and staff pages 1280 px wide.
 
 ### Child screens
 
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/screenshots/01-picture-login.png" alt="Picture login: Who is here today? with the children's pictures" width="100%"><br><b>Picture login</b><br><sub>Tap your picture to start.</sub></td>
-    <td width="50%" valign="top"><img src="docs/screenshots/02-child-home.png" alt="Child home: Hi Adam with star total, Learn and Talk tiles" width="100%"><br><b>Home</b><br><sub>Learn and Talk, always in the same place.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/02-child-home.png" alt="Child home: a greeting for Adam with the star total, and the Learn, Numbers and Talk tiles" width="100%"><br><b>Home</b><br><sub>Learn, Numbers and Talk, always in the same place.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/screenshots/03-learn-question.png" alt="Learn: Find the banana with orange, banana and grape cards" width="100%"><br><b>Learn: a question</b><br><sub>The word is highlighted when labels are on.</sub></td>
+    <td valign="top"><img src="docs/screenshots/03-learn-question.png" alt="Learn: Find the banana with orange, banana and grape cards" width="100%"><br><b>Learn: a question</b><br><sub>The word is only heard; it shows after the right answer.</sub></td>
     <td valign="top"><img src="docs/screenshots/04-learn-hint.png" alt="Learn: after two wrong taps the other cards fade and banana glows" width="100%"><br><b>Learn: errorless hint</b><br><sub>After a second wrong tap, the right card glows.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/screenshots/13-learn-correct.png" alt="Learn: the correct card has a soft glow ring and a check mark, a star lands on the This session counter" width="100%"><br><b>Learn: a right answer</b><br><sub>Glow ring, check mark, and one star floating to "This session".</sub></td>
-    <td valign="top"><img src="docs/screenshots/05-all-done.png" alt="All done screen with Echo the bird and the stars of this session" width="100%"><br><b>All done</b><br><sub>A calm, clear end to every session.</sub></td>
+    <td valign="top"><img src="docs/screenshots/13-learn-correct.png" alt="Learn: the right card in the middle shows its word, banana, with the first star filled and the Next button" width="100%"><br><b>Learn: a right answer</b><br><sub>The card turns over to show its word, and a star fills.</sub></td>
+    <td valign="top"><img src="docs/screenshots/05-all-done.png" alt="All done, Adam! with the stars of this session over a calm meadow" width="100%"><br><b>All done</b><br><sub>A calm, clear end to every session.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/screenshots/16-numbers-count.png" alt="Numbers level 3: nine oranges to count and the numbers 7, 8 and 9" width="100%"><br><b>Numbers: counting</b><br><sub>Tapping a picture counts it aloud.</sub></td>
+    <td valign="top"><img src="docs/screenshots/17-numbers-add.png" alt="Numbers level 4: four bananas plus one banana, with 4 + 1 = 5 after the right answer" width="100%"><br><b>Numbers: adding</b><br><sub>The sum shows after the right answer.</sub></td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/screenshots/06-talk-board.png" alt="Talk board with I want and water in the sentence strip, core words and the Food and Drinks folder" width="100%"><br><b>Talk board</b><br><sub>Core words, folders, and the sentence strip.</sub></td>
     <td valign="top" align="center"><img src="docs/screenshots/12-phone-talk.png" alt="The Talk board on a phone: Clear and Speak in the top bar, the strip, core words, folder tabs and the grid" width="56%"><br><b>Talk board on a phone</b><br><sub>Every screen rearranges to fit; all buttons stay at least 64 px.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/screenshots/18-waking-up.png" alt="Waking up: the sun rises over a meadow with five flower buds" width="100%"><br><b>Waking up</b><br><sub>While the free server starts, the sun rises and five flowers open.</sub></td>
+    <td></td>
   </tr>
 </table>
 
@@ -229,19 +245,19 @@ Captured from the built app with the seeded demo data, at tablet size (1180 × 8
 
 <table>
   <tr>
-    <td colspan="2" valign="top"><img src="docs/screenshots/07-teacher-dashboard.png" alt="Teacher dashboard with summary cards, accuracy and sessions charts, approval queue and activity" width="100%"><br><b>Dashboard</b><br><sub>This week's figures, charts, the mastery approval queue and recent activity.</sub></td>
+    <td colspan="2" valign="top"><img src="docs/screenshots/07-teacher-dashboard.png" alt="Teacher dashboard: Adam knows apple and Siti is ready for Numbers Level 2, waiting for approval, with accuracy, sessions, Talk and recent activity" width="100%"><br><b>Dashboard</b><br><sub>Words and levels waiting for the teacher, this week's figures and recent activity.</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/screenshots/08-students.png" alt="Students table with search and sortable columns" width="100%"><br><b>Students</b><br><sub>Search and sort by unit, last active, accuracy, stars.</sub></td>
-    <td width="50%" valign="top"><img src="docs/screenshots/09-student-progress.png" alt="Student progress page with profile header, summary cards and accuracy chart" width="100%"><br><b>Student progress</b><br><sub>Accuracy per session against the mastery threshold.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/08-students.png" alt="Students table with search and sortable columns" width="100%"><br><b>Students</b><br><sub>Search, and sort by units, levels, accuracy, last active or stars.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/09-student-progress.png" alt="Student progress page with the Learn and Numbers levels and the accuracy chart" width="100%"><br><b>Student progress</b><br><sub>Levels, and accuracy per session against the mastery threshold.</sub></td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/screenshots/14-student-settings.png" alt="A student's sensory settings and assigned units" width="100%"><br><b>Sensory settings</b><br><sub>Per child: volume, animations, labels, grid, language, units.</sub></td>
     <td valign="top"><img src="docs/screenshots/15-new-card.png" alt="New card form: the photo upload area with Take photo and Choose from device, and the voice recording buttons" width="100%"><br><b>New card</b><br><sub>Tap, take or drag a photo; record your own voice.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/screenshots/10-content-library.png" alt="Content library with the new card form, photo and voice recording" width="100%"><br><b>Content library</b><br><sub>New cards from a photo and the teacher's own voice.</sub></td>
-    <td valign="top"><img src="docs/screenshots/11-admin.png" alt="Admin user management with teachers and students" width="100%"><br><b>Admin</b><br><sub>Teacher accounts and student enrolment.</sub></td>
+    <td valign="top"><img src="docs/screenshots/10-content-library.png" alt="Content library with all cards and the unit filter" width="100%"><br><b>Content library</b><br><sub>Every card in one place, by unit.</sub></td>
+    <td valign="top"><img src="docs/screenshots/11-admin.png" alt="Admin user management: students with their teachers" width="100%"><br><b>Admin</b><br><sub>Teacher accounts and student enrolment.</sub></td>
   </tr>
 </table>
 
@@ -295,7 +311,7 @@ root; test files are described in [docs/TESTING.md](docs/TESTING.md).
 | | Card positions never move (fixed core row, fixed slots, new cards appended) | `frontend/src/features/aac/boardLayout.ts`, `CommunicationBoard.tsx` | `aac.test.ts` |
 | | Errorless learning (sway + repeat, then fade + glow) | `frontend/src/features/learning/errorless.ts`, `useErrorlessPrompt.ts` | `errorless.test.ts` |
 | | Per-child sensory profile applied app-wide (incl. background pictures) | `frontend/src/app/ProfileProvider.tsx`, `features/profile/SettingsForm.tsx`, `backend/src/models/studentSchemas.ts` | `teacherTools.test.ts`, `profile.test.ts` |
-| | Adult-only actions need a 1.2 s hold, shown by a filling ring | `frontend/src/components/HoldButton.tsx`, `holdGesture.ts` | `holdGesture.test.ts` |
+| | Adult-only actions need a 0.7 s hold, shown by a filling ring | `frontend/src/components/HoldButton.tsx`, `holdGesture.ts` | `holdGesture.test.ts` |
 | | Two design modes: calm child screens, dashboard for staff | `frontend/src/components/theme.css` (`.staff-theme`), `ChildTopBar.tsx`, `StaffLayout.tsx` | Contrast ratios in the `theme.css` header |
 | | Every screen from a 320 px phone to a 4K smartboard and at 200% zoom: one fixed board arrangement per size, all child targets ≥ 64 px, staff tables as cards on phones | `frontend/src/app/childLayout.ts`, `features/aac/boardArrangement.ts`, `components/StaffLayout.tsx` | `boardArrangement.test.ts`; audit of 18 screens × 20 sizes in Chrome and WebKit: no sideways scroll, nothing cut off, no layout shift ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#screen-sizes)) |
 | **Performance (latency)** | Pictures and recordings preloaded and decoded before a session or board; Web Audio playback, TTS only as fallback | `frontend/src/services/audioService.ts`, `imagePreloader.ts`, `features/learning/LearningEngine.tsx` | Timing log (`perfLog.ts`): tap→audio 0.4–9.4 ms, tap→screen 8–15 ms (target < 100 ms) |
@@ -333,7 +349,7 @@ npm run dev            # development: API on http://localhost:4000, app on http:
 | `npm run preview` | the demo: builds the PWA, app on http://localhost:4173 with offline mode |
 | `npm run preview:https` | a real tablet on the same Wi-Fi: `https://<laptop-LAN-IP>:4443`, see [docs/TABLET_SETUP.md](docs/TABLET_SETUP.md) |
 | `npm run db:reset` | wipe and re-seed the database, e.g. to repeat the demo |
-| `npm test` | all 341 tests (backend + frontend) |
+| `npm test` | all 437 tests (backend + frontend) |
 | `npm run typecheck` | TypeScript in both workspaces |
 
 Only one EchoLink API can use port 4000: stop `npm run dev` before `npm run preview`. More commands and team notes:
@@ -408,8 +424,8 @@ The full layout with every module is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE
 - [ ] **Offline mode on a tablet over the laptop's Wi-Fi needs a trusted certificate** (mkcert, see
   [docs/TABLET_SETUP.md](docs/TABLET_SETUP.md)). The live demo is HTTPS and needs nothing; on the laptop,
   `npm run preview` has full offline mode with no setup.
-- [ ] **The live demo uses the public demo accounts.** Anyone with the link can log in as the seeded teacher or admin,
-  so it must only ever hold demo data, never real children's data. Before real use: change every password, set
+- [ ] **The live site is a demo.** Anyone with the link can open a child's account by tapping their picture, so it must
+  only ever hold demo data, never real children's data. Before real use: change every password, set
   `DEMO_MODE=false` and remove the demo accounts.
 - [ ] **The free hosting sleeps** (first visit after 15 idle minutes takes up to a minute) and a database reset does
   not delete uploads in Cloudinary (delete them in its Media Library, see
@@ -422,7 +438,7 @@ The full layout with every module is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE
 
 - **Pictures:** the built-in cards, profile animals and home tiles use EchoLink's own picture set
   (`backend/media/pictures/`).
-- **Pictograms:** the earlier card pictures, still in the repository and in older screenshots, are **ARASAAC**
+- **Pictograms:** the earlier card pictures, still in the repository and in the "before" pictures in `docs/evidence/`, are **ARASAAC**
   pictograms (`backend/arasaac/`, not used by the app). *The pictographic symbols used are the property of the
   Government of Aragón and have been created by Sergio Palao for ARASAAC (https://arasaac.org), which distributes them
   under a Creative Commons licence [BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).* Used
