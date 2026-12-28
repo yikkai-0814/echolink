@@ -27,9 +27,10 @@ export const tableClass = {
   td: 'px-3.5 py-3 first:pl-5.5',
 };
 
-export function Panel({ title, description, actions, children }: { title: string; description?: ReactNode; actions?: ReactNode; children: ReactNode }) {
+/** `fill`: takes the full height of its place, and so does what is in it (SwapView). */
+export function Panel({ title, description, actions, fill = false, children }: { title: string; fill?: boolean; description?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   return (
-    <section className={`${boxClass} px-4 py-4 sm:px-5.5 sm:py-5`}>
+    <section className={`${boxClass} px-4 py-4 sm:px-5.5 sm:py-5 ${fill ? 'flex min-w-0 flex-1 flex-col' : ''}`}>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-[1_1_12rem]">
           <h2 className={headingClass}>{title}</h2>

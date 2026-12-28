@@ -55,7 +55,7 @@ export function TeacherDashboard() {
             <span className="text-[2.875rem] leading-tight font-semibold tracking-[-0.035em]">{summary ? pct(summary.accuracyThisWeek) : '–'}</span>
             <span>{summary?.answersThisWeek ? `this week, ${summary.answersThisWeek} answers` : 'no answers this week yet'}</span>
           </p>
-          <div className="mt-auto pt-2.5">
+          <div className="flex flex-1 flex-col pt-2.5">
             <AccuracyTrendChart data={trend} />
           </div>
         </section>
@@ -63,7 +63,7 @@ export function TeacherDashboard() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Box title="Sessions" thisWeek={summary?.sessionsThisWeek ?? '–'}>
-          <div className="mt-auto">
+          <div className="flex flex-1 flex-col">
             <SessionsPerDayChart data={perDay} />
           </div>
         </Box>

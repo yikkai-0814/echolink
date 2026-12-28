@@ -12,6 +12,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { api } from '../../services/apiClient';
 import { Panel, Segmented, boxClass, headingClass, tableClass } from '../../components/staffUi';
 import { markRefreshed } from '../../services/staffLive';
+import { SwapView } from '../../components/SwapView';
 import { SessionAccuracyChart, type SessionPoint } from './charts';
 import { Meter } from './Meter';
 import { dateTime, pct, seconds, sortWords, topSentences, type WordSort } from './progressFormat';
@@ -89,6 +90,7 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
         <Panel
+          fill
           title="First-try accuracy"
           description="Each bar is one session, oldest to newest"
           actions={
@@ -115,8 +117,9 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
         </dl>
       </div>
 
-      <div className="grid items-start gap-4 xl:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         <Panel
+          fill
           title="Words"
           description="Right on the first tap"
           actions={
@@ -134,7 +137,41 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
           {words.length === 0 ? (
             <Empty>No answers in this period yet.</Empty>
           ) : (
-            <>
+            <SwapView
+              showOther="Show as table, with hints and time"
+              showFirst="Show as bars"
+              minHeight="min-h-52"
+              other={
+                <table className="w-full min-w-[24rem] text-left text-xs tabular-nums">
+                  <thead className={`${tableClass.head} sticky top-0`}>
+                    <tr>
+                      {['Word', 'Right first try', 'Hints', 'Usual time', 'Last practised'].map((h) => (
+                        <th key={h} className="px-1.5 py-2 font-semibold">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {words.map((w) => (
+                      <tr key={w.cardId} className={tableClass.row}>
+                        <td className="px-1.5 py-2">
+                          {w.label} <span className="text-calm-muted">{w.unitName}</span>
+                        </td>
+                        <td className="px-1.5 py-2">
+                          {w.firstTryCorrect} of {w.answers}
+                        </td>
+                        <td className="px-1.5 py-2" title={`${w.strongHints} needed the strong hint (other cards fade, correct card glows)`}>
+                          {w.hinted}
+                        </td>
+                        <td className="px-1.5 py-2">{seconds(w.medianResponseMs)}</td>
+                        <td className="px-1.5 py-2">{dateTime(w.lastPractisedAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              }
+            >
               <ul className="flex flex-col gap-4">
                 {words.map((w) => (
                   <li key={w.cardId} className="flex items-center gap-3">
@@ -151,49 +188,31 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
               <p className="mt-4 text-xs text-calm-muted">
                 The dark line is {studentName}'s mastery level, {pct(threshold)}. Answers after a hint don't count. Level 1 answers are shown here, but never suggest a word for the board.
               </p>
-              <details className="mt-2">
-                <summary className="cursor-pointer py-1 text-xs text-calm-muted">Show as table, with hints and time</summary>
-                <div className="overflow-x-auto">
-                  <table className="mt-1 w-full min-w-[30rem] text-left text-xs tabular-nums">
-                    <thead className={tableClass.head}>
-                      <tr>
-                        {['Word', 'Right first try', 'Hints', 'Usual time', 'Last practised'].map((h) => (
-                          <th key={h} className="px-2 py-2 font-semibold">
-                            {h}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {words.map((w) => (
-                        <tr key={w.cardId} className={tableClass.row}>
-                          <td className="px-2 py-2">
-                            {w.label} <span className="text-calm-muted">{w.unitName}</span>
-                          </td>
-                          <td className="px-2 py-2">
-                            {w.firstTryCorrect} of {w.answers}
-                          </td>
-                          <td className="px-2 py-2" title={`${w.strongHints} needed the strong hint (other cards fade, correct card glows)`}>
-                            {w.hinted}
-                          </td>
-                          <td className="px-2 py-2">{seconds(w.medianResponseMs)}</td>
-                          <td className="px-2 py-2">{dateTime(w.lastPractisedAt)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </details>
-            </>
+            </SwapView>
           )}
         </Panel>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <Panel title="In Talk" description={`Sentences ${studentName} built and spoke most`}>
+          <Panel fill title="In Talk" description={`Sentences ${studentName} built and spoke most`}>
             {report.aac.sentences.length === 0 ? (
               <Empty>No sentences in this period yet.</Empty>
             ) : (
-              <>
+              <SwapView
+                showOther="Show every sentence"
+                showFirst="Show the most used"
+                minHeight="min-h-52"
+                other={
+                  <ul className="divide-y divide-track text-xs">
+                    {report.aac.sentences.map((x) => (
+                      <li key={x.id} className="flex flex-wrap items-baseline gap-x-3 py-2">
+                        <span className="w-full shrink-0 text-calm-muted tabular-nums sm:w-36">{dateTime(x.createdAt)}</span>
+                        <span className="min-w-0 flex-1">{x.text}</span>
+                        <span className="text-calm-muted">{x.words === 1 ? '1 word' : `${x.words} words`}</span>
+                      </li>
+                    ))}
+                  </ul>
+                }
+              >
                 <ul className="flex flex-col gap-3">
                   {topSentences(report.aac.sentences).map((x) => (
                     <li key={x.text} className="flex gap-3">
@@ -213,19 +232,7 @@ export function ProgressReport({ studentId, studentName }: { studentId: string; 
                     </li>
                   ))}
                 </ul>
-                <details className="mt-4">
-                  <summary className="cursor-pointer py-1 text-xs text-calm-muted">Show every sentence</summary>
-                  <ul className="mt-1 max-h-80 divide-y divide-track overflow-y-auto text-xs">
-                    {report.aac.sentences.map((x) => (
-                      <li key={x.id} className="flex flex-wrap items-baseline gap-x-3 py-2">
-                        <span className="w-full shrink-0 text-calm-muted tabular-nums sm:w-36">{dateTime(x.createdAt)}</span>
-                        <span className="min-w-0 flex-1">{x.text}</span>
-                        <span className="text-calm-muted">{x.words === 1 ? '1 word' : `${x.words} words`}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              </>
+              </SwapView>
             )}
           </Panel>
 
