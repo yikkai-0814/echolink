@@ -51,11 +51,6 @@ export async function saveUpload(file: Express.Multer.File, kind: MediaKind): Pr
   return getStorage().save(file.buffer, randomUUID(), ext, kind);
 }
 
-/** Saves the placeholder avatar the server generates itself (SVG from a fixed template). */
-export async function saveGeneratedSvg(svg: string): Promise<string> {
-  return getStorage().save(Buffer.from(svg, 'utf8'), randomUUID(), 'svg', 'generated-svg');
-}
-
 /** Deletes an uploaded file that is no longer used. Seeded /media files are never touched. */
 export async function removeUpload(url: string | null | undefined): Promise<void> {
   if (!url) return;

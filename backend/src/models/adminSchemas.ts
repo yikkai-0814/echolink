@@ -2,6 +2,7 @@
  * Request schemas for user management (Proposal Module 4, admin only).
  */
 import { z } from 'zod';
+import { ANIMALS } from '../services/avatarAnimals';
 
 const personName = z.string().trim().min(1).max(60);
 /** Staff passwords: at least 8 characters (bcrypt-hashed, never stored as text). */
@@ -22,6 +23,8 @@ export const updateTeacherSchema = z
 export const createStudentSchema = z.object({
   name: personName,
   teacherId: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(1).optional()),
+  /** The animal the admin chose; empty = chosen automatically. */
+  avatarAnimal: z.preprocess((v) => (v === '' ? undefined : v), z.enum(ANIMALS).optional()),
 });
 
 export const updateStudentSchema = z

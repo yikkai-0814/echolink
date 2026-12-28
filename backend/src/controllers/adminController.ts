@@ -18,7 +18,7 @@ export async function updateTeacher(req: IdReq, res: Response) {
   res.json(await adminService.updateTeacher(req.params.id, updateTeacherSchema.parse(req.body)));
 }
 
-/** POST /api/admin/students (multipart: name, teacherId?, photo?) */
+/** POST /api/admin/students (multipart: name, teacherId?, avatarAnimal?, photo?) */
 export async function createStudent(req: Request, res: Response) {
   res.status(201).json(await adminService.createStudent(createStudentSchema.parse(req.body ?? {}), req.file));
 }

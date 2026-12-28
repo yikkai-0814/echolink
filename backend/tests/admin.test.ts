@@ -1,10 +1,11 @@
 /**
  * User management (Proposal Module 4, admin only) through the API.
  */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { app, adminToken, bearer, staffToken } from './helpers';
-import { placeholderAvatarSvg } from '../src/services/adminService';
+import { HttpError } from '../src/middleware/errorHandler';
+import { setStorageForTests } from '../src/services/storage/mediaStorage';
 
 let admin: string;
 const email = 'new.teacher@echolink.test';
@@ -80,10 +81,11 @@ describe('students', () => {
     expect(mine.map((s: { id: string }) => s.id)).toEqual([studentId]);
   });
 
-  it('gives a child without a photo a generated picture, and the profile has default settings', async () => {
+  it('gives a child without a photo an animal, and the profile has default settings', async () => {
     const res = await asAdmin.post('/api/admin/students', { name: 'Ravi' });
     expect(res.status).toBe(201);
-    expect(res.body.avatarUrl).toMatch(/\.svg$/);
+    expect(res.body.avatarUrl).toBeNull();
+    expect(res.body.avatarAnimal).toBeTruthy();
     const child = (await request(app).post('/api/auth/child-login').send({ studentId: res.body.id })).body.token;
     const bundle = (await request(app).get('/api/me/bundle').set(bearer(child))).body;
     expect(bundle.settings).toMatchObject({ matchingChoices: 0, learnLevel: 1, numbersLevel: 1, showWord: 'after', boardGrid: '2x2', labelsOn: true, masteryThreshold: 0.8 });
@@ -112,10 +114,36 @@ describe('students', () => {
     expect((await request(app).get('/api/me/bundle').set(bearer(child))).status).toBe(401);
   });
 
-  it('builds placeholder pictures from one letter only (no markup from the name)', () => {
-    const svg = placeholderAvatarSvg('<script>alert(1)</script>');
-    expect(svg).not.toContain('<script');
-    expect(svg).toContain('>S</text>');
+  it('uses the animal the admin chose, also when another child has it; an unknown one is refused', async () => {
+    const res = await asAdmin.post('/api/admin/students', { name: 'Hana', avatarAnimal: 'cat' });
+    expect(res.body).toMatchObject({ avatarAnimal: 'cat', avatarUrl: null });
+    expect((await asAdmin.post('/api/admin/students', { name: 'Hana', avatarAnimal: 'dragon' })).status).toBe(400);
+  });
+
+  describe('when the picture storage does not work', () => {
+    beforeAll(() =>
+      setStorageForTests({
+        owns: () => false,
+        remove: async () => {},
+        save: async () => {
+          throw new HttpError(502, 'The file could not be stored. Please try again.');
+        },
+      }),
+    );
+    afterAll(() => setStorageForTests(null));
+
+    it('a student without a photo is still enrolled', async () => {
+      const res = await asAdmin.post('/api/admin/students', { name: 'Omar' });
+      expect(res.status).toBe(201);
+      expect(res.body).toMatchObject({ avatarUrl: null, photoSaved: true });
+    });
+
+    it('a student with a photo is enrolled with an animal, and the admin is told', async () => {
+      const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(32)]);
+      const res = await request(app).post('/api/admin/students').set(bearer(admin)).field('name', 'Zara').field('avatarAnimal', 'owl').attach('photo', jpg, 'z.jpg');
+      expect(res.status).toBe(201);
+      expect(res.body).toMatchObject({ avatarUrl: null, avatarAnimal: 'owl', photoSaved: false });
+    });
   });
 });
 

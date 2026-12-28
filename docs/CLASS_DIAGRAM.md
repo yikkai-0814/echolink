@@ -392,7 +392,6 @@ classDiagram
     <<service>>
     +sniffMedia(bytes, kind) String
     +saveUpload(file, kind) String
-    +saveGeneratedSvg(svg) String
     +removeUpload(url)
   }
   class MediaStorage {

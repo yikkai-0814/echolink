@@ -262,7 +262,7 @@ The UI has two looks for two very different user groups (`frontend/src/component
   session it shows the session's row of stars instead (`StarRow.tsx`). The adult-only
   hold-for-home and hold-to-log-out buttons need a 0.7 s press, shown by a filling ring (`HoldButton.tsx`).
 - A child without a photo gets an illustrated animal, stored with them (`User.avatarAnimal`: named in the seed data,
-  or the least-used animal at enrolment), so it never changes, not even after a database reset (`avatarChoice.ts`,
+  the admin's choice or the least-used animal at enrolment), so it never changes, not even after a database reset (`avatarChoice.ts`,
   `backend/src/services/avatarAnimals.ts`).
   The login tiles show no stars: the screen is public, and stars are a personal reward, not a score to compare.
 - Background scene (`MeadowScene.tsx`): a still meadow with sky, soft sun, three hills and a few plants, behind the picture

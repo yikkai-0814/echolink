@@ -177,7 +177,7 @@ Log in as the admin and open **Admin**.
 
 - **Teachers:** add a teacher (name, email, first password of at least 8 characters), reset a password, deactivate or
   reactivate. A deactivated teacher is logged out at once.
-- **Students:** enrol a student, with a photo for picture login if you have one (without one, the child gets an
+- **Students:** enrol a student. The picture is optional: choose an animal or add a photo (with neither, the child gets an
   illustrated animal). Assign or move a student to a teacher, and deactivate or reactivate them. A deactivated student
   disappears from the picture login screen and their tablet is logged out; their records are kept.
 - A new teacher sees only the students assigned to them; opening another teacher's student shows "not found".

@@ -1,11 +1,13 @@
-/** Students: enrol (with a picture-login photo), assign to a teacher, deactivate / reactivate. */
+/** Students: enrol (with an animal or a photo for the picture login), assign to a teacher, deactivate / reactivate. */
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiError } from '../../services/apiClient';
 import { Chip, CloseButton, Field, Notice, Panel, boxClass, buttonClass, inputClass, tableClass } from '../../components/staffUi';
 import { PhotoPicker } from '../content/PhotoPicker';
+import { childAnimal, hasPhoto, type Animal } from '../../components/avatarChoice';
 import { ChildAvatar } from '../../components/ChildAvatar';
 import type { StudentSummary } from '../profile/studentTypes';
+import { AnimalPicker } from './AnimalPicker';
 import type { Teacher } from './TeachersPanel';
 
 type Msg = { tone: 'ok' | 'error'; text: string } | null;
@@ -25,9 +27,18 @@ export function StudentsPanel({ students, teachers, onChanged, formOpen, onClose
   const [name, setName] = useState('');
   const [teacherId, setTeacherId] = useState(activeTeachers[0]?.id ?? '');
   const [photo, setPhoto] = useState<Blob | null>(null);
+  const [animal, setAnimal] = useState<Animal | null>(null);
+  /** Why the last enrolment failed, shown beside its button. */
+  const [failed, setFailed] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<Msg>(null);
+
+  const usedBy: Partial<Record<Animal, string[]>> = {};
+  for (const s of students) {
+    if (!s.active || hasPhoto(s.avatarUrl)) continue;
+    (usedBy[childAnimal(s.id, s.avatarAnimal)] ??= []).push(s.name);
+  }
 
   async function run(key: string, action: () => Promise<unknown>, success: string) {
     setBusy(key);
@@ -49,12 +60,25 @@ export function StudentsPanel({ students, teachers, onChanged, formOpen, onClose
     const form = new FormData();
     form.append('name', name.trim());
     form.append('teacherId', teacherId);
+    if (animal) form.append('avatarAnimal', animal);
     if (photo) form.append('photo', photo, 'photo.jpg');
-    const ok = await run('enrol', () => api.post('/admin/students', form), `${name.trim()} is enrolled and appears on the picture login screen.`);
-    if (ok) {
+    setBusy('enrol');
+    setFailed(null);
+    setNotice(null);
+    try {
+      const child = await api.post<{ photoSaved?: boolean }>('/admin/students', form);
+      await onChanged();
+      const photoNote = child.photoSaved === false ? ' The photo could not be saved, so an animal picture is used.' : '';
+      setNotice({ tone: 'ok', text: `${name.trim()} is enrolled and appears on the picture login screen.${photoNote}` });
       setName('');
       setPhoto(null);
+      setAnimal(null);
       setFormKey((k) => k + 1);
+      window.scrollTo({ top: 0 });
+    } catch (err) {
+      setFailed(errorText(err));
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -68,8 +92,6 @@ export function StudentsPanel({ students, teachers, onChanged, formOpen, onClose
             <div className="xl:order-1">
               <Panel title="Enrol a student" description="They appear on the picture login straight away." actions={<CloseButton onClick={onCloseForm} />}>
                 <form key={formKey} onSubmit={(e) => void enrol(e)} className="space-y-4">
-                  <PhotoPicker label="Photo for picture login (optional)" value={photo} onChange={setPhoto} round />
-                  <p className="text-xs text-calm-muted">Without a photo the child gets an animal picture. Photos need the parents' permission.</p>
                   <Field label="First name" hint="Shown under the picture on the login screen.">
                     <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} />
                   </Field>
@@ -83,6 +105,28 @@ export function StudentsPanel({ students, teachers, onChanged, formOpen, onClose
                       ))}
                     </select>
                   </Field>
+                  <fieldset className="space-y-3">
+                    <legend className="mb-2 text-sm font-semibold">Profile picture (optional)</legend>
+                    <AnimalPicker
+                      value={animal}
+                      usedBy={usedBy}
+                      onChange={(a) => {
+                        setAnimal(a);
+                        if (a) setPhoto(null);
+                      }}
+                    />
+                    <PhotoPicker
+                      label="Or use a photo"
+                      value={photo}
+                      onChange={(p) => {
+                        setPhoto(p);
+                        if (p) setAnimal(null);
+                      }}
+                      round
+                    />
+                    <p className="text-xs text-calm-muted">Photos need the parents' permission.</p>
+                  </fieldset>
+                  {failed && <Notice tone="error">{failed}</Notice>}
                   <button type="submit" className={`${buttonClass.primary} w-full`} disabled={busy === 'enrol'}>
                     {busy === 'enrol' ? 'Enrolling…' : 'Enrol student'}
                   </button>
