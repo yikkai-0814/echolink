@@ -9,6 +9,9 @@
  * just above the middle of the screen, and appear together once the list has arrived, so
  * nothing jumps.
  *
+ * Portrait: the children are one under the other (picture left, name right), like
+ * the choices on the home screen. Landscape: side by side.
+ *
  * Without a connection the page shows the children who have used this tablet
  * before (tabletChildren.ts), with "Offline mode" at the top, and they log in as usual. It keeps asking for the
  * server, and the full list comes back by itself.
@@ -16,7 +19,7 @@
  * No star counts here: this screen is public, and stars are a personal reward,
  * not something to compare (Proposal Module 7).
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ApiError, api } from '../../services/apiClient';
 import { CHECK_EVERY_MS, SLOW_MS, isConnectionProblem, pause, waitForServer } from '../../services/serverReady';
@@ -38,10 +41,10 @@ function AvatarTile({ avatar, onChoose }: { avatar: Avatar; onChoose: (a: Avatar
     <button
       type="button"
       {...tap}
-      className="ledge flex w-[clamp(7.5rem,min(40vw,36vh),15rem)] flex-col items-center gap-[clamp(0.25rem,2vh,1.125rem)] rounded-[2.25rem] bg-[#fffdf8] px-3 py-[clamp(0.75rem,4vh,2.125rem)] [--ledge:#d9cfbc]"
+      className="ledge flex w-[clamp(7.5rem,min(40vw,36vh),15rem)] flex-col items-center gap-[clamp(0.25rem,2vh,1.125rem)] rounded-[2.25rem] bg-[#fffdf8] px-3 py-[clamp(0.75rem,4vh,2.125rem)] [--ledge:#d9cfbc] portrait:h-(--row) portrait:w-full portrait:flex-row portrait:gap-[6vw] portrait:py-0 portrait:pl-[10%]"
     >
-      <ChildAvatar id={avatar.id} avatarUrl={avatar.avatarUrl} animal={avatar.avatarAnimal} className="size-[clamp(4.5rem,min(27vw,22vh),10.75rem)]" />
-      <span className="max-w-full truncate text-[clamp(1.375rem,4.4vmin,2.25rem)] leading-tight font-extrabold">{avatar.firstName}</span>
+      <ChildAvatar id={avatar.id} avatarUrl={avatar.avatarUrl} animal={avatar.avatarAnimal} className="size-[clamp(4.5rem,min(27vw,22vh),10.75rem)] portrait:size-[calc(var(--row)*0.78)]" />
+      <span className="max-w-full truncate text-[clamp(1.375rem,4.4vmin,2.25rem)] leading-tight font-extrabold portrait:min-w-0 portrait:text-[clamp(1.5rem,min(8vw,var(--row)*0.4),4rem)]">{avatar.firstName}</span>
     </button>
   );
 }
@@ -126,7 +129,12 @@ export function PictureLogin() {
       <h1 className={`${ready ? '' : 'invisible'} text-center text-[clamp(1.875rem,7vmin,3.5rem)] leading-tight font-extrabold`}>Who is here today?</h1>
       <p className={`${ready ? '' : 'invisible'} mt-2 text-[clamp(1.125rem,3.6vmin,1.75rem)] font-bold compact:mt-0`}>Tap your picture</p>
 
-      <main aria-busy={!ready} className="compact:mb-4 compact:px-24 mt-[clamp(1rem,5vh,2.75rem)] flex w-full max-w-6xl flex-wrap justify-center gap-[clamp(1rem,3vmin,1.625rem)]">
+      <main
+        aria-busy={!ready}
+        className="compact:mb-4 compact:px-24 mt-[clamp(1rem,5vh,2.75rem)] flex w-full max-w-6xl flex-wrap justify-center gap-[clamp(1rem,3vmin,1.625rem)] portrait:max-w-3xl portrait:flex-col portrait:flex-nowrap"
+        // Portrait: one card under the other. --row: a card's height, lower when there are many children.
+        style={{ '--row': `clamp(5.5rem, ${Math.round(52 / Math.max(avatars?.length ?? 1, 3))}vh, 14rem)` } as CSSProperties}
+      >
         {avatars?.map((a) => <AvatarTile key={a.id} avatar={a} onChoose={(x) => void choose(x)} />)}
       </main>
 
