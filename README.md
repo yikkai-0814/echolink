@@ -455,13 +455,13 @@ The full layout with every module is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE
 
 ## Team
 
-| Name | Matric no. | Role |
+| No. | Name | Matric no. |
 |---|---|---|
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
+| 1 | Wong Min Jian | 25100350 |
+| 2 | Goh Ming Chei | 24304529 |
+| 3 | Wang Juan | 24300544 |
+| 4 | Lee Yik Kai | 24304348 |
+| 5 | Chee Yu Jun | 24303590 |
 
 ## Course
 
