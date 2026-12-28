@@ -4,6 +4,8 @@ How EchoLink is built: the layers, the modules, the API and the mechanisms behin
 offline design in detail see [OFFLINE_AND_SYNC.md](OFFLINE_AND_SYNC.md); for adding a learning activity see
 [ADDING_AN_ACTIVITY.md](ADDING_AN_ACTIVITY.md).
 
+For UML class diagrams (domain model, backend, frontend) see [CLASS_DIAGRAM.md](CLASS_DIAGRAM.md).
+
 ## Contents
 
 - [Physical view](#physical-view)
@@ -241,7 +243,7 @@ The UI has two looks for two very different user groups (`frontend/src/component
 **Child screens: calm.** Nunito font, warm pastels, ≥ 64 px targets, no hover effects, no looping animation, no charts.
 
 - Every child screen has the same top bar: picture, name and star total (`ChildTopBar.tsx`). The adult-only
-  hold-for-home and hold-to-log-out buttons need a 1.2 s press, shown by a filling ring (`HoldButton.tsx`).
+  hold-for-home and hold-to-log-out buttons need a 0.7 s press, shown by a filling ring (`HoldButton.tsx`).
 - A child without a photo gets an illustrated animal, stored with them (`User.avatarAnimal`: named in the seed data,
   or the least-used animal at enrolment), so it never changes, not even after a database reset (`avatarChoice.ts`,
   `backend/src/services/avatarAnimals.ts`).
