@@ -24,7 +24,7 @@ const NEW_PICTURE: Record<string, string> = {
   'pear.png': 'pear',
   'grape.png': 'grape',
   'water.png': 'water',
-  'milk.png': 'milk',
+  'milk.png': 'milk-2', // a cow: the drop on the first one looked like water
   'banana.png': 'banana',
   'mango.png': 'mango',
   'watermelon.png': 'watermelon',

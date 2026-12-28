@@ -9,7 +9,7 @@ import { pictureUrl } from '../src/services/builtInPictures';
 import { app, bearer, childToken, teacherToken } from './helpers';
 
 const EXPECTED: Record<string, string> = {
-  apple: 'apple', orange: 'orange', pear: 'pear', grape: 'grape', water: 'water', milk: 'milk',
+  apple: 'apple', orange: 'orange', pear: 'pear', grape: 'grape', water: 'water', milk: 'milk-2',
   banana: 'banana', mango: 'mango', watermelon: 'watermelon', pineapple: 'pineapple', papaya: 'papaya', 'orange-juice': 'orange-juice', tea: 'tea', 'hot-chocolate': 'hot-chocolate', 'coconut-water': 'coconut-water', 'lime-juice': 'lime-juice-2', 'soy-milk': 'soy-milk',
   'core-i-want': 'want', 'core-help': 'help', 'core-toilet': 'toilet', 'core-more': 'more', 'core-stop': 'stop',
 };
