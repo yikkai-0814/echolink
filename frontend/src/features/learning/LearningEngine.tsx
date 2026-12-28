@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useProfile } from '../../app/ProfileProvider';
+import { useChildLayout } from '../../app/childLayout';
 import { audioService } from '../../services/audioService';
 import { preloadImages } from '../../services/imagePreloader';
 import { saveRecord, flushRecords } from '../../services/recordWriter';
@@ -100,6 +101,7 @@ function Session({ unit, activity }: { unit: UnitData | null; activity: Activity
   const indexRef = useRef(0);
   const [stars, setStars] = useState(0);
   const [answered, setAnswered] = useState(false);
+  const { layout, width, height } = useChildLayout();
   const answerTimer = useRef<number | undefined>(undefined);
   const starRowRef = useRef<HTMLDivElement>(null);
   /**
@@ -280,6 +282,8 @@ function Session({ unit, activity }: { unit: UnitData | null; activity: Activity
 
   const Activity = activity.Component;
   const last = index + 1 === questions.length;
+  // Pictures to count on a landscape tablet: speaker left, Next right (as on a landscape phone).
+  const beside = layout === 'wide' && width > height && Boolean(activity.needsHeight?.(questions));
   return (
     <div className="flex h-full flex-col">
       <header className="child-gutter safe-top grid h-28 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 stacked:h-20 compact:h-[4.5rem]">
@@ -290,19 +294,23 @@ function Session({ unit, activity }: { unit: UnitData | null; activity: Activity
 
       {/*
         Speaker, cards, Next: one under the other, or side by side on a landscape
-        phone. Next has its place from the start, so nothing moves when it appears.
+        phone and where the activity needs the height. Next has its place from the start, so nothing moves when it appears.
       */}
-      <div className="child-gutter child-bottom grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)_auto] justify-items-center gap-[clamp(0.5rem,2.4vh,1.25rem)] compact:grid-cols-[auto_minmax(0,1fr)_auto] compact:grid-rows-1 compact:items-center">
-        <SpeakerButton onTap={() => phase === 'running' && void playPrompt()} />
+      <div
+        className={`child-gutter child-bottom grid min-h-0 flex-1 justify-items-center gap-[clamp(0.5rem,2.4vh,1.25rem)] ${
+          beside ? 'grid-cols-[9.5rem_minmax(0,1fr)_9.5rem] grid-rows-1 items-center' : 'grid-rows-[auto_minmax(0,1fr)_auto]'
+        } compact:grid-cols-[auto_minmax(0,1fr)_auto] compact:grid-rows-1 compact:items-center`}
+      >
+        <SpeakerButton beside={beside} onTap={() => phase === 'running' && void playPrompt()} />
         {/* A size container: the activity sizes its cards from the space left here. */}
         <main aria-busy={phase === 'preparing'} className={`flex h-full min-h-0 w-full items-center justify-center [container-type:size] ${index === 0 && phase === 'running' ? 'animate-calm-appear' : ''}`}>
           {phase === 'running' && <Activity key={index} question={questions[index]} {...questionProps} />}
         </main>
-        <div className="flex h-20 items-center justify-center stacked:h-18 compact:w-40">
+        <div className={`flex h-20 items-center justify-center stacked:h-18 compact:w-40 ${beside ? 'w-full' : ''}`}>
           {answered && (
             <CalmButton
               onTap={next}
-              className="flex h-full animate-calm-appear items-center gap-4 rounded-full! bg-[#2f6b4a]! px-11! text-3xl! font-extrabold! whitespace-nowrap shadow-none! compact:h-16 compact:gap-2 compact:px-5! compact:text-xl!"
+              className={`flex h-full animate-calm-appear items-center rounded-full! bg-[#2f6b4a]! font-extrabold! whitespace-nowrap shadow-none! ${beside ? 'gap-3 px-5! text-2xl!' : 'gap-4 px-11! text-3xl!'} compact:h-16 compact:gap-2 compact:px-5! compact:text-xl!`}
             >
               {last ? 'All done' : 'Next'}
               {!last && <NextIcon className="h-6 w-8" />}
@@ -315,14 +323,14 @@ function Session({ unit, activity }: { unit: UnitData | null; activity: Activity
 }
 
 /** Says the question again. The question is never written: that would show the word. */
-function SpeakerButton({ onTap }: { onTap(): void }) {
+function SpeakerButton({ beside, onTap }: { beside: boolean; onTap(): void }) {
   const tap = useCalmTap(onTap);
   return (
     <button
       type="button"
       {...tap}
       aria-label="Listen again"
-      className="ledge grid h-[clamp(4.5rem,14vh,7.25rem)] w-[clamp(7.5rem,24vh,12.5rem)] place-items-center rounded-[3rem] bg-[#ffe7a8] [--ledge:#ebcb7a] compact:h-24 compact:w-24 compact:rounded-[2rem]"
+      className={`ledge grid h-[clamp(4.5rem,14vh,7.25rem)] ${beside ? 'w-[clamp(6rem,17vh,8.5rem)] justify-self-start' : 'w-[clamp(7.5rem,24vh,12.5rem)]'} place-items-center rounded-[3rem] bg-[#ffe7a8] [--ledge:#ebcb7a] compact:h-24 compact:w-24 compact:rounded-[2rem]`}
     >
       <SpeakerIcon className="size-[clamp(2.75rem,9.2vh,4.75rem)]" />
     </button>

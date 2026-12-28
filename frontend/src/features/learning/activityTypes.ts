@@ -83,6 +83,12 @@ export interface ActivityPlugin<Q = unknown> {
   /** Optional: said after the right answer, e.g. the word on the card. */
   answerFor?(question: Q, lang: Lang): Clip;
   Component: ComponentType<QuestionProps<Q>>;
+  /**
+   * Optional: this session needs the full height on a landscape screen. The
+   * speaker then stands left of the question and Next right of it, for the
+   * whole session, so nothing moves between questions.
+   */
+  needsHeight?(questions: Q[]): boolean;
   /** Session summary, 0..1 (first-try accuracy for picture matching). */
   score(results: QuestionResult[]): number;
 }

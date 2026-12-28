@@ -7,6 +7,7 @@ import { THINGS_TO_COUNT } from '../../../../components/pictures';
 import type { QuestionProps } from '../../activityTypes';
 import { firstTryAccuracy } from '../../scoring';
 import numbers from './index';
+import { bestRows, columns } from './arrange';
 import { Numbers, numberId } from './Numbers';
 import { numberSoundUrls, sayAnswer, sayFind, sayQuestion } from './numberSounds';
 import { planNumbers, resultOf, type NumberQuestion } from './planNumbers';
@@ -116,6 +117,23 @@ describe('Numbers pictures and sounds', () => {
     expect([ms(), ms({ op: '+', a: 1, b: 1 }), ms({ op: '-', a: 2, b: 1 })]).toEqual(['Ada berapa biji pear?', 'Ada berapa biji pear semuanya?', 'Tinggal berapa biji pear?']);
     expect(sayAnswer({ answer: 3, sum: { op: '+', a: 2, b: 1 } }, 'ms').text).toBe('Dua tambah satu jadi tiga');
     expect(sayAnswer({ answer: 3, sum: { op: '-', a: 5, b: 2 } }, 'ms').text).toBe('Lima tolak dua, tinggal tiga');
+  });
+});
+
+describe('pictures on a landscape screen', () => {
+  it('are placed in the number of rows that makes them biggest', () => {
+    expect(bestRows([5], 1180, 820, false)).toBe(2); // 3 above 2 on a tablet
+    expect(bestRows([5], 1366, 650, false)).toBe(1); // a low, wide window
+    expect(bestRows([3], 1180, 820, false)).toBe(1);
+    expect(bestRows([4, 1], 1180, 820, false)).toBe(2);
+  });
+  it('more than five always keep rows of five', () => {
+    for (const n of [6, 7, 8, 9, 10]) expect(columns(n, 2)).toBe(5);
+    expect(columns(5, 2)).toBe(3);
+    expect(columns(2, 2)).toBe(1);
+  });
+  it('only sessions with pictures ask for the full height', () => {
+    expect([1, 2, 3, 4, 5].map((level) => numbers.needsHeight!(sessions(level)[0]))).toEqual([false, true, true, true, true]);
   });
 });
 

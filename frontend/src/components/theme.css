@@ -138,6 +138,8 @@
   }
 }
 @custom-variant compact (@media (max-height: 33.74rem) and (min-width: 30rem) and (orientation: landscape));
+/* A tablet or big screen held upright (portrait phones are `stacked`). */
+@custom-variant upright (@media (min-width: 45rem) and (orientation: portrait));
 /* No room for the wide offline chip: any phone, or a narrow window. */
 @custom-variant tight {
   @media (max-width: 47.99rem), (max-height: 33.74rem) and (orientation: landscape) {

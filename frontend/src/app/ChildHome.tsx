@@ -14,7 +14,8 @@
  * meanwhile (sensory settings, units, board cards) apply without logging out.
  * A small line at the bottom left tells adults whether all records are uploaded.
  * Without a connection "Offline mode" shows under the greeting (OfflineNotice.tsx).
- * Portrait phones stack the choices; everything else shows them side by side.
+ * Portrait (phone or tablet): Learn, Numbers, Talk one under the other.
+ * Landscape: side by side.
  * With "Background pictures" on (sensory settings), the meadow of the picture
  * login is behind it all (MeadowScene.tsx); a strip at the bottom stays free,
  * so its plants can be seen.
@@ -36,7 +37,7 @@ import { HOME_TILES } from '../components/pictures';
 import { audioService } from '../services/audioService';
 
 /** Tile pictures: 4rem to 18rem, and always smaller when the tile is short (the word keeps its place). */
-const ART = 'min-h-0 object-contain stacked:max-h-full size-[clamp(4rem,min(24vw,34vh,100vh-28.5rem),18rem)] stacked:shrink-0 compact:size-[clamp(4rem,min(24vw,34vh),18rem)] stacked:size-[clamp(4rem,min(34vw,17vh),11rem)]';
+const ART = 'min-h-0 object-contain stacked:max-h-full size-[clamp(4rem,min(24vw,34vh,100vh-28.5rem),18rem)] stacked:shrink-0 compact:size-[clamp(4rem,min(24vw,34vh),18rem)] stacked:size-[clamp(4rem,min(34vw,17vh),11rem)] upright:max-h-full upright:shrink-0 upright:size-[clamp(4rem,min(30vw,19vh),20rem)]';
 
 /** Decorative: the tile's own words name the action. */
 function TilePicture({ src }: { src: string }) {
@@ -56,10 +57,10 @@ function BigChoice({ label, picture, tone, onTap }: ChoiceProps) {
     <button
       type="button"
       {...tap}
-      className={`flex h-full min-h-0 w-full flex-col items-center justify-center gap-[clamp(0.25rem,2.4vh,1.25rem)] overflow-hidden rounded-[2.25rem] border-[6px] border-white px-2 py-[clamp(0.25rem,1.5vh,0.75rem)] text-calm-ink ledge [--ledge:rgb(120_132_120/0.32)] stacked:flex-row stacked:gap-3 compact:gap-0 ${tone}`}
+      className={`flex h-full min-h-0 w-full flex-col items-center justify-center gap-[clamp(0.25rem,2.4vh,1.25rem)] overflow-hidden rounded-[2.25rem] border-[6px] border-white px-2 py-[clamp(0.25rem,1.5vh,0.75rem)] text-calm-ink ledge [--ledge:rgb(120_132_120/0.32)] stacked:flex-row stacked:gap-3 upright:flex-row upright:gap-[5vw] compact:gap-0 ${tone}`}
     >
       <TilePicture src={picture} />
-      <span className="shrink-0 text-[clamp(2rem,5.4vw,4rem)] leading-tight font-extrabold stacked:w-[42vw] stacked:text-left stacked:text-[clamp(1.25rem,min(9.2vw,5.2vh),3.5rem)] compact:text-[2.25rem]">
+      <span className="shrink-0 text-[clamp(2rem,5.4vw,4rem)] leading-tight font-extrabold stacked:w-[42vw] stacked:text-left stacked:text-[clamp(1.25rem,min(9.2vw,5.2vh),3.5rem)] upright:w-[40vw] upright:text-left upright:text-[clamp(3rem,8.5vw,6rem)] compact:text-[2.25rem]">
         {label}
       </span>
     </button>
@@ -108,7 +109,7 @@ export function ChildHome() {
       {scene && <MeadowScene />}
       <ChildTopBar greeting end={inTopBar && <><OfflineChip />{logOut}</>} />
       {!inTopBar && <div className="child-gutter flex shrink-0 pt-4 stacked:pt-2 empty:hidden"><OfflineBanner /></div>}
-      <main className="child-gutter mx-auto grid min-h-0 w-full max-w-[82rem] flex-1 grid-cols-3 grid-rows-[minmax(0,36rem)] content-center gap-7 pt-6 pb-[calc(var(--scene-h)+0.5rem)] stacked:grid-cols-1 stacked:grid-rows-3 stacked:gap-5 stacked:pt-4 compact:gap-4 compact:pt-1">
+      <main className="child-gutter mx-auto grid min-h-0 w-full max-w-[82rem] flex-1 grid-cols-3 grid-rows-[minmax(0,36rem)] content-center gap-7 pt-6 pb-[calc(var(--scene-h)+0.5rem)] stacked:grid-cols-1 stacked:grid-rows-3 stacked:gap-5 stacked:pt-4 upright:grid-cols-1 upright:grid-rows-[repeat(3,minmax(0,24rem))] compact:gap-4 compact:pt-1">
         <BigChoice
           label="Learn"
           picture={HOME_TILES.learn}

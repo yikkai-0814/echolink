@@ -24,6 +24,7 @@ const numbers: ActivityPlugin<NumberQuestion> = {
   promptFor: sayQuestion,
   answerFor: sayAnswer,
   Component: Numbers,
+  needsHeight: (questions) => questions.some((q) => q.thing), // pictures to count
   score: firstTryAccuracy,
 };
 

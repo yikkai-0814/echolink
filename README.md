@@ -27,12 +27,12 @@
   <img alt="SQLite 3 (development)" src="https://img.shields.io/badge/SQLite-3_(dev)-003B57?logo=sqlite&logoColor=white">
   <img alt="PostgreSQL 17 (production, Neon)" src="https://img.shields.io/badge/PostgreSQL-17_(Neon)-4169E1?logo=postgresql&logoColor=white">
   <img alt="Hosted on Render" src="https://img.shields.io/badge/hosted_on-Render-4351E8?logo=render&logoColor=white">
-  <img alt="Cloudinary (uploads)" src="https://img.shields.io/badge/uploads-Cloudinary-3452C5?logo=cloudinary&logoColor=white">
+  <img alt="Cloudinary (uploads)" src="https://img.shields.io/badge/uploads-Cloudinary-3455C5?logo=cloudinary&logoColor=white">
   <img alt="Zod 4" src="https://img.shields.io/badge/Zod-4-3E67B1?logo=zod&logoColor=white">
   <img alt="JWT (jsonwebtoken 9)" src="https://img.shields.io/badge/JWT-jsonwebtoken_9-D63AFF?logo=jsonwebtokens&logoColor=white">
   <img alt="Vitest 3" src="https://img.shields.io/badge/Vitest-3-6E9F18?logo=vitest&logoColor=white">
   <img alt="Supertest 7" src="https://img.shields.io/badge/Supertest-7-4B5563">
-  <img alt="452 tests passing" src="https://img.shields.io/badge/tests-452_passing-2E6B4A">
+  <img alt="455 tests passing" src="https://img.shields.io/badge/tests-455_passing-2E6B4A">
 </p>
 
 ## Contents
@@ -229,8 +229,8 @@ and staff pages 1280 px wide.
     <td valign="top"><img src="docs/screenshots/05-all-done.png" alt="All done, Adam! with the stars of this session over a calm meadow" width="100%"><br><b>All done</b><br><sub>A calm, clear end to every session.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/screenshots/16-numbers-count.png" alt="Numbers level 3: nine apples to count and the numbers 8, 9 and 10" width="100%"><br><b>Numbers: counting</b><br><sub>Tapping a picture counts it aloud.</sub></td>
-    <td valign="top"><img src="docs/screenshots/17-numbers-add.png" alt="Numbers level 4: four bananas plus one banana, with 4 + 1 = 5 after the right answer" width="100%"><br><b>Numbers: adding</b><br><sub>The sum shows after the right answer.</sub></td>
+    <td valign="top"><img src="docs/screenshots/16-numbers-count.png" alt="Numbers level 3: nine oranges to count and the numbers 8, 9 and 10" width="100%"><br><b>Numbers: counting</b><br><sub>Tapping a picture counts it aloud.</sub></td>
+    <td valign="top"><img src="docs/screenshots/17-numbers-add.png" alt="Numbers level 4: four apples plus one apple, with 4 + 1 = 5 after the right answer" width="100%"><br><b>Numbers: adding</b><br><sub>The sum shows after the right answer.</sub></td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/screenshots/06-talk-board.png" alt="Talk board with I want and water in the sentence strip, core words and the Food and Drinks folder" width="100%"><br><b>Talk board</b><br><sub>Core words, folders, and the sentence strip.</sub></td>
@@ -350,7 +350,7 @@ npm run dev            # development: API on http://localhost:4000, app on http:
 | `npm run preview` | the demo: builds the PWA, app on http://localhost:4173 with offline mode |
 | `npm run preview:https` | a real tablet on the same Wi-Fi: `https://<laptop-LAN-IP>:4443`, see [docs/TABLET_SETUP.md](docs/TABLET_SETUP.md) |
 | `npm run db:reset` | wipe and re-seed the database, e.g. to repeat the demo |
-| `npm test` | all 452 tests (backend + frontend) |
+| `npm test` | all 455 tests (backend + frontend) |
 | `npm run typecheck` | TypeScript in both workspaces |
 
 Only one EchoLink API can use port 4000: stop `npm run dev` before `npm run preview`. More commands and team notes:
@@ -457,7 +457,7 @@ The full layout with every module is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE
 | No. | Name | Matric no. |
 |---|---|---|
 | 1 | Wong Min Jian | 25100350 |
-| 2 | Goh Ming Chei | 24304529 |
+| 2 | Goh Ming Chei | 24304559 |
 | 3 | Wang Juan | 24300544 |
 | 4 | Lee Yik Kai | 24304348 |
 | 5 | Chee Yu Jun | 24303590 |

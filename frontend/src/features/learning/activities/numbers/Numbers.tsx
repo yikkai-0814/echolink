@@ -24,6 +24,7 @@ import { motionAllowed } from '../../../rewards/celebrate';
 import type { QuestionProps } from '../../activityTypes';
 import { AnswerCard, faceClass, toCentre } from '../../AnswerCard';
 import { useErrorlessPrompt } from '../../useErrorlessPrompt';
+import { SHARES, bestRows, columns, type Rows } from './arrange';
 import { sayNumber } from './numberSounds';
 import type { NumberQuestion, Sum } from './planNumbers';
 
@@ -35,10 +36,13 @@ const ROW = 5;
 
 export function Numbers(props: QuestionProps<NumberQuestion>) {
   const { answer, choices, thing, sum } = props.question;
-  const { layout } = useChildLayout();
+  const { layout, width: screenWidth, height: screenHeight } = useChildLayout();
   const stacked = layout === 'stacked';
-  // More than five pictures take two rows, except on a landscape phone.
-  const tall = stacked || (answer > ROW && layout !== 'compact');
+  // Landscape: as big as fits, in one or two rows. Portrait: more than five pictures take two rows.
+  const landscape = !stacked && screenWidth > screenHeight;
+  const groups = sum?.op === '+' ? [sum.a, sum.b] : [sum ? sum.a : answer];
+  const rows = landscape ? bestRows(groups, screenWidth, screenHeight, layout === 'compact') : undefined;
+  const tall = stacked || answer > ROW;
   const twoRowsOfDots = Math.max(...choices) > ROW;
 
   // "Let's try again" is followed by the question, unless the child has
@@ -49,18 +53,19 @@ export function Numbers(props: QuestionProps<NumberQuestion>) {
 
   const gap = layout === 'wide' ? '1.75rem' : '0.875rem';
   // The cards' share of the height: all of it, or what the pictures leave.
-  const room = thing ? (tall ? '38cqh' : '46cqh') : '100cqh';
-  const width = `min(${thing ? '13.75rem' : '17rem'}, calc((100cqw - 2 * ${gap}) / 3), calc((${room} - 1.75rem) / 0.8 / 1.1))`;
+  const room = !thing ? '100cqh' : rows ? `${SHARES[rows].cards}cqh` : tall ? '38cqh' : '46cqh';
+  const width = `min(${thing && !rows ? '13.75rem' : '17rem'}, calc((100cqw - 2 * ${gap}) / 3), calc((${room} - 1.75rem) / 0.8 / 1.1))`;
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-[4cqh]">
       {thing && (
         <Things
           thing={thing.src}
-          count={sum ? sum.a : answer}
+          groups={groups}
           sum={sum}
           stacked={stacked}
           tall={tall}
+          landscapeRows={rows}
           done={state.phase === 'correct'}
           onCount={(n) => {
             countedSinceHint.current = true;
@@ -119,12 +124,14 @@ export function Numbers(props: QuestionProps<NumberQuestion>) {
 
 interface ThingsProps {
   thing: string;
-  /** In the (first) group. */
-  count: number;
+  /** How many in each group: one group, or two to add. */
+  groups: number[];
   sum?: Sum;
   stacked: boolean;
   /** The pictures get the larger share of the height. */
   tall: boolean;
+  /** Landscape only (arrange.ts). */
+  landscapeRows?: Rows;
   /** Answered: no more counting. */
   done: boolean;
   onCount(n: number): void;
@@ -134,10 +141,11 @@ interface ThingsProps {
 const TAKE_AWAY_MS = 900;
 
 /** The pictures to count: one group, or two with + between them (one above the other on a portrait phone). */
-function Things({ thing, count, sum, stacked, tall, done, onCount }: ThingsProps) {
+function Things({ thing, groups, sum, stacked, tall, landscapeRows, done, onCount }: ThingsProps) {
   /** Picture index -> the number it got, in the order the child tapped. */
   const [counted, setCounted] = useState<Record<number, number>>({});
-  const adding = sum?.op === '+';
+  const count = groups[0];
+  const adding = groups.length > 1;
   const takenFrom = sum?.op === '-' ? count - sum.b : count;
   // First the child sees all of them, then some go. With motion off they are gone from the start.
   const [gone, setGone] = useState(!motionAllowed());
@@ -146,14 +154,16 @@ function Things({ thing, count, sum, stacked, tall, done, onCount }: ThingsProps
     return () => window.clearTimeout(timer);
   }, []);
 
-  const groups = adding ? [count, sum.b] : [count];
   const onTop = adding && stacked;
-  const rows = onTop || count > ROW ? (tall ? 2 : 1) : stacked && !adding && count > 3 ? 2 : 1;
-  const perRow = onTop ? 4 : adding ? count + sum.b : rows === 1 ? Math.max(count, 3) : count > ROW ? ROW : 3;
+  const rows = landscapeRows ?? (onTop || count > ROW ? (tall ? 2 : 1) : stacked && !adding && count > 3 ? 2 : 1);
+  const perRow = landscapeRows
+    ? Math.max(groups.reduce((all, n) => all + columns(n, landscapeRows), 0), adding ? 2 : 3)
+    : onTop ? 4 : adding ? count + groups[1] : rows === 1 ? Math.max(count, 3) : count > ROW ? ROW : 3;
   // What the boxes' edges and the + need besides the pictures.
   const across = adding && !onTop ? '9.5rem' : '2.5rem';
   const down = onTop ? '5rem' : '2rem';
-  const size = `min(9.25rem, calc((100cqw - ${across}) / ${perRow}), calc((${tall ? '52cqh' : '44cqh'} - ${down}) / ${rows}))`;
+  const share = landscapeRows ? `${SHARES[landscapeRows].pictures}cqh` : tall ? '52cqh' : '44cqh';
+  const size = `min(${landscapeRows ? '15rem' : '9.25rem'}, calc((100cqw - ${across}) / ${perRow}), calc((${share} - ${down}) / ${rows}))`;
 
   const countOne = (i: number) => {
     if (done || counted[i]) return;
@@ -173,7 +183,7 @@ function Things({ thing, count, sum, stacked, tall, done, onCount }: ThingsProps
           )}
           <div
             className={`flex flex-wrap justify-center rounded-[2rem] bg-[#efe9fa] px-5 ${onTop ? 'py-2' : 'py-4'}`}
-            style={{ maxWidth: `calc(${perRow} * ${size} + 2.5rem)` }}
+            style={{ maxWidth: `calc(${landscapeRows ? columns(inGroup, landscapeRows) : perRow} * ${size} + 2.55rem)` }}
           >
             {Array.from({ length: inGroup }, (_, k) => {
               const i = g === 0 ? k : count + k;
