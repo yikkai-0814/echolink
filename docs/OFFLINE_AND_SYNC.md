@@ -28,7 +28,7 @@ The server side is `backend/src/sync/` (phase b), which is idempotent: each reco
   sentence spoken                                   ▼
                                      fetch('/api/sync') fails (no network)
                                      → state stays 'queued', retry in 5 s, 10 s, 20 s … 60 s
-                                     → child home shows "Offline · 1 saved on this tablet"
+                                     → every child screen shows "Offline mode"
 
  Wi-Fi back on ── 'online' event ──► syncNow()
                                      POST /api/sync { records: [...] }  (Bearer = Adam's token)
@@ -80,6 +80,15 @@ The server side is `backend/src/sync/` (phase b), which is idempotent: each reco
 - The saved login stays after logging out. A child's login has no password anyway, and it only reaches that child's own
   data. Teacher and admin logins are never kept this way.
 - If nobody has used the tablet yet, the "Waking up" page tells the teacher that there is no internet.
+
+## What the screens show
+
+- Without a connection every child screen says **"Offline mode"** at the top (`OfflineNotice.tsx`): a wide banner on the
+  picture login and home (*"Everything is saved on this tablet. It will be sent when the internet is back."*), a small
+  chip on Learn, Numbers, Talk and "All done", and one word on a phone. It says *"Back online"* for 5 seconds
+  afterwards. The small line at the bottom left of home counts the records still waiting.
+- The browser only knows about Wi-Fi, not about the internet behind it. So a failed request also switches to offline
+  mode (`noteConnection()`), and the tablet is online again only when the server has answered.
 
 ## App updates
 

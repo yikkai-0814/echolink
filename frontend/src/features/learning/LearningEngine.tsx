@@ -24,6 +24,7 @@ import { saveRecord, flushRecords } from '../../services/recordWriter';
 import { uuid } from '../../services/uuid';
 import type { UnitData } from '../../services/childBundle';
 import { CalmButton } from '../../components/CalmButton';
+import { OfflineChip } from '../../components/OfflineNotice';
 import { HoldButton } from '../../components/HoldButton';
 import { HomeIcon, NextIcon, SpeakerIcon } from '../../components/icons';
 import { useCalmTap } from '../../components/useCalmTap';
@@ -284,6 +285,7 @@ function Session({ unit, activity }: { unit: UnitData | null; activity: Activity
       <header className="child-gutter safe-top grid h-28 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 stacked:h-20 compact:h-[4.5rem]">
         <div>{homeButton}</div>
         <StarRow total={questions.length} earned={stars} rowRef={starRowRef} />
+        <OfflineChip className="justify-self-end" />
       </header>
 
       {/*

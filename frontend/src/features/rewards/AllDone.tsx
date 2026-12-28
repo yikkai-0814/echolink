@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { MeadowScene } from '../../components/MeadowScene';
+import { OfflineChip } from '../../components/OfflineNotice';
 import { useCalmTap } from '../../components/useCalmTap';
 import { StarRow } from './StarRow';
 
@@ -34,6 +35,7 @@ export function AllDone({ name, meadow, stars, onHome, speak }: Props) {
   return (
     <div className="child-gutter child-bottom relative isolate flex h-full flex-col items-center gap-[clamp(0.75rem,2.5vh,1.5rem)] pt-[max(clamp(1rem,9vh,5rem),env(safe-area-inset-top))] text-calm-ink">
       {meadow && <MeadowScene garden />}
+      <OfflineChip className="absolute! top-[max(1rem,env(safe-area-inset-top))] right-4" />
       <StarRow total={stars} earned={stars} />
       <h1 className="max-w-full text-center text-[clamp(2.25rem,8vmin,3.5rem)] leading-tight font-extrabold [overflow-wrap:anywhere]">All done, {name}!</h1>
       <button

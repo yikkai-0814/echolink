@@ -6,9 +6,10 @@
  * (offlineStore.ts). When there is no connection, the last stored bundle of
  * the logged-in child is used, so Learn and Talk keep working.
  */
-import { api } from './apiClient';
+import { ApiError, api } from './apiClient';
 import { authStorage } from './authStorage';
 import { loadBundle, saveBundle } from './offlineStore';
+import { noteConnection } from './syncManager';
 import { rememberChild } from './tabletChildren';
 import { numberSoundUrls } from '../features/learning/activities/numbers/numberSounds';
 import { isConnectionProblem } from './serverReady';
@@ -104,6 +105,10 @@ export async function fetchChildBundle(onLate?: (b: ChildBundle) => void): Promi
     }
     return bundle;
   });
+  fresh.then(
+    () => noteConnection(true),
+    (err) => noteConnection(err instanceof ApiError), // an error answer is still a connection
+  );
   try {
     let timer: ReturnType<typeof setTimeout>;
     const slow = new Promise<null>((resolve) => (timer = setTimeout(resolve, STORED_AFTER_MS, null)));

@@ -24,6 +24,7 @@
  */
 import { authStorage } from './authStorage';
 import { db, saveChildToken, type StoredRecord } from './offlineStore';
+import { serverIsReady } from './serverReady';
 
 export const SYNC_BATCH = 100;
 export const PARK_AFTER_TRIES = 20;
@@ -117,6 +118,11 @@ async function syncRound(): Promise<RoundResult> {
     if (result === 'retry') round = 'retry';
   }
   await cleanUp();
+  // Nothing was sent, so nothing told us yet that the connection is back: ask.
+  if (!status.online) {
+    if (!(await serverIsReady())) return 'offline';
+    setStatus({ online: true });
+  }
   return round;
 }
 
@@ -244,8 +250,21 @@ function scheduleRetry(result: RoundResult) {
     return;
   }
   if (!started) return; // tests (and staff screens) don't run the background loop
-  retryTimer = setTimeout(() => void syncNow(), retryDelay);
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    void syncNow();
+  }, retryDelay);
   retryDelay = Math.min(retryDelay * 2, RETRY_MAX_MS);
+}
+
+/**
+ * Another request (login list, child's data) found out whether there is a
+ * connection. Wi-Fi without internet gives no browser event, so this is how
+ * the screens know. While offline, the sync loop keeps asking.
+ */
+export function noteConnection(online: boolean) {
+  if (online !== status.online) setStatus({ online });
+  if (!online && !running && !retryTimer) scheduleRetry('offline');
 }
 
 /** A child logged in on this tablet: remember their token for uploads, then upload. */
@@ -266,8 +285,7 @@ export function startSyncManager() {
 
   window.addEventListener('online', () => {
     retryDelay = RETRY_MIN_MS;
-    setStatus({ online: true });
-    void syncNow();
+    void syncNow(); // says "online" once the server has really answered
   });
   window.addEventListener('offline', () => setStatus({ online: false }));
   document.addEventListener('visibilitychange', () => {

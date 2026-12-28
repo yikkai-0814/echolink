@@ -13,6 +13,7 @@
  * Coming back here re-loads the child's bundle, so changes the teacher made
  * meanwhile (sensory settings, units, board cards) apply without logging out.
  * A small line at the bottom left tells adults whether all records are uploaded.
+ * Without a connection "Offline mode" shows under the greeting (OfflineNotice.tsx).
  * Portrait phones stack the choices; everything else shows them side by side.
  * With "Background pictures" on (sensory settings), the meadow of the picture
  * login is behind it all (MeadowScene.tsx); a strip at the bottom stays free,
@@ -27,6 +28,7 @@ import { useCalmTap } from '../components/useCalmTap';
 import { HoldButton } from '../components/HoldButton';
 import { LogoutIcon } from '../components/icons';
 import { ChildTopBar } from '../components/ChildTopBar';
+import { OfflineBanner, OfflineChip } from '../components/OfflineNotice';
 import { SyncStatusLine } from '../components/SyncStatusLine';
 import { MeadowScene } from '../components/MeadowScene';
 import { applyUpdateAtSafePoint } from '../services/pwa';
@@ -34,7 +36,7 @@ import { HOME_TILES } from '../components/pictures';
 import { audioService } from '../services/audioService';
 
 /** Tile pictures: as big as the tile allows, 4rem to 18rem. */
-const ART = 'size-[clamp(4rem,min(24vw,34vh,100vh-28.5rem),18rem)] shrink-0 compact:size-[clamp(4rem,min(24vw,34vh),18rem)] stacked:size-[clamp(4rem,min(34vw,17vh),11rem)]';
+const ART = 'object-contain stacked:max-h-full size-[clamp(4rem,min(24vw,34vh,100vh-28.5rem),18rem)] shrink-0 compact:size-[clamp(4rem,min(24vw,34vh),18rem)] stacked:size-[clamp(4rem,min(34vw,17vh),11rem)]';
 
 /** Decorative: the tile's own words name the action. */
 function TilePicture({ src }: { src: string }) {
@@ -104,7 +106,8 @@ export function ChildHome() {
     // --scene-h: the strip along the bottom kept for the meadow's plants and the adult controls.
     <div className="relative isolate flex h-full flex-col [--scene-h:clamp(5.5rem,13vh,8rem)] stacked:[--scene-h:max(10vh,4.5rem)] compact:[--scene-h:12vh]">
       {scene && <MeadowScene />}
-      <ChildTopBar greeting end={inTopBar && logOut} />
+      <ChildTopBar greeting end={inTopBar && <><OfflineChip />{logOut}</>} />
+      {!inTopBar && <div className="child-gutter flex shrink-0 pt-4 stacked:pt-2 empty:hidden"><OfflineBanner /></div>}
       <main className="child-gutter mx-auto grid min-h-0 w-full max-w-[82rem] flex-1 grid-cols-3 grid-rows-[minmax(0,36rem)] content-center gap-7 pt-6 pb-[calc(var(--scene-h)+0.5rem)] stacked:grid-cols-1 stacked:grid-rows-3 stacked:gap-5 stacked:pt-4 compact:gap-4 compact:pt-1">
         <BigChoice
           label="Learn"

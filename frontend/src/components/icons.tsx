@@ -24,6 +24,22 @@ export const HomeIcon = ({ className = 'h-8 w-8' }: IconProps) => (
   </svg>
 );
 
+/** A cloud with a line through it: no connection. */
+export const OfflineIcon = ({ className = 'h-8 w-8' }: IconProps) => (
+  <svg viewBox="0 0 36 36" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M10 28h16a6.5 6.5 0 0 0 1-13A9.5 9.5 0 0 0 9 14a7 7 0 0 0 1 14z" fill="#fff" />
+    <path d="M6 6l24 26" />
+  </svg>
+);
+
+/** A cloud with a tick: the connection is back. */
+export const OnlineIcon = ({ className = 'h-8 w-8' }: IconProps) => (
+  <svg viewBox="0 0 36 36" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M10 28h16a6.5 6.5 0 0 0 1-13A9.5 9.5 0 0 0 9 14a7 7 0 0 0 1 14z" fill="#fff" />
+    <path d="M13 20l4 4 6-7" />
+  </svg>
+);
+
 export const NextIcon = ({ className = 'h-6 w-6' }: IconProps) => (
   <svg viewBox="0 0 32 24" className={className} aria-hidden fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
     <path d="M3 12h26M20 3l9 9-9 9" />

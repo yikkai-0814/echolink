@@ -10,7 +10,7 @@
  * nothing jumps.
  *
  * Without a connection the page shows the children who have used this tablet
- * before (tabletChildren.ts), and they log in as usual. It keeps asking for the
+ * before (tabletChildren.ts), with "Offline mode" at the top, and they log in as usual. It keeps asking for the
  * server, and the full list comes back by itself.
  *
  * No star counts here: this screen is public, and stars are a personal reward,
@@ -20,12 +20,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ApiError, api } from '../../services/apiClient';
 import { CHECK_EVERY_MS, SLOW_MS, isConnectionProblem, pause, waitForServer } from '../../services/serverReady';
+import { noteConnection } from '../../services/syncManager';
 import { childrenOnTablet, keepOnly, type Avatar } from '../../services/tabletChildren';
 import { useCalmTap } from '../../components/useCalmTap';
 import { useAuth } from '../../app/AuthProvider';
 import { homeFor } from '../../app/RequireRole';
 import { ChildAvatar } from '../../components/ChildAvatar';
 import { LockIcon } from '../../components/icons';
+import { OfflineBanner } from '../../components/OfflineNotice';
 import { MeadowScene } from '../../components/MeadowScene';
 import { WakingUp } from '../../components/WakingUp';
 import { applyUpdateAtSafePoint } from '../../services/pwa';
@@ -54,12 +56,14 @@ export function PictureLogin() {
   const load = useCallback(async () => {
     try {
       const list = await api.get<Avatar[]>('/auth/avatars');
+      noteConnection(true);
       keepOnly(list.map((a) => a.id));
       setAvatars(list);
       setOffline(false);
       setWaking(false);
     } catch (err) {
       // An ApiError is an answer (the server is starting). Anything else: no connection.
+      noteConnection(err instanceof ApiError);
       const here = err instanceof ApiError ? [] : childrenOnTablet();
       if (here.length > 0) setAvatars(here);
       setOffline(here.length > 0);
@@ -116,6 +120,7 @@ export function PictureLogin() {
   return (
     <div className="child-gutter child-bottom relative isolate flex min-h-full flex-col items-center pt-[max(1rem,env(safe-area-inset-top))] text-calm-ink">
       <MeadowScene />
+      <OfflineBanner />
       {/* A little above the middle: 3 parts of the free space above, 5 below. On a short screen the space above gives way first. */}
       <div className="shrink-0 grow-[3] basis-[0px]" />
       <h1 className={`${ready ? '' : 'invisible'} text-center text-[clamp(1.875rem,7vmin,3.5rem)] leading-tight font-extrabold`}>Who is here today?</h1>
@@ -125,18 +130,13 @@ export function PictureLogin() {
         {avatars?.map((a) => <AvatarTile key={a.id} avatar={a} onChoose={(x) => void choose(x)} />)}
       </main>
 
-      {/* For adults, at the bottom. */}
-      <div className="flex w-full shrink-0 grow-[5] basis-[0px] flex-wrap items-end justify-end gap-x-6">
-        {offline && (
-          <p role="status" className="mt-8 mr-auto max-w-[34rem] rounded-[1.25rem] bg-[#fffdf8] px-5 py-3 text-base leading-snug font-bold">
-            <strong className="font-extrabold">For the teacher:</strong> no internet. These children have used this tablet before and can go on. Their work is saved here and sent later.
-          </p>
-        )}
+      {/* For adults, at the bottom right. */}
+      <div className="flex w-full shrink-0 grow-[5] basis-[0px] items-end justify-end">
         <Link
           to="/staff/login"
           data-adult-link
           aria-label="Staff: teacher and admin login"
-          className="mt-8 flex min-h-touch shrink-0 items-center gap-3 rounded-full border-2 border-[#d9cdbb] bg-white px-6 text-[1.375rem] font-extrabold"
+          className="mt-8 compact:mt-2 flex min-h-touch shrink-0 items-center gap-3 rounded-full border-2 border-[#d9cdbb] bg-white px-6 text-[1.375rem] font-extrabold"
         >
           <LockIcon />
           Staff

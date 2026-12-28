@@ -20,7 +20,7 @@ export function StarRow({ total, earned, rowRef }: Props) {
           <svg
             viewBox="0 0 32 32"
             aria-hidden
-            className={`size-[clamp(1.875rem,6.1vmin,3.125rem)] ${i < earned ? 'fill-[#f2bc45] stroke-[#a8761a]' : 'fill-white stroke-[#cdbfa9]'}`}
+            className={`size-[clamp(1.875rem,6.1vmin,3.125rem)] max-[22.5rem]:size-5 ${i < earned ? 'fill-[#f2bc45] stroke-[#a8761a]' : 'fill-white stroke-[#cdbfa9]'}`}
             strokeWidth="1.8"
             strokeLinejoin="round"
           >
