@@ -35,8 +35,8 @@ import { applyUpdateAtSafePoint } from '../services/pwa';
 import { HOME_TILES } from '../components/pictures';
 import { audioService } from '../services/audioService';
 
-/** Tile pictures: as big as the tile allows, 4rem to 18rem. */
-const ART = 'object-contain stacked:max-h-full size-[clamp(4rem,min(24vw,34vh,100vh-28.5rem),18rem)] shrink-0 compact:size-[clamp(4rem,min(24vw,34vh),18rem)] stacked:size-[clamp(4rem,min(34vw,17vh),11rem)]';
+/** Tile pictures: 4rem to 18rem, and always smaller when the tile is short (the word keeps its place). */
+const ART = 'min-h-0 object-contain stacked:max-h-full size-[clamp(4rem,min(24vw,34vh,100vh-28.5rem),18rem)] stacked:shrink-0 compact:size-[clamp(4rem,min(24vw,34vh),18rem)] stacked:size-[clamp(4rem,min(34vw,17vh),11rem)]';
 
 /** Decorative: the tile's own words name the action. */
 function TilePicture({ src }: { src: string }) {
@@ -56,10 +56,10 @@ function BigChoice({ label, picture, tone, onTap }: ChoiceProps) {
     <button
       type="button"
       {...tap}
-      className={`flex h-full min-h-0 w-full flex-col items-center justify-center gap-5 rounded-[2.25rem] border-[6px] border-white px-2 text-calm-ink ledge [--ledge:rgb(120_132_120/0.32)] stacked:flex-row stacked:gap-3 compact:gap-0 ${tone}`}
+      className={`flex h-full min-h-0 w-full flex-col items-center justify-center gap-[clamp(0.25rem,2.4vh,1.25rem)] overflow-hidden rounded-[2.25rem] border-[6px] border-white px-2 py-[clamp(0.25rem,1.5vh,0.75rem)] text-calm-ink ledge [--ledge:rgb(120_132_120/0.32)] stacked:flex-row stacked:gap-3 compact:gap-0 ${tone}`}
     >
       <TilePicture src={picture} />
-      <span className="text-[clamp(2rem,5.4vw,4rem)] leading-tight font-extrabold stacked:w-[42vw] stacked:text-left stacked:text-[clamp(1.75rem,9.2vw,3.5rem)] compact:text-[2.25rem]">
+      <span className="shrink-0 text-[clamp(2rem,5.4vw,4rem)] leading-tight font-extrabold stacked:w-[42vw] stacked:text-left stacked:text-[clamp(1.25rem,min(9.2vw,5.2vh),3.5rem)] compact:text-[2.25rem]">
         {label}
       </span>
     </button>

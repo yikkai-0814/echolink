@@ -70,14 +70,14 @@ export function OfflineChip({ className = '' }: { className?: string }) {
     <div
       role="status"
       aria-label={`${c.title}. ${c.detail}`}
-      className={`flex shrink-0 animate-calm-appear items-center gap-2.5 rounded-[1.25rem] border-[3px] py-1.5 pr-4 pl-3 text-calm-ink stacked:w-16 stacked:flex-col stacked:gap-0 stacked:border-2 stacked:px-0 stacked:py-1 compact:w-16 compact:flex-col compact:gap-0 compact:border-2 compact:px-0 compact:py-1 ${TONE[c.state]} ${className}`}
+      className={`flex shrink-0 animate-calm-appear items-center gap-2.5 rounded-[1.25rem] border-[3px] py-1.5 pr-4 pl-3 text-calm-ink tight:w-16 tight:flex-col tight:gap-0 tight:border-2 tight:px-0 tight:py-1 ${TONE[c.state]} ${className}`}
     >
-      <Icon state={c.state} className="size-8 shrink-0 stacked:size-6 compact:size-6" />
-      <span className="leading-tight whitespace-nowrap stacked:hidden compact:hidden">
+      <Icon state={c.state} className="size-8 shrink-0 tight:size-6" />
+      <span className="leading-tight whitespace-nowrap tight:hidden">
         <strong className="block text-lg leading-tight font-extrabold">{c.title}</strong>
         <span className="text-sm font-bold">{c.short}</span>
       </span>
-      <strong className="hidden text-sm leading-tight font-extrabold stacked:block compact:block">{c.word}</strong>
+      <strong className="hidden text-sm leading-tight font-extrabold tight:block">{c.word}</strong>
     </div>
   );
 }

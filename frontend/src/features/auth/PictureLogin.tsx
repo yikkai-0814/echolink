@@ -124,9 +124,9 @@ export function PictureLogin() {
       {/* A little above the middle: 3 parts of the free space above, 5 below. On a short screen the space above gives way first. */}
       <div className="shrink-0 grow-[3] basis-[0px]" />
       <h1 className={`${ready ? '' : 'invisible'} text-center text-[clamp(1.875rem,7vmin,3.5rem)] leading-tight font-extrabold`}>Who is here today?</h1>
-      <p className={`${ready ? '' : 'invisible'} mt-2 text-[clamp(1.125rem,3.6vmin,1.75rem)] font-bold`}>Tap your picture</p>
+      <p className={`${ready ? '' : 'invisible'} mt-2 text-[clamp(1.125rem,3.6vmin,1.75rem)] font-bold compact:mt-0`}>Tap your picture</p>
 
-      <main aria-busy={!ready} className="mt-[clamp(1rem,5vh,2.75rem)] flex w-full max-w-6xl flex-wrap justify-center gap-[clamp(1rem,3vmin,1.625rem)]">
+      <main aria-busy={!ready} className="compact:mb-4 compact:px-24 mt-[clamp(1rem,5vh,2.75rem)] flex w-full max-w-6xl flex-wrap justify-center gap-[clamp(1rem,3vmin,1.625rem)]">
         {avatars?.map((a) => <AvatarTile key={a.id} avatar={a} onChoose={(x) => void choose(x)} />)}
       </main>
 
@@ -136,7 +136,7 @@ export function PictureLogin() {
           to="/staff/login"
           data-adult-link
           aria-label="Staff: teacher and admin login"
-          className="mt-8 compact:mt-2 flex min-h-touch shrink-0 items-center gap-3 rounded-full border-2 border-[#d9cdbb] bg-white px-6 text-[1.375rem] font-extrabold"
+          className="mt-8 flex min-h-touch compact:absolute compact:right-4 compact:bottom-2 compact:gap-2 compact:px-4 compact:text-base shrink-0 items-center gap-3 rounded-full border-2 border-[#d9cdbb] bg-white px-6 text-[1.375rem] font-extrabold"
         >
           <LockIcon />
           Staff

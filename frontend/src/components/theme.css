@@ -131,8 +131,19 @@
  *   compact:  landscape phones and other short windows (e.g. 200% zoom)
  *   (neither) tablets, laptops, desktops, smartboards
  */
-@custom-variant stacked (@media (max-width: 29.99rem), (max-width: 44.99rem) and (orientation: portrait));
+/* With a comma the short form "(@media a, b)" keeps only `a`, so these two use the long form. */
+@custom-variant stacked {
+  @media (max-width: 29.99rem), (max-width: 44.99rem) and (orientation: portrait) {
+    @slot;
+  }
+}
 @custom-variant compact (@media (max-height: 33.74rem) and (min-width: 30rem) and (orientation: landscape));
+/* No room for the wide offline chip: any phone, or a narrow window. */
+@custom-variant tight {
+  @media (max-width: 47.99rem), (max-height: 33.74rem) and (orientation: landscape) {
+    @slot;
+  }
+}
 
 /*
  * Child screens: one side margin everywhere (top bar, home, Learn, Talk), so

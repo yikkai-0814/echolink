@@ -69,7 +69,7 @@ export function ChildTopBar({ start, center, end, title, greeting = false, avata
             <p className="truncate text-[1.3125rem] font-bold text-calm-muted stacked:hidden compact:hidden">What do you want to do?</p>
           </div>
         </div>
-        <div className="flex h-26 shrink-0 items-center gap-3 stacked:h-16">
+        <div className="flex h-26 shrink-0 items-center gap-3 stacked:h-16 compact:h-14">
           {starTotal !== undefined && (
             <TapToSay say={starTotal === 1 ? '1 star' : `${starTotal} stars`} label={starTotal === 1 ? 'Say 1 star' : `Say ${starTotal} stars`} className="flex min-h-touch items-center rounded-full">
               <StarTotal count={starTotal} />

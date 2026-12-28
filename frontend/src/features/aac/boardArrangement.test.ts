@@ -29,7 +29,8 @@ describe('screen-size layouts', () => {
 
   it('CSS uses exactly the same media queries as JavaScript', () => {
     const css = readFileSync(new URL('../../components/theme.css', import.meta.url), 'utf8');
-    expect(css).toContain(`@custom-variant stacked (@media ${STACKED_QUERY});`);
+    // The long form: with a comma, the short form keeps only the first part.
+    expect(css.replace(/\s+/g, ' ')).toContain(`@custom-variant stacked { @media ${STACKED_QUERY} { @slot; } }`);
     expect(css).toContain(`@custom-variant compact (@media ${COMPACT_QUERY});`);
   });
 });
