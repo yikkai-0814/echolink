@@ -78,7 +78,7 @@ Cikgu Aina (the teacher) teaches both.
 
 #### Child
 
-<img src="docs/screenshots/12-phone-talk.png" alt="The Talk board on a phone: core words, the Food and Drinks folder, water and milk" width="200" align="right">
+<img src="docs/screenshots/12-phone-talk.png" alt="The Talk board on a phone: core words, the Food and Drinks category, water and milk" width="200" align="right">
 
 1. **Log in:** tap your own picture on *Who is here today?*.
 2. **Learn:** tap **Learn**. Listen to *"Find the banana"* and tap the right picture. A right answer
@@ -87,7 +87,7 @@ Cikgu Aina (the teacher) teaches both.
 3. **Numbers:** tap **Numbers**. Five levels: know 1 to 5, count to 5, numbers 6 to 10, add with pictures, take away
    with pictures. Tapping a picture counts it aloud. The hints, stars and **Next** work as in Learn.
 4. **Talk:** tap **Talk**. Tap **I want**, then a picture (e.g. **water**): each word is spoken and added to the
-   sentence strip. Tap **Speak** to hear the whole sentence; **Clear** empties the strip. Folders hold the cards the
+   sentence strip. Tap **Speak** to hear the whole sentence; **Clear** empties the strip. Categories hold the cards the
    child has learned; the core words (*I want, Help, Toilet, More, Stop*) are always in the same place.
 5. **Adults only:** **Hold for home** and **Hold to log out** work only when held for 0.7 seconds (a ring fills
    and the label says *Keep holding…*). A short tap just shows a hint, so a child can't leave by accident.
@@ -111,7 +111,7 @@ Cikgu Aina (the teacher) teaches both.
    the box), type the name, pick the Talk category and unit, record the word and the question in your own voice with
    the microphone button (**Play** to check), then **Save card**.
 8. **Change or delete a card:** choose it in the **Content library** → **Edit card** or **Delete card** (your own cards; an admin can
-   change every card except the five core words). **Talk categories** adds a new tab for Talk, such as *Numbers*.
+   change every card except the five core words). **Talk categories** adds, renames or deletes the tabs in Talk (up to 8), such as *Numbers*.
 
 <br clear="right">
 
@@ -195,10 +195,11 @@ control** (no card reaches a board without a teacher's approval). It also keeps 
 - Numbers: know, count, add and take away with pictures, in five levels.
 - Errorless help: a wrong tap makes the card sway and the prompt repeat; a second one fades the others and makes the
   right card glow.
-- Talk: a fixed core row (*I want, Help, Toilet, More, Stop*), folders with only unlocked cards, and a sentence strip
+- Talk: a fixed core row (*I want, Help, Toilet, More, Stop*), up to eight categories with only unlocked cards, and a sentence strip
   that speaks the whole sentence from each card's recording.
 - English and Bahasa Melayu; a personal sensory profile (volume limit, animations, grid size, labels, background).
-- Works offline: every answer and sentence is saved on the tablet and uploaded when the connection returns.
+- Works offline: every answer and sentence is saved on the tablet and uploaded when the connection returns; a clear
+  *"Offline mode"* message shows on every child screen.
 
 **For teachers and admins (dashboard)**
 
@@ -206,13 +207,13 @@ control** (no card reaches a board without a teacher's approval). It also keeps 
 - A Learn level and a Numbers level for each child: the app suggests the next one, only the teacher changes it.
 - Students table with search and sorting; per-student progress (accuracy per word, hints, response time, AAC use).
 - Sensory settings, unit assignment and the child's board, per student.
-- Content library: new cards from a photo and the teacher's own recorded voice; new units.
-- Printable reports; admin user management (teachers, enrolment, deactivation).
+- Content library: add, edit and delete cards with a photo and the teacher's own recorded voice; new units; Talk categories.
+- Printable reports; admin user management (teachers, enrolment with an animal picture or a photo, deactivation).
 - Role-based access: each teacher sees only their own students.
 
 ## Screenshots
 
-Captured from the built app with sample data on 28 December 2026: child screens at tablet size (1180 × 820), one phone,
+Captured from the built app with sample data on 28 and 29 December 2026: child screens at tablet size (1180 × 820), one phone,
 and staff pages 1280 px wide.
 
 ### Child screens
@@ -235,12 +236,12 @@ and staff pages 1280 px wide.
     <td valign="top"><img src="docs/screenshots/17-numbers-add.png" alt="Numbers level 4: four apples plus one apple, with 4 + 1 = 5 after the right answer" width="100%"><br><b>Numbers: adding</b><br><sub>The sum shows after the right answer.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/screenshots/06-talk-board.png" alt="Talk board with I want and water in the sentence strip, core words and the Food and Drinks folder" width="100%"><br><b>Talk board</b><br><sub>Core words, folders, and the sentence strip.</sub></td>
-    <td valign="top" align="center"><img src="docs/screenshots/12-phone-talk.png" alt="The Talk board on a phone: Clear and Speak in the top bar, the strip, core words, folder tabs and the grid" width="56%"><br><b>Talk board on a phone</b><br><sub>Every screen rearranges to fit; all buttons stay at least 64 px.</sub></td>
+    <td valign="top"><img src="docs/screenshots/06-talk-board.png" alt="Talk board with I want and water in the sentence strip, core words and the Food and Drinks category" width="100%"><br><b>Talk board</b><br><sub>Core words, categories, and the sentence strip.</sub></td>
+    <td valign="top" align="center"><img src="docs/screenshots/12-phone-talk.png" alt="The Talk board on a phone: Clear and Speak in the top bar, the strip, core words, category tabs and the grid" width="56%"><br><b>Talk board on a phone</b><br><sub>Every screen rearranges to fit; all buttons stay at least 64 px.</sub></td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/screenshots/18-waking-up.png" alt="Waking up: the sun rises over a meadow with five flower buds" width="100%"><br><b>Waking up</b><br><sub>While the free server starts, the sun rises and five flowers open.</sub></td>
-    <td></td>
+    <td valign="top"><img src="docs/screenshots/19-talk-categories.png" alt="Talk board with two categories, Food and Drinks and Numbers, and the sentence I want two milk" width="100%"><br><b>Talk categories</b><br><sub>Teachers can add their own, here Numbers.</sub></td>
   </tr>
 </table>
 
@@ -259,7 +260,7 @@ and staff pages 1280 px wide.
     <td valign="top"><img src="docs/screenshots/15-new-card.png" alt="New card form: the photo upload area with Take photo and Choose from device, and the voice recording buttons" width="100%"><br><b>New card</b><br><sub>Tap, take or drag a photo; record your own voice.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/screenshots/10-content-library.png" alt="Content library with all cards and the unit filter" width="100%"><br><b>Content library</b><br><sub>Every card in one place, by unit.</sub></td>
+    <td valign="top"><img src="docs/screenshots/10-content-library.png" alt="Content library with all cards, the unit filter and the Talk categories button" width="100%"><br><b>Content library</b><br><sub>Every card in one place, by unit; choose one to edit or delete it.</sub></td>
     <td valign="top"><img src="docs/screenshots/11-admin.png" alt="Admin user management: students with their teachers" width="100%"><br><b>Admin</b><br><sub>Teacher accounts and student enrolment.</sub></td>
   </tr>
 </table>
@@ -274,7 +275,7 @@ has it.
 ```mermaid
 flowchart LR
   subgraph Tablet["Child tablet (PWA)"]
-    UI["Learn and Talk"] --> Q[("IndexedDB<br/>sync queue")]
+    UI["Learn, Numbers and Talk"] --> Q[("IndexedDB<br/>sync queue")]
     SW["Service worker<br/>app + media cache"]
   end
   subgraph Staff["Teacher / admin browser"]
@@ -285,14 +286,14 @@ flowchart LR
   end
   Q -- "POST /api/sync" --> MW
   UI -- "GET /api/me/bundle" --> MW
-  P -- "/api/students · /mastery · /content · /admin" --> MW
+  P -- "/api/students · /mastery · /levels · /content · /admin" --> MW
   S --> DB[("Prisma<br/>SQLite (dev) · PostgreSQL (prod)")]
 ```
 
 | Layer | What lives there |
 |---|---|
 | Presentation | child screens (calm mode) and the teacher/admin portal (dashboard mode), in `frontend/src/features/` |
-| Application | Receptive Learning Engine (activity plug-ins), Expressive AAC Engine, Mastery Bridge, progress, content, offline sync |
+| Application | Receptive Learning Engine (activity plug-ins: Picture Matching and Numbers), Expressive AAC Engine, Mastery Bridge, level suggestions, rewards, progress, content, offline sync |
 | Data | users and sensory profiles, learning content (cards, units, voice packs), progress and AAC records |
 
 More detail:
@@ -301,15 +302,25 @@ More detail:
   the two design modes, performance measurements
 - [docs/OFFLINE_AND_SYNC.md](docs/OFFLINE_AND_SYNC.md): offline storage and the sync queue, step by step
 - [docs/ADDING_AN_ACTIVITY.md](docs/ADDING_AN_ACTIVITY.md): adding a learning activity as a plug-in
+- [docs/CLASS_DIAGRAM.md](docs/CLASS_DIAGRAM.md): class diagrams of the app, the server and the data
+- [docs/TESTING.md](docs/TESTING.md): what each test file checks
 
 ## Quality attributes
 
-Where each quality attribute from the proposal is implemented, and the evidence. Paths are relative to the repository
-root; test files are described in [docs/TESTING.md](docs/TESTING.md).
+EchoLink is designed around **five quality attributes**. For each one the goal comes first, then where it is
+implemented and the evidence. Paths are relative to the repository root; test files are described in [docs/TESTING.md](docs/TESTING.md).
+
+| | Quality attribute | Goal | Main result |
+|---|---|---|---|
+| 1 | **Usability & low sensory load** | A child can use every screen alone, calmly and without failing | Every child target is at least 64 px, from a phone to a 4K smartboard |
+| 2 | **Performance** | A tap is answered in under 100 ms | Sound within 14 ms and screen within 29 ms over 77 taps (laptop browser, processor slowed four times) |
+| 3 | **Fault tolerance & availability** | Learning and talking go on without a connection, and no record is lost | Five sentences spoken offline all reached the server once |
+| 4 | **Security & privacy** | Each role reaches only its own data | A child account is refused (403) on every staff endpoint |
+| 5 | **Modifiability & extensibility** | New activities and content do not change the core | Numbers levels 3 to 5 were added without touching the engine |
 
 | Quality attribute | Mechanism | Where (code) | Evidence |
 |---|---|---|---|
-| **Usability & low sensory load** | Calm palette (WCAG AA measured), no red, ≥ 64 px targets, gentle motion that switches off with the profile or OS setting | `frontend/src/components/theme.css`, `CalmButton.tsx`, `CardTile.tsx` | Contrast ratios in the `theme.css` header |
+| **Usability & low sensory load** | Calm palette (WCAG AA measured), no red for wrong answers, ≥ 64 px targets, gentle motion that switches off with the profile or OS setting | `frontend/src/components/theme.css`, `CalmButton.tsx`, `CardTile.tsx` | Contrast ratios in the `theme.css` header |
 | | First tap acts at once; repeat taps within 300 ms ignored | `frontend/src/components/useCalmTap.ts` | `useCalmTap.test.ts` |
 | | Card positions never move (fixed core row, fixed slots, new cards appended) | `frontend/src/features/aac/boardLayout.ts`, `CommunicationBoard.tsx` | `aac.test.ts` |
 | | Errorless learning (sway + repeat, then fade + glow) | `frontend/src/features/learning/errorless.ts`, `useErrorlessPrompt.ts` | `errorless.test.ts` |
@@ -317,11 +328,12 @@ root; test files are described in [docs/TESTING.md](docs/TESTING.md).
 | | Adult-only actions need a 0.7 s hold, shown by a filling ring | `frontend/src/components/HoldButton.tsx`, `holdGesture.ts` | `holdGesture.test.ts` |
 | | Two design modes: calm child screens, dashboard for staff | `frontend/src/components/theme.css` (`.staff-theme`), `ChildTopBar.tsx`, `StaffLayout.tsx` | Contrast ratios in the `theme.css` header |
 | | Every screen from a 320 px phone to a 4K smartboard and at 200% zoom: one fixed board arrangement per size, all child targets ≥ 64 px, staff tables as cards on phones | `frontend/src/app/childLayout.ts`, `features/aac/boardArrangement.ts`, `components/StaffLayout.tsx` | `boardArrangement.test.ts`; audit of 18 screens × 20 sizes in Chrome and WebKit: no sideways scroll, nothing cut off, no layout shift ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#screen-sizes)) |
-| **Performance (latency)** | Pictures and recordings preloaded and decoded before a session or board; Web Audio playback, TTS only as fallback | `frontend/src/services/audioService.ts`, `imagePreloader.ts`, `features/learning/LearningEngine.tsx` | Timing log (`perfLog.ts`): tap→audio 0.4–9.4 ms, tap→screen 8–15 ms (target < 100 ms) |
+| **Performance (latency)** | Pictures and recordings preloaded and decoded before a session or board; Web Audio playback, TTS only as fallback | `frontend/src/services/audioService.ts`, `imagePreloader.ts`, `features/learning/LearningEngine.tsx` | Timing log (`perfLog.ts`), 77 taps in Learn and Talk: sound within 14 ms, screen within 29 ms (target < 100 ms), processor slowed four times, in a laptop browser |
 | | Records saved without blocking the tap; media served from the device cache | `frontend/src/services/recordWriter.ts`, service worker in `frontend/vite.config.ts` | Offline runs in Chrome (recordings played offline) |
 | | Staff pages and charts in separate lazy chunks, never run on the child screens | `frontend/src/app/router.tsx`, `frontend/vite.config.ts` | Build output |
 | **Fault tolerance & availability** | Every record saved to IndexedDB at once; ordered, idempotent, retrying upload; nothing dropped on failure | `frontend/src/services/offlineStore.ts`, `syncManager.ts`, `recordWriter.ts` | `syncQueue.test.ts` (12 tests) |
-| | App + media cached by a service worker; bundle stored per child | `frontend/vite.config.ts`, `frontend/src/services/pwa.ts`, `childBundle.ts` | [docs/OFFLINE_AND_SYNC.md](docs/OFFLINE_AND_SYNC.md); offline demo |
+| | App + media cached by a service worker; bundle stored per child | `frontend/vite.config.ts`, `frontend/src/services/pwa.ts`, `childBundle.ts` | [docs/OFFLINE_AND_SYNC.md](docs/OFFLINE_AND_SYNC.md); offline run on 29 December 2026: five sentences spoken offline, each on the server once after reconnecting |
+| | Safe updates: each version is saved whole, charts included, and applied only at a safe moment; a tablet with an old version repairs itself; a calm error page instead of a blank one | `frontend/vite.config.ts`, `frontend/public/sw-rescue.js`, `frontend/src/services/pwa.ts`, `frontend/src/app/ErrorPage.tsx`, `backend/src/app.ts` | `deployment.test.ts` (missing files answer 404) |
 | | Server: upsert by tablet id, out-of-order records retried, server-side scoring | `backend/src/sync/syncService.ts` | `sync.test.ts`, `mastery.test.ts` |
 | | Production: a deploy goes live only after `/api/health` (incl. the database) answers; migrations run on start; unsafe settings stop the start | `render.yaml`, `backend/src/routes/index.ts`, `backend/src/config.ts` | `deployment.test.ts`; [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | **Security & privacy** | RBAC chain on every route: `authenticate → requireRole → ownsStudent` | `backend/src/routes/index.ts`, `backend/src/middleware/` | `roleChecks.test.ts` (child token 403 on every staff endpoint) |
@@ -330,10 +342,10 @@ root; test files are described in [docs/TESTING.md](docs/TESTING.md).
 | | Uploads checked by their bytes; server-chosen file names (no stored XSS) | `backend/src/services/mediaStore.ts`, `middleware/upload.ts` | `content.test.ts` |
 | | A child token only grants the child's own data; route guards per role | `backend/src/routes/meRoutes.ts`, `frontend/src/app/RequireRole.tsx` | `roleChecks.test.ts` |
 | | Secrets only in Render's settings; production refuses the dev JWT secret; Cloudinary requests signed on the server; HTTPS | `backend/src/config.ts`, `backend/src/services/storage/cloudinaryStorage.ts`, `render.yaml` | `deployment.test.ts` |
-| **Modifiability & extensibility** | Activity plug-in interface: a new activity is a new folder | `frontend/src/features/learning/activityTypes.ts`, `activityRegistry.ts`, `activities/pictureMatching/` | [docs/ADDING_AN_ACTIVITY.md](docs/ADDING_AN_ACTIVITY.md), `pictureMatching.test.ts` |
-| | Cards, units, folders, voice packs and accounts are data | `backend/prisma/seed-data/*.json`, `backend/media/audio/<pack>/`, `backend/prisma/schema.prisma` | No card in code |
+| **Modifiability & extensibility** | Activity plug-in interface: a new activity is a new folder; Numbers is the second one | `frontend/src/features/learning/activityTypes.ts`, `activityRegistry.ts`, `activities/pictureMatching/`, `activities/numbers/` | [docs/ADDING_AN_ACTIVITY.md](docs/ADDING_AN_ACTIVITY.md), `pictureMatching.test.ts`; Numbers levels 3 to 5 added without changing the engine (commit b81658d) |
+| | Cards, units, Talk categories, voice packs and accounts are data | `backend/prisma/seed-data/*.json`, `backend/media/audio/<pack>/`, `backend/prisma/schema.prisma` | No card in code |
 | | Teachers add, edit and delete cards, and add units, Talk categories and recordings at runtime | `backend/src/services/contentService.ts`, `frontend/src/features/content/` | `content.test.ts` |
-| | Seams for change: one record writer, one API client, one schema for SQLite and PostgreSQL, one storage interface (disk or Cloudinary) | `frontend/src/services/recordWriter.ts`, `apiClient.ts`, `backend/scripts/postgres-schema.ts`, `backend/src/services/storage/` | Offline storage added without touching the Learning Engine; the same 187 API tests pass on SQLite and PostgreSQL |
+| | Seams for change: one record writer, one API client, one schema for SQLite and PostgreSQL, one storage interface (disk or Cloudinary) | `frontend/src/services/recordWriter.ts`, `apiClient.ts`, `backend/scripts/postgres-schema.ts`, `backend/src/services/storage/` | Offline storage added without touching the Learning Engine; the API tests can run on both databases (`npm run test:postgres -w backend`) |
 
 ## Getting started
 
@@ -449,7 +461,7 @@ The full layout with every module is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE
   both under the SIL Open Font License 1.1, self-hosted through Fontsource. The banner text is drawn from Nunito.
 - **Original artwork:** the meadow background, the app icon and the banner (with Echo the bird, no longer used in the
   app) were drawn for EchoLink.
-- **Audio:** the English placeholder recordings were generated with Windows text-to-speech.
+- **Audio:** the English and Bahasa Melayu recordings were generated with Windows text-to-speech.
 - **Badges:** [shields.io](https://shields.io) with icons from [Simple Icons](https://simpleicons.org).
 - **Libraries:** React, Vite, Tailwind CSS, Express, Prisma and the other open-source packages in `package.json`,
   each under its own licence.
