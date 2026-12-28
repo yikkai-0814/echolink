@@ -4,7 +4,8 @@
  * Runs ONE session of any activity plug-in:
  *   1. plan    activity.buildQuestions(...)        (5 questions by default)
  *   2. preload every image + sound of the session  (Performance: no loading
- *              once the child starts tapping)
+ *              once the child starts tapping). Home, stars and speaker are
+ *              already in place; the first question fades in between them
  *   3. run     show activity.Component for each question, play its prompt,
  *              save every answer immediately (recordWriter), then wait for
  *              the child to tap Next
@@ -244,14 +245,6 @@ function Session({ unit, activity }: { unit: UnitData | null; activity: Activity
 
   if (phase === 'done') return <AllDone name={bundle.student.name} meadow={bundle.settings.backgroundPictures !== false} stars={stars} onHome={goHome} speak={speakAllDone} />;
 
-  if (phase === 'preparing') {
-    return (
-      <Screen top={<ChildTopBar start={homeButton} />}>
-        <p className="text-3xl font-bold text-calm-muted">Getting ready…</p>
-      </Screen>
-    );
-  }
-
   if (phase === 'ready') {
     return (
       <Screen top={<ChildTopBar start={homeButton} />}>
@@ -283,10 +276,10 @@ function Session({ unit, activity }: { unit: UnitData | null; activity: Activity
         phone. Next has its place from the start, so nothing moves when it appears.
       */}
       <div className="child-gutter child-bottom grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)_auto] justify-items-center gap-[clamp(0.5rem,2.4vh,1.25rem)] compact:grid-cols-[auto_minmax(0,1fr)_auto] compact:grid-rows-1 compact:items-center">
-        <SpeakerButton onTap={() => void playPrompt()} />
+        <SpeakerButton onTap={() => phase === 'running' && void playPrompt()} />
         {/* A size container: the activity sizes its cards from the space left here. */}
-        <main className="flex h-full min-h-0 w-full items-center justify-center [container-type:size]">
-          <Activity key={index} question={questions[index]} {...questionProps} />
+        <main aria-busy={phase === 'preparing'} className={`flex h-full min-h-0 w-full items-center justify-center [container-type:size] ${index === 0 && phase === 'running' ? 'animate-calm-appear' : ''}`}>
+          {phase === 'running' && <Activity key={index} question={questions[index]} {...questionProps} />}
         </main>
         <div className="flex h-20 items-center justify-center stacked:h-18 compact:w-40">
           {answered && (

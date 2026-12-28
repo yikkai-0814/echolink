@@ -7,14 +7,18 @@
  *
  * Offline: fetchChildBundle() falls back to the copy stored on the tablet,
  * and a failed refresh keeps the bundle already on screen. With no copy yet,
- * the "Waking up" screen waits for the server.
+ * the "Waking up" screen waits for the server. A short load shows only the
+ * meadow of the login and home screens, without any words, so it looks like
+ * one page turning into the next.
  */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Outlet } from 'react-router-dom';
-import { STORED_AFTER_MS, bundleMediaUrls, fetchChildBundle, type ChildBundle } from '../services/childBundle';
+import { bundleMediaUrls, fetchChildBundle, type ChildBundle } from '../services/childBundle';
 import { audioService } from '../services/audioService';
 import { warmMediaCache } from '../services/pwa';
-import { isConnectionProblem } from '../services/serverReady';
+import { SLOW_MS, isConnectionProblem } from '../services/serverReady';
+import { MeadowScene } from '../components/MeadowScene';
+import { useAuth } from './AuthProvider';
 import { WakingUp } from '../components/WakingUp';
 
 interface ProfileContextValue {
@@ -29,6 +33,7 @@ export function ProfileProvider({ children }: { children?: ReactNode }) {
   const [bundle, setBundle] = useState<ChildBundle | null>(null);
   const [failed, setFailed] = useState(false);
   const [waking, setWaking] = useState(false);
+  const { logout } = useAuth();
 
   const refresh = useCallback(async () => {
     try {
@@ -43,13 +48,18 @@ export function ProfileProvider({ children }: { children?: ReactNode }) {
   useEffect(() => {
     if (bundle) return;
     // Later than the stored copy opens, so a child who has one never sees "Waking up".
-    const t = window.setTimeout(() => setWaking(true), STORED_AFTER_MS + 500);
+    const t = window.setTimeout(() => setWaking(true), SLOW_MS);
     return () => window.clearTimeout(t);
   }, [bundle]);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  // The server knows this child no longer (e.g. made inactive): back to the pictures.
+  useEffect(() => {
+    if (failed && !bundle) logout();
+  }, [failed, bundle, logout]);
 
   // Apply the sensory settings whenever they change.
   useEffect(() => {
@@ -70,10 +80,9 @@ export function ProfileProvider({ children }: { children?: ReactNode }) {
 
   if (!bundle && waking && !failed) return <WakingUp onReady={() => void refresh()} />;
   if (!bundle) {
-    // Calm, fixed-size placeholder while loading: no spinner.
     return (
-      <div className="flex min-h-full items-center justify-center">
-        <p className="text-xl text-calm-muted">{failed ? 'Please ask your teacher for help.' : 'Getting ready…'}</p>
+      <div aria-busy className="relative isolate min-h-full">
+        <MeadowScene />
       </div>
     );
   }

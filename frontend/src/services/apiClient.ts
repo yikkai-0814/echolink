@@ -35,6 +35,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   const res = await fetch(`/api${path}`, { method, headers, body: payload });
   const data = res.status === 204 ? null : await res.json().catch(() => undefined);
 
+  // Our API always answers with JSON. Anything else is the host's own page (the
+  // server is starting, or it blocks us for a while): try again, not an answer.
+  if (data === undefined) throw new ApiError(502, 'The server is not ready yet');
+
   if (!res.ok) {
     if (res.status === 401 && auth) {
       authStorage.clear();
@@ -42,8 +46,6 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     }
     throw new ApiError(res.status, data?.error ?? `Request failed (${res.status})`);
   }
-  // "OK" without JSON is not from our API (e.g. the host's page while the server starts).
-  if (data === undefined) throw new ApiError(502, 'The server is not ready yet');
   return data as T;
 }
 

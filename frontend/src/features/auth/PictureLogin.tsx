@@ -4,7 +4,8 @@
  * password. Staff use the small button in the corner.
  *
  * While the server starts, the "Waking up" screen shows instead of an error,
- * and this page comes back by itself. The title and the pictures sit together in
+ * and this page comes back by itself. The same for any other trouble with the
+ * server: a child never meets an error here. The title and the pictures sit together in
  * just above the middle of the screen, and appear together once the list has arrived, so
  * nothing jumps.
  *
@@ -50,15 +51,13 @@ export function PictureLogin() {
   const navigate = useNavigate();
   const [avatars, setAvatars] = useState<Avatar[] | null>(null);
   const [waking, setWaking] = useState(false);
-  const [problem, setProblem] = useState(false);
 
   const load = useCallback(async () => {
     try {
       setAvatars(await api.get<Avatar[]>('/auth/avatars'));
       setWaking(false);
-    } catch (err) {
-      if (isConnectionProblem(err)) setWaking(true);
-      else setProblem(true);
+    } catch {
+      setWaking(true);
     }
   }, []);
 
@@ -69,10 +68,10 @@ export function PictureLogin() {
 
   // No answer yet: the server is probably starting.
   useEffect(() => {
-    if (avatars || problem) return;
+    if (avatars) return;
     const t = window.setTimeout(() => setWaking(true), SLOW_MS);
     return () => window.clearTimeout(t);
-  }, [avatars, problem]);
+  }, [avatars]);
 
   // Already logged in (e.g. tablet reopened): go straight to the right home.
   if (user) return <Navigate to={homeFor(user.role)} replace />;
@@ -85,13 +84,13 @@ export function PictureLogin() {
       navigate('/child');
     } catch (err) {
       if (isConnectionProblem(err)) setWaking(true);
-      else setProblem(true);
+      else void load(); // e.g. this child was just made inactive: show who is here now
     } finally {
       window.clearTimeout(slow);
     }
   };
 
-  const ready = Boolean(avatars) || problem;
+  const ready = Boolean(avatars);
 
   return (
     <div className="child-gutter child-bottom relative isolate flex min-h-full flex-col items-center pt-[max(1rem,env(safe-area-inset-top))] text-calm-ink">
@@ -103,7 +102,6 @@ export function PictureLogin() {
 
       <main aria-busy={!ready} className="mt-[clamp(1rem,5vh,2.75rem)] flex w-full max-w-6xl flex-wrap justify-center gap-[clamp(1rem,3vmin,1.625rem)]">
         {avatars?.map((a) => <AvatarTile key={a.id} avatar={a} onChoose={(x) => void choose(x)} />)}
-        {problem && <p className="rounded-tile bg-[#fffdf8] px-6 py-4 text-xl font-bold">Please ask your teacher for help.</p>}
       </main>
 
       {/* For adults, at the bottom. */}

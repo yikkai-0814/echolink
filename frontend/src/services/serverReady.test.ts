@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from './apiClient';
-import { CHECK_EVERY_MS, isConnectionProblem, serverIsReady, waitForServer } from './serverReady';
+import { ApiError, api } from './apiClient';
+import { CHECK_EVERY_MS, CHECK_LATER_MS, QUICK_CHECKS, isConnectionProblem, serverIsReady, waitForServer } from './serverReady';
 
 const answer = (body: string, status = 200) => new Response(body, { status });
 const fetchMock = vi.fn();
@@ -33,6 +33,17 @@ describe('waking the server', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
+  it('asks less often after a minute, so a host that blocks us is left alone', async () => {
+    fetchMock.mockImplementation(async () => answer('Too Many Requests', 429));
+    const stop = new AbortController();
+    void waitForServer(stop.signal);
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS * (QUICK_CHECKS - 1) + 10);
+    expect(fetchMock).toHaveBeenCalledTimes(QUICK_CHECKS);
+    await vi.advanceTimersByTimeAsync(CHECK_LATER_MS * 4);
+    expect(fetchMock).toHaveBeenCalledTimes(QUICK_CHECKS + 4);
+    stop.abort();
+  });
+
   it('stops asking when the page is left', async () => {
     fetchMock.mockRejectedValue(new TypeError('no connection'));
     const stop = new AbortController();
@@ -42,6 +53,16 @@ describe('waking the server', () => {
     expect(await ready).toBe(false);
     await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS * 5);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the host\'s own page as "try again", whatever its status', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem() {}, removeItem() {} });
+    for (const [body, status] of [['Too Many Requests', 429], ['<html>Just a moment...</html>', 403], ['<html>Starting</html>', 200]] as const) {
+      fetchMock.mockResolvedValueOnce(answer(body, status));
+      expect(isConnectionProblem(await api.get('/auth/avatars').catch((e: unknown) => e)), body).toBe(true);
+    }
+    fetchMock.mockResolvedValueOnce(answer('{"error":"Not found"}', 404));
+    expect(isConnectionProblem(await api.get('/me/bundle').catch((e: unknown) => e))).toBe(false);
   });
 
   it('knows a sleeping server from a real answer', () => {

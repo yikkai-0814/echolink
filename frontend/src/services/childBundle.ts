@@ -81,7 +81,7 @@ export interface ChildBundle {
 }
 
 /** Wait this long for the server before using the copy stored on the tablet. */
-export const STORED_AFTER_MS = 4000;
+export const STORED_AFTER_MS = 1500;
 
 /**
  * The child's bundle from the server, or the copy stored on the tablet:

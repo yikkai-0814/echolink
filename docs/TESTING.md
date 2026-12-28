@@ -82,7 +82,8 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
 - **`features/learning/activities/numbers/numbers.test.tsx`**: Numbers levels 1 to 5: every number or a different sum each time, guessing by
   place or size stays below 80%, the right question and sum in English and Malay, dots after one wrong tap, glow after two, counting aloud, Malay words, and that every
   picture and recording exists.
-- **`services/serverReady.test.ts`**: what counts as "the server is waking up", and waiting until it is ready.
+- **`services/serverReady.test.ts`**: what counts as "the server is waking up" (also a host that blocks us), waiting until it is
+  ready, and asking less often after a minute.
 - **`components/wakingSteps.test.ts`**: the waiting page: when each flower opens, how high the sun is, when "Try again" shows.
 - **`features/learning/activities/pictureMatching/pictureMatching.test.ts`**: question planning (levels 1 and 2,
   automatic or 2/3/4 pictures, no repeats in a row, scripted plan; at level 1, always tapping the fruit, or the same
