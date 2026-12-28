@@ -25,7 +25,7 @@ describe('press-and-hold (Home / Log out buttons)', () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
-  it('holding for 1.2 s fires exactly once, and letting go afterwards is not "too early"', () => {
+  it('holding long enough fires exactly once, and letting go afterwards is not "too early"', () => {
     const onComplete = vi.fn();
     const hold = createHold(HOLD_MS, onComplete);
     hold.start(0);

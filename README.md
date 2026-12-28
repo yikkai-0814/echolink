@@ -84,7 +84,7 @@ Cikgu Aina (the teacher) teaches both.
 3. **Talk:** tap **Talk**. Tap **I want**, then a picture (e.g. **water**): each word is spoken and added to the
    sentence strip. Tap **Speak** to hear the whole sentence; **Clear** empties the strip. Folders hold the cards the
    child has learned; the core words (*I want, Help, Toilet, More, Stop*) are always in the same place.
-4. **Adults only:** **Hold for home** and **Hold to log out** work only when held for about a second (a ring fills
+4. **Adults only:** **Hold for home** and **Hold to log out** work only when held for a moment (0.7 seconds) (a ring fills
    and the label says *Keep holding…*). A short tap just shows a hint, so a child can't leave by accident.
 
 <br clear="right">

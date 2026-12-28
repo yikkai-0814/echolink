@@ -1,6 +1,6 @@
 /**
  * An "adult" button on child screens (Home, Log out). A tap does nothing:
- * it only fires after being HELD for `holdMs` (1.2 s), so a child tapping
+ * it only fires after being HELD for `holdMs` (0.7 s), so a child tapping
  * around cannot leave a session or log out by accident.
  *
  * So adults can see how to use it:

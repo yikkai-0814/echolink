@@ -6,8 +6,8 @@
  * happens, and HoldButton shows a hint that the button must be held.
  */
 
-/** How long an adult must hold a HoldButton. */
-export const HOLD_MS = 1200;
+/** How long an adult must hold a HoldButton: short, but clearly longer than a child's tap. */
+export const HOLD_MS = 700;
 
 /** Sliding the finger this far away from where it started cancels the hold. */
 export const SLIDE_OFF_PX = 40;
