@@ -1,6 +1,6 @@
 /**
  * The "All done" screen: a clear, calm end to every session.
- * The stars earned in this session, "All done, Adam!" in the meadow, and one
+ * In the middle of the screen: the stars earned in this session, "All done, Adam!" and one
  * way forward: Home. "All done!" is spoken once from the voice pack. The
  * child's star total is on the home screen they go to next.
  */
@@ -33,7 +33,7 @@ export function AllDone({ name, meadow, stars, onHome, speak }: Props) {
   }, [speak]);
 
   return (
-    <div className="child-gutter child-bottom relative isolate flex h-full flex-col items-center gap-[clamp(0.75rem,2.5vh,1.5rem)] pt-[max(clamp(1rem,9vh,5rem),env(safe-area-inset-top))] text-calm-ink">
+    <div className="child-gutter child-bottom relative isolate flex h-full flex-col items-center justify-center gap-[clamp(0.75rem,2.5vh,1.5rem)] pt-[max(1rem,env(safe-area-inset-top))] text-calm-ink">
       {meadow && <MeadowScene garden />}
       <OfflineChip className="absolute! top-[max(1rem,env(safe-area-inset-top))] right-4" />
       <StarRow total={stars} earned={stars} />
