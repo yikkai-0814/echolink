@@ -3,7 +3,8 @@
  *   - the shared card library, shown as cards; choosing one opens its details,
  *     where recordings can be played, added or replaced
  *   - new card from a photo + the teacher's own recordings (MediaRecorder)
- *   - new vocabulary unit
+ *     and, for its maker or an admin, the card can be edited or deleted
+ *   - new vocabulary unit, and the categories in Talk
  * The details and the forms share the place beside the cards (above them on a
  * narrow screen).
  *
@@ -15,11 +16,12 @@ import { StaffLayout } from '../../components/StaffLayout';
 import { buttonClass } from '../../components/staffUi';
 import { CardDetails } from './CardDetails';
 import { CardForm } from './CardForm';
+import { FolderForm } from './FolderForm';
 import { UnitForm } from './UnitForm';
 import { CardLibrary } from './CardLibrary';
 import { useLibrary } from './useLibrary';
 
-type Side = 'new-card' | 'new-unit' | { cardId: string } | null;
+type Side = 'new-card' | 'new-unit' | 'folders' | { cardId: string } | null;
 
 export function ContentBuilder() {
   const { library, error, reload } = useLibrary();
@@ -36,9 +38,12 @@ export function ContentBuilder() {
   return (
     <StaffLayout
       title="Content library"
-      subtitle="Cards, units and recordings shared by all teachers"
+      subtitle="Cards, units, categories and recordings shared by all teachers"
       actions={
         <>
+          <button type="button" className={buttonClass.secondary} aria-expanded={side === 'folders'} onClick={() => setSide(side === 'folders' ? null : 'folders')}>
+            {side === 'folders' ? 'Close form' : 'Talk categories'}
+          </button>
           <button type="button" className={buttonClass.secondary} aria-expanded={side === 'new-unit'} onClick={() => setSide(side === 'new-unit' ? null : 'new-unit')}>
             {side === 'new-unit' ? 'Close form' : 'New unit'}
           </button>
@@ -55,8 +60,9 @@ export function ContentBuilder() {
           {side && (
             <div ref={panel} className="min-w-0 scroll-mt-16 xl:order-1">
               {side === 'new-card' && <CardForm library={library} onCreated={refresh} />}
+              {side === 'folders' && <FolderForm library={library} onChanged={refresh} />}
               {side === 'new-unit' && <UnitForm onCreated={refresh} />}
-              {card && <CardDetails key={card.id} card={card} onChanged={refresh} onClose={close} />}
+              {card && <CardDetails key={card.id} card={card} library={library} onChanged={refresh} onClose={close} />}
             </div>
           )}
           <CardLibrary library={library} selected={card?.id ?? null} onSelect={(cardId) => setSide(cardId === card?.id ? null : { cardId })} />

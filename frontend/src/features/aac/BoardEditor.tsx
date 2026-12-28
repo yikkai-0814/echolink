@@ -1,6 +1,6 @@
 /**
  * The teacher's view of a child's communication board (Proposal Module 2):
- *   - the cards on the board, one folder at a time, as the child sees them
+ *   - the cards on the board, one category (folder) at a time, as the child sees them
  *   - add a card directly ("or the teacher has added directly"), e.g. a
  *     photo made in the Content library
  *   - take a card off the board
@@ -77,7 +77,7 @@ export function BoardEditor({ studentId, studentName, grid, library }: Props) {
           title={`${studentName}'s Talk board`}
           description="New cards go after the ones already there. I want, Help, Toilet, More and Stop are always above them."
           actions={
-            folders.length > 1 && <Segmented label="Folder" value={folder.id} options={folders.map((f) => ({ value: f.id, label: f.nameEn }))} onChange={setFolderId} />
+            folders.length > 1 && <Segmented label="Category" value={folder.id} options={folders.map((f) => ({ value: f.id, label: f.nameEn }))} onChange={setFolderId} />
           }
         >
           {folders.length === 1 && <h3 className="mb-3 font-semibold">{folder.nameEn}</h3>}

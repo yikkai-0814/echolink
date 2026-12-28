@@ -106,6 +106,9 @@ export function buildProgressReport(input: ReportInput) {
 
   const numbers = new Set(sessions.filter((s) => s.area === 'numbers').map((s) => s.id));
 
+  // A deleted card has no unit any more: its answers stay with the unit that was played.
+  const sessionUnit = new Map(sessions.map((s) => [s.id, s.unitId]));
+
   // ---- receptive learning: per word (or number), then per unit (category)
   const words = [...groupBy(attempts, (a) => a.targetCardId)].map(([cardId, list]) => {
     const card = cards.get(cardId);
@@ -114,7 +117,7 @@ export function buildProgressReport(input: ReportInput) {
       cardId,
       label: card?.label ?? (numbers.has(list[0].sessionId) ? cardId.replace('number:', 'Number ') : 'Deleted card'),
       imageUrl: card?.imageUrl ?? null,
-      unitName: numbers.has(list[0].sessionId) ? 'Numbers' : unitName(card?.unitId ?? null),
+      unitName: numbers.has(list[0].sessionId) ? 'Numbers' : unitName(card?.unitId ?? sessionUnit.get(list[0].sessionId) ?? null),
       ...tally(list),
       lastPractisedAt: last,
       onBoard: input.boardCardIds.has(cardId),
@@ -124,7 +127,6 @@ export function buildProgressReport(input: ReportInput) {
   words.sort((a, b) => a.unitName.localeCompare(b.unitName) || a.label.localeCompare(b.label));
 
   // By the unit of the word asked: a level 1 session also asks for a few words from other units.
-  const sessionUnit = new Map(sessions.map((s) => [s.id, s.unitId]));
   const units = [...groupBy(attempts, (a) =>
     numbers.has(a.sessionId) ? 'numbers' : (cards.get(a.targetCardId)?.unitId ?? sessionUnit.get(a.sessionId) ?? 'unknown'),
   )]

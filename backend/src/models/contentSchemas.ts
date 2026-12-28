@@ -25,9 +25,19 @@ export const createCardSchema = z.object({
   language: z.enum(['en', 'ms']).default('en'),
 });
 
+/** Edit a card: the same fields as a new one, all sent together (the picture is optional). */
+export const updateCardSchema = createCardSchema.omit({ language: true });
+
+/** A Talk category (board folder), e.g. Numbers. */
+export const createFolderSchema = z.object({
+  nameEn: name,
+  nameMs: optional(name),
+});
+
 export const cardAudioSchema = z.object({
   kind: z.enum(['word', 'prompt']),
   language: z.enum(['en', 'ms']),
 });
 
 export type CreateCard = z.infer<typeof createCardSchema>;
+export type UpdateCard = z.infer<typeof updateCardSchema>;

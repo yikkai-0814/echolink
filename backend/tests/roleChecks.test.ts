@@ -40,7 +40,11 @@ const TEACHER_ENDPOINTS: Array<[method: Method, path: string]> = [
   ['get', '/api/content/library'],
   ['post', '/api/content/units'],
   ['post', '/api/content/cards'],
+  ['patch', '/api/content/cards/:id'],
+  ['delete', '/api/content/cards/:id'],
   ['put', '/api/content/cards/:id/audio'],
+  ['post', '/api/content/folders'],
+  ['delete', '/api/content/folders/x'],
 ];
 
 /** Endpoints only admins may call. */

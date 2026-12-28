@@ -4,6 +4,7 @@
  *
  * Uploads land in tests/.uploads (see vitest.config.ts), never in media/.
  */
+import { randomUUID } from 'node:crypto';
 import { existsSync, readdirSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
@@ -114,9 +115,9 @@ describe('Content Builder', () => {
 
   it('shows the card in the library with who made it and who may change its audio', async () => {
     const mine = (await request(app).get('/api/content/library').set(bearer(teacher))).body.cards.find((c: { id: string }) => c.id === cardId);
-    expect(mine).toMatchObject({ labelEn: 'my water bottle', canEditAudio: true, createdBy: { name: 'Cikgu Aina' } });
+    expect(mine).toMatchObject({ labelEn: 'my water bottle', canEdit: true, createdBy: { name: 'Cikgu Aina' } });
     const theirs = (await request(app).get('/api/content/library').set(bearer(otherTeacher))).body.cards.find((c: { id: string }) => c.id === cardId);
-    expect(theirs.canEditAudio).toBe(false);
+    expect(theirs.canEdit).toBe(false);
   });
 
   it('refuses a duplicate card name in the same unit (409)', async () => {
@@ -183,5 +184,110 @@ describe('Content Builder', () => {
     // and a teacher can't change a shared seeded card
     const t = await request(app).put(`/api/content/cards/${core.id}/audio`).set(bearer(teacher)).field('kind', 'word').field('language', 'ms').attach('audio', M4A, 'x.m4a');
     expect(t.status).toBe(403);
+  });
+});
+
+describe('Edit and delete a card', () => {
+  type LibCard = { id: string; labelEn: string; folderId: string; canEdit: boolean; boardCount: number };
+  const library = async (token: string) => (await request(app).get('/api/content/library').set(bearer(token))).body as { cards: LibCard[]; folders: Array<{ id: string; nameEn: string; cardCount: number }> };
+  const add = async (labelEn: string, unitId = '') => {
+    const res = await request(app).post('/api/content/cards').set(bearer(teacher)).field('labelEn', labelEn).field('folderId', foodFolder).field('unitId', unitId).attach('image', PNG, 'a.png').attach('wordAudio', WEBM, 'w.webm');
+    expect(res.status).toBe(201);
+    return res.body as { id: string; imageUrl: string };
+  };
+  const edit = (token: string, id: string, labelEn: string, folderId = foodFolder, unitId = '') =>
+    request(app).patch(`/api/content/cards/${id}`).set(bearer(token)).field('labelEn', labelEn).field('labelMs', '').field('folderId', folderId).field('unitId', unitId);
+  const adam = async () => {
+    const id = (await request(app).get('/api/auth/avatars')).body.find((a: { firstName: string }) => a.firstName === 'Adam').id as string;
+    const token = (await request(app).post('/api/auth/child-login').send({ studentId: id })).body.token as string;
+    return { id, token };
+  };
+  const file = (url: string) => url.split('/').pop()!;
+
+  it('changes the name, category and picture, and keeps the id and the place on a board', async () => {
+    const card = await add('cup');
+    const { id: studentId, token } = await adam();
+    await request(app).post(`/api/students/${studentId}/board-cards`).set(bearer(teacher)).send({ cardId: card.id });
+    const folder = (await request(app).post('/api/content/folders').set(bearer(teacher)).send({ nameEn: 'Kitchen', nameMs: 'Dapur' })).body;
+
+    const res = await edit(teacher, card.id, 'red cup', folder.id).attach('image', JPG, 'b.jpg');
+    expect(res.status).toBe(200);
+    expect(readdirSync(config.uploadsDir)).not.toContain(file(card.imageUrl));
+
+    const bundle = (await request(app).get('/api/me/bundle').set(bearer(token))).body;
+    expect(bundle.boardCards.find((c: { id: string }) => c.id === card.id)).toMatchObject({ label: 'red cup', folderId: folder.id, imageUrl: res.body.imageUrl });
+    expect(bundle.folders.at(-1)).toMatchObject({ id: folder.id, name: 'Kitchen' });
+  });
+
+  it('without a new picture the old one stays', async () => {
+    const card = await add('plate');
+    expect((await edit(teacher, card.id, 'big plate')).body.imageUrl).toBe(card.imageUrl);
+  });
+
+  it("another teacher can't change or delete it; an admin can; nobody changes the core row", async () => {
+    const card = await add('spoon');
+    expect((await edit(otherTeacher, card.id, 'x')).status).toBe(403);
+    expect((await request(app).delete(`/api/content/cards/${card.id}`).set(bearer(otherTeacher))).status).toBe(403);
+    expect((await edit(admin, card.id, 'big spoon')).status).toBe(200);
+    const core = await prisma.card.findUniqueOrThrow({ where: { key: 'core-help' } });
+    expect((await edit(admin, core.id, 'x')).status).toBe(400);
+    expect((await request(app).delete(`/api/content/cards/${core.id}`).set(bearer(admin))).status).toBe(400);
+  });
+
+  it('refuses the name of another card in the same unit, but keeps its own', async () => {
+    const card = await add('fork');
+    await add('knife');
+    expect((await edit(teacher, card.id, 'knife')).status).toBe(409);
+    expect((await edit(teacher, card.id, 'fork')).status).toBe(200);
+  });
+
+  it('a deleted card leaves the library, Learn and Talk, but reports and late answers still work', async () => {
+    const card = await add('kiwi', fruitUnit);
+    const clip = await prisma.audioClip.findFirstOrThrow({ where: { cardId: card.id } });
+    const { id: studentId, token } = await adam();
+    await request(app).post(`/api/students/${studentId}/board-cards`).set(bearer(teacher)).send({ cardId: card.id });
+    expect((await library(teacher)).cards.find((c) => c.id === card.id)?.boardCount).toBe(1);
+
+    expect((await request(app).delete(`/api/content/cards/${card.id}`).set(bearer(teacher))).status).toBe(204);
+    expect((await library(admin)).cards.some((c) => c.id === card.id)).toBe(false);
+    const bundle = (await request(app).get('/api/me/bundle').set(bearer(token))).body;
+    expect(JSON.stringify(bundle)).not.toContain(card.id);
+    expect(readdirSync(config.uploadsDir)).not.toContain(file(clip.url));
+
+    // A tablet that was offline sends its answers now: accepted, never suggested for the board.
+    const records = [1, 2, 3].flatMap((n) => {
+      const sessionId = randomUUID();
+      const at = new Date(Date.now() - n * 60_000).toISOString();
+      return [
+        { id: sessionId, type: 'session', payload: { area: 'learn', level: 2, unitId: fruitUnit, activityId: 'picture-matching', startedAt: at, endedAt: at, questionCount: 1 } },
+        { id: randomUUID(), type: 'attempt', payload: { sessionId, targetCardId: card.id, firstSelectedCardId: card.id, wrongTaps: 0, responseMs: 900, createdAt: at } },
+      ];
+    });
+    const sync = await request(app).post('/api/sync').set(bearer(token)).send({ records });
+    expect(sync.status).toBe(200);
+    expect(sync.body.rejected).toEqual([]);
+    expect(await prisma.masterySuggestion.count({ where: { cardId: card.id, status: 'PENDING' } })).toBe(0);
+    const report = JSON.stringify((await request(app).get(`/api/students/${studentId}/progress`).set(bearer(teacher))).body);
+    expect(report).toContain('"label":"kiwi"');
+
+    // Gone for everyone: it can't be changed, added or deleted again, and its name is free.
+    expect((await edit(teacher, card.id, 'kiwi')).status).toBe(404);
+    expect((await request(app).post(`/api/students/${studentId}/board-cards`).set(bearer(teacher)).send({ cardId: card.id })).status).toBe(400);
+    await add('kiwi', fruitUnit);
+  });
+});
+
+describe('Talk categories', () => {
+  it('adds one at the end, refuses the same name, and deletes only an empty one', async () => {
+    const made = await request(app).post('/api/content/folders').set(bearer(teacher)).send({ nameEn: 'Numbers', nameMs: 'Nombor' });
+    expect(made.status).toBe(201);
+    expect((await request(app).post('/api/content/folders').set(bearer(teacher)).send({ nameEn: 'numbers' })).status).toBe(409);
+    const folders = (await request(app).get('/api/content/library').set(bearer(teacher))).body.folders;
+    expect(folders.at(-1)).toMatchObject({ nameEn: 'Numbers', cardCount: 0 });
+
+    const remove = (id: string) => request(app).delete(`/api/content/folders/${id}`).set(bearer(teacher));
+    expect((await remove(foodFolder)).status).toBe(409);
+    expect((await remove(made.body.id)).status).toBe(204);
+    expect((await remove(made.body.id)).status).toBe(404);
   });
 });

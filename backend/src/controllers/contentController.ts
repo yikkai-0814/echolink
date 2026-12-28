@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import * as content from '../services/contentService';
-import { cardAudioSchema, createCardSchema, createUnitSchema } from '../models/contentSchemas';
+import { cardAudioSchema, createCardSchema, createFolderSchema, createUnitSchema, updateCardSchema } from '../models/contentSchemas';
 
 type UploadedFiles = Record<string, Express.Multer.File[] | undefined>;
 
@@ -23,6 +23,28 @@ export async function createCard(req: Request, res: Response) {
     promptAudio: files.promptAudio?.[0],
   });
   res.status(201).json(card);
+}
+
+/** PATCH /api/content/cards/:id (multipart: image? + text fields) */
+export async function updateCard(req: Request<{ id: string }>, res: Response) {
+  res.json(await content.updateCard(req.user!, req.params.id, updateCardSchema.parse(req.body ?? {}), req.file));
+}
+
+/** DELETE /api/content/cards/:id */
+export async function deleteCard(req: Request<{ id: string }>, res: Response) {
+  await content.deleteCard(req.user!, req.params.id);
+  res.status(204).end();
+}
+
+/** POST /api/content/folders { nameEn, nameMs? } */
+export async function createFolder(req: Request, res: Response) {
+  res.status(201).json(await content.createFolder(createFolderSchema.parse(req.body)));
+}
+
+/** DELETE /api/content/folders/:id (only an empty one) */
+export async function deleteFolder(req: Request<{ id: string }>, res: Response) {
+  await content.deleteFolder(req.params.id);
+  res.status(204).end();
 }
 
 /** PUT /api/content/cards/:id/audio (multipart: audio + kind, language) */

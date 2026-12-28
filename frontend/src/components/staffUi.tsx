@@ -11,6 +11,7 @@ export const buttonClass = {
   primary: `${button} bg-calm-accent text-white hover:bg-accent-strong`,
   secondary: `${button} border border-field bg-calm-surface text-calm-ink hover:bg-pale`,
   quiet: `${button} text-calm-ink hover:bg-calm-bg`,
+  danger: `${button} border border-field bg-calm-surface text-[#a8362b] hover:bg-pale`,
 };
 
 export const inputClass = 'min-h-12 w-full rounded-[0.625rem] border border-field bg-calm-surface px-4 text-sm';

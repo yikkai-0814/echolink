@@ -1,5 +1,5 @@
 /**
- * New card: a photo of a real object, its name, where it goes (board folder,
+ * New card: a photo of a real object, its name, where it goes (Talk category,
  * learning unit), and the teacher's own recordings of the word and the
  * prompt. Sent as one multipart form to POST /api/content/cards.
  *
@@ -8,18 +8,17 @@
  */
 import { useCallback, useState, type FormEvent } from 'react';
 import { api, ApiError } from '../../services/apiClient';
-import { Field, Notice, Panel, Segmented, buttonClass, inputClass } from '../../components/staffUi';
+import { Notice, Panel, Segmented, buttonClass } from '../../components/staffUi';
 import type { Lang, Library } from './contentTypes';
+import { CardFields, cardFormData, type CardFieldValues } from './CardFields';
 import { PhotoPicker } from './PhotoPicker';
 import { VoiceRecorder } from './VoiceRecorder';
 import { extensionFor, promptFor } from './recording';
 
 export function CardForm({ library, onCreated }: { library: Library; onCreated(): void }) {
   const [photo, setPhoto] = useState<Blob | null>(null);
-  const [labelEn, setLabelEn] = useState('');
-  const [labelMs, setLabelMs] = useState('');
-  const [folderId, setFolderId] = useState(library.folders[0]?.id ?? '');
-  const [unitId, setUnitId] = useState('');
+  const [fields, setFields] = useState<CardFieldValues>({ labelEn: '', labelMs: '', folderId: library.folders[0]?.id ?? '', unitId: '' });
+  const { labelEn, labelMs, unitId } = fields;
   const [language, setLanguage] = useState<Lang>('en');
   const [wordAudio, setWordAudio] = useState<Blob | null>(null);
   const [promptAudio, setPromptAudio] = useState<Blob | null>(null);
@@ -36,11 +35,7 @@ export function CardForm({ library, onCreated }: { library: Library; onCreated()
     if (!photo) return setNotice({ tone: 'error', text: 'Please add a picture.' });
     setBusy(true);
     setNotice(null);
-    const form = new FormData();
-    form.append('labelEn', labelEn.trim());
-    form.append('labelMs', labelMs.trim());
-    form.append('folderId', folderId);
-    form.append('unitId', unitId);
+    const form = cardFormData(fields);
     form.append('language', language);
     form.append('image', photo, 'photo.jpg');
     if (wordAudio) form.append('wordAudio', wordAudio, `word.${extensionFor(wordAudio.type)}`);
@@ -55,8 +50,7 @@ export function CardForm({ library, onCreated }: { library: Library; onCreated()
           : `“${labelEn.trim()}” was saved. Add it to a child's board from their page (Board tab).`,
       });
       setPhoto(null);
-      setLabelEn('');
-      setLabelMs('');
+      setFields({ ...fields, labelEn: '', labelMs: '' });
       setWordAudio(null);
       setPromptAudio(null);
       setFormKey((k) => k + 1);
@@ -73,33 +67,7 @@ export function CardForm({ library, onCreated }: { library: Library; onCreated()
       <form key={formKey} onSubmit={(e) => void submit(e)} className="space-y-5">
         <PhotoPicker label="Picture" value={photo} onChange={setPhoto} />
 
-        <div className="grid items-start gap-4 sm:grid-cols-2">
-          <Field label="Name (English)">
-            <input className={inputClass} value={labelEn} onChange={(e) => setLabelEn(e.target.value)} required maxLength={40} placeholder="water bottle" />
-          </Field>
-          <Field label="Name (Bahasa Melayu)" hint="Optional">
-            <input className={inputClass} value={labelMs} onChange={(e) => setLabelMs(e.target.value)} maxLength={40} placeholder="botol air" />
-          </Field>
-          <Field label="Folder in Talk">
-            <select className={inputClass} value={folderId} onChange={(e) => setFolderId(e.target.value)} required>
-              {library.folders.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.nameEn}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Unit in Learn">
-            <select className={inputClass} value={unitId} onChange={(e) => setUnitId(e.target.value)}>
-              <option value="">Talk only, no unit</option>
-              {library.units.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.nameEn}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
+        <CardFields library={library} value={fields} onChange={setFields} />
 
         <div className="space-y-2.5">
           <h3 className="font-semibold">Your voice</h3>

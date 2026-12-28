@@ -23,7 +23,7 @@ import { evaluateCard, type MasteryEvidence } from './masteryRule';
  *
  * Called by the sync service when a session finishes. Safe to call again
  * with the same data (re-synced batches): a card is skipped when it
- * - is a core-row card (always on the board anyway),
+ * - is a core-row card (always on the board anyway), or has been deleted,
  * - is already on the child's board,
  * - already has a PENDING suggestion, or
  * - was turned down ("Not yet") and has not been practised since.
@@ -36,7 +36,7 @@ export async function evaluateMastery(studentId: string, cardIds: string[]): Pro
   if (!profile) return [];
 
   const [cards, unlocked, suggestions, attempts] = await Promise.all([
-    prisma.card.findMany({ where: { id: { in: cardIds }, isCore: false }, select: { id: true } }),
+    prisma.card.findMany({ where: { id: { in: cardIds }, isCore: false, folderId: { not: null } }, select: { id: true } }),
     prisma.unlockedCard.findMany({ where: { studentId, cardId: { in: cardIds } }, select: { cardId: true } }),
     prisma.masterySuggestion.findMany({
       where: { studentId, cardId: { in: cardIds }, status: { in: ['PENDING', 'REJECTED'] } },

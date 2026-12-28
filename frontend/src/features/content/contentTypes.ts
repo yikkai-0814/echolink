@@ -14,13 +14,16 @@ export interface LibraryCard {
   folderId: string | null;
   isCore: boolean;
   createdBy: { id: string; name: string } | null;
-  /** Only the card's maker or an admin may change its recordings. */
-  canEditAudio: boolean;
+  /** On how many children's Talk boards it is. */
+  boardCount: number;
+  /** Only the card's maker or an admin may change or delete it, or change its recordings. */
+  canEdit: boolean;
   audio: Record<Lang, Record<ClipKind, string | null>>;
 }
 
 export interface Library {
-  folders: Array<{ id: string; key: string; nameEn: string; nameMs: string }>;
+  /** Talk categories. `cardCount`: only an empty one can be deleted. */
+  folders: Array<{ id: string; key: string; nameEn: string; nameMs: string; cardCount: number }>;
   units: Array<{ id: string; key: string; nameEn: string; nameMs: string }>;
   cards: LibraryCard[];
 }

@@ -17,5 +17,9 @@ const cardFiles = upload.fields([
 
 contentRoutes.get('/library', content.library);
 contentRoutes.post('/units', content.createUnit);
+contentRoutes.post('/folders', content.createFolder);
+contentRoutes.delete('/folders/:id', content.deleteFolder);
 contentRoutes.post('/cards', cardFiles, content.createCard);
+contentRoutes.patch('/cards/:id', upload.single('image'), content.updateCard);
+contentRoutes.delete('/cards/:id', content.deleteCard);
 contentRoutes.put('/cards/:id/audio', upload.single('audio'), content.setCardAudio);
