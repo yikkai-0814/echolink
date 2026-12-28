@@ -50,19 +50,15 @@ the frontend proxy.
 
 ## Bahasa Melayu recordings
 
-`backend/media/audio/ms-default/` has no recordings yet, so every BM clip falls back to the Web Speech API
-(`speak()` in `frontend/src/services/audioService.ts`). It asks for `ms-MY`, but most Windows/Edge/Chrome installs have
-no Malay voice, so the browser reads Malay text with an English voice.
+Every built-in word, question, phrase and Numbers sentence has a Malay recording, made with the Windows voice
+*Microsoft Rizwan* (`npm run assets:audio:ms -w backend`): `backend/media/audio/ms-default/` and `numbers-ms/`.
 
-- **Preferred fix:** record real BM clips and drop them in `backend/media/audio/ms-default/` with the names in that
-  folder's `README.txt`: at least the five core-row words, `word-<cardKey>` for every card on the BM demo board (Siti:
-  `water`, `orange-juice`) and the two phrases. Then run `npm run db:reset`.
-- **In the app (no files):** log in as the admin → *Content library* → *Core row* → choose each core
-  card (and Siti's board words) → *Bahasa Melayu* → Record → Save. These recordings live in the database and
-  `backend/media/uploads/` (not in git), so `npm run db:reset` forgets them; for the final demo prefer the files.
-- **Possible safety net:** if no `ms` voice exists, prefer an Indonesian (`id`) voice, which is much closer to Malay
-  than English, and/or log a warning.
-- **Check:** log in as Siti → Talk → *Saya mahu* + *air* → Speak. It must sound Malay.
+- **Older databases need no change.** `backend/src/services/builtInAudio.ts` finds a built-in card's recording by its file
+  name when the database has none. A recording in the database, e.g. a teacher's voice, comes first.
+- **A teacher's own card without a recording** is read by the device: a Malay voice, else an Indonesian one, else the
+  device's normal voice (`frontend/src/services/speechVoice.ts`). It sounds best when the teacher records the word.
+- **A real voice instead:** see the `README.txt` in `ms-default/`, or record in *Content library* → *Bahasa Melayu*.
+- **Check:** log in as Siti → Talk → *Saya mahu* + *air* → Speak.
 
 ## Symbols and licences
 

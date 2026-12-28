@@ -1,22 +1,14 @@
 Bahasa Melayu voice pack (ms-default)
 
-This folder is empty on purpose. No Malay text-to-speech voice was available
-to generate placeholders, so until real recordings are added the app speaks
-Bahasa Melayu with the browser's Web Speech API (fallback).
+The .wav files are made with the Windows voice "Microsoft Rizwan" (ms-MY):
 
-TO DO for the group: record the five core-row clips in a quiet room and save
-them here as MP3 (or WAV) with exactly these names:
+  npm run assets:audio:ms -w backend
 
-  word-core-i-want.mp3     "Saya mahu"
-  word-core-help.mp3       "Tolong"
-  word-core-toilet.mp3     "Tandas"
-  word-core-more.mp3       "Lagi"
-  word-core-stop.mp3       "Berhenti"
+The Numbers recordings are in ../numbers-ms/.
 
-Optional, for full BM learning sessions:
-  phrase-try_again.mp3     "Cuba lagi"
-  phrase-all_done.mp3      "Sudah siap!"
-  word-<cardKey>.mp3 / prompt-<cardKey>.mp3   e.g. word-apple.mp3 "epal",
-                                              prompt-apple.mp3 "Cari epal"
-
-Then run `npm run db:reset` so the seed registers the new files.
+To use a real voice instead, save an MP3 here with the same name, for example
+word-apple.mp3 ("epal"), prompt-apple.mp3 ("Cari epal") or
+phrase-try_again.mp3 ("Cuba lagi"). The .mp3 is used instead of the .wav.
+On a database that was already seeded with the .wav files, also run
+`npm run db:reset` (local only: it wipes the data), or record the word in the
+content library.

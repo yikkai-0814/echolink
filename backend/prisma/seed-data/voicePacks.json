@@ -2,7 +2,7 @@
   "_comment": "Voice packs are data. Each pack is a folder in backend/media/audio/<key>/. The seed scans the folder for files named word-<cardKey>.*, prompt-<cardKey>.* and phrase-<phraseKey>.* (mp3 preferred over wav). Any card or phrase without a file falls back to the Web Speech API using the texts below.",
   "packs": [
     { "key": "en-default", "language": "en", "name": "English (placeholder TTS, replace with real recordings)" },
-    { "key": "ms-default", "language": "ms", "name": "Bahasa Melayu (record the core row here)" }
+    { "key": "ms-default", "language": "ms", "name": "Bahasa Melayu (placeholder TTS, replace with real recordings)" }
   ],
   "promptTemplate": {
     "en": "Find the {label}",

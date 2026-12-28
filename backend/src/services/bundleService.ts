@@ -16,6 +16,7 @@
 import { prisma } from '../db';
 import { config } from '../config';
 import { HttpError } from '../middleware/errorHandler';
+import { builtInRecording, cardRecording } from './builtInAudio';
 import { pictureUrl } from './builtInPictures';
 
 export interface CardDto {
@@ -43,6 +44,7 @@ type CardRow = {
   folderId: string | null;
   isCore: boolean;
   coreOrder: number | null;
+  createdById: string | null;
 };
 
 export async function getChildBundle(studentId: string) {
@@ -69,6 +71,7 @@ export async function getChildBundle(studentId: string) {
     if (clip.kind === 'prompt' && clip.cardId) promptAudio.set(clip.cardId, clip.url);
     if (clip.kind === 'phrase' && clip.phraseKey) phraseAudio.set(clip.phraseKey, clip.url);
   }
+  const packKey = pack?.key ?? `${lang}-default`;
   const template = pack?.promptTemplate ?? 'Find the {label}';
 
   const toDto = (c: CardRow): CardDto => {
@@ -81,15 +84,15 @@ export async function getChildBundle(studentId: string) {
       folderId: c.folderId,
       isCore: c.isCore,
       coreOrder: c.coreOrder,
-      wordAudioUrl: wordAudio.get(c.id) ?? null,
-      promptAudioUrl: promptAudio.get(c.id) ?? null,
+      wordAudioUrl: wordAudio.get(c.id) ?? cardRecording(packKey, 'word', c),
+      promptAudioUrl: promptAudio.get(c.id) ?? cardRecording(packKey, 'prompt', c),
       promptText: template.replace('{label}', label),
     };
   };
 
   const phraseTexts = JSON.parse(pack?.phraseTexts ?? '{}') as Record<string, string>;
   const phrases = Object.fromEntries(
-    Object.entries(phraseTexts).map(([key, text]) => [key, { text, audioUrl: phraseAudio.get(key) ?? null }]),
+    Object.entries(phraseTexts).map(([key, text]) => [key, { text, audioUrl: phraseAudio.get(key) ?? builtInRecording(packKey, `phrase-${key}`) }]),
   );
 
   const assignedUnits = profile.assignments.map((a) => a.unitId);

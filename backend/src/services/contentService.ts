@@ -17,6 +17,7 @@
 import { randomBytes } from 'node:crypto';
 import { prisma } from '../db';
 import { HttpError } from '../middleware/errorHandler';
+import { cardRecording } from './builtInAudio';
 import { pictureUrl } from './builtInPictures';
 import type { AuthUser } from '../models/roles';
 import type { CreateCard } from '../models/contentSchemas';
@@ -63,6 +64,11 @@ export async function getLibrary(caller: AuthUser) {
     }
   }
 
+  const recordings = (card: { id: string; key: string; createdById: string | null }, lang: Lang) => ({
+    word: audio.get(card.id)?.[lang].word ?? cardRecording(`${lang}-default`, 'word', card),
+    prompt: audio.get(card.id)?.[lang].prompt ?? cardRecording(`${lang}-default`, 'prompt', card),
+  });
+
   return {
     folders: folders.map((f) => ({ id: f.id, key: f.key, nameEn: f.nameEn, nameMs: f.nameMs })),
     units: units.map((u) => ({ id: u.id, key: u.key, nameEn: u.nameEn, nameMs: u.nameMs })),
@@ -79,7 +85,7 @@ export async function getLibrary(caller: AuthUser) {
       isCore: c.isCore,
       createdBy: c.createdBy,
       canEditAudio: canEdit(caller, c.createdById),
-      audio: audio.get(c.id) ?? { en: { word: null, prompt: null }, ms: { word: null, prompt: null } },
+      audio: { en: recordings(c, 'en'), ms: recordings(c, 'ms') },
     })),
   };
 }

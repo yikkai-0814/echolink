@@ -1,10 +1,7 @@
 /**
- * What Numbers says. English uses recordings in backend/media/audio/numbers-en/
- * (made by `npm run assets:audio`). Bahasa Melayu has none yet, so the tablet's
- * own voice reads the text.
- *
- * To add Malay recordings: put .wav files with the same names as in numbers-en/
- * in backend/media/audio/numbers-ms/ and add 'ms' below.
+ * What Numbers says. The recordings are in backend/media/audio/numbers-en/ and
+ * numbers-ms/ (made by `npm run assets:audio` and `assets:audio:ms`), with the
+ * same names in both. After changing a text here, make its recording again.
  */
 import { THINGS_TO_COUNT, type ThingToCount } from '../../../../components/pictures';
 import type { Clip } from '../../../../services/audioService';
@@ -12,7 +9,6 @@ import type { NumberQuestion, Sum } from './planNumbers';
 import { SUMS, resultOf } from './planNumbers';
 
 export type Lang = 'en' | 'ms';
-const RECORDED: Lang[] = ['en'];
 
 const WORDS: Record<Lang, string[]> = {
   en: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
@@ -30,7 +26,7 @@ const ASK: Record<'count' | Sum['op'], { file: string } & Record<Lang, (thing: T
 };
 
 const clip = (lang: Lang, file: string, text: string): Clip => ({
-  url: RECORDED.includes(lang) ? `/media/audio/numbers-${lang}/${file}.wav` : null,
+  url: `/media/audio/numbers-${lang}/${file}.wav`,
   text,
 });
 const word = (n: number, lang: Lang) => WORDS[lang][n - 1];

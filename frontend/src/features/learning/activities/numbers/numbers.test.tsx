@@ -90,11 +90,11 @@ describe('Numbers pictures and sounds', () => {
   it('every recording exists, and the pictures are built into the app (offline)', () => {
     expect(new Set(THINGS_TO_COUNT.map((t) => t.src)).size).toBe(5);
     for (const p of THINGS_TO_COUNT) expect(p.src).toMatch(/^data:image\/svg/);
-    for (const level of [1, 2, 3, 4, 5]) {
-      const kept = numberSoundUrls('en', level);
+    for (const lang of ['en', 'ms'] as const) for (const level of [1, 2, 3, 4, 5]) {
+      const kept = numberSoundUrls(lang, level);
       for (const url of kept) expect(existsSync(`../backend${url}`), url).toBe(true);
       // Everything a session can play is kept on the tablet for that level.
-      for (const q of sessions(level).flat()) for (const url of numbers.assetsFor(q, 'en').audio) expect(kept).toContain(url);
+      for (const q of sessions(level).flat()) for (const url of numbers.assetsFor(q, lang).audio) expect(kept).toContain(url);
     }
   });
   const pears = THINGS_TO_COUNT.find((p) => p.name === 'pears')!;
@@ -110,13 +110,12 @@ describe('Numbers pictures and sounds', () => {
     expect(sayAnswer({ answer: 3, sum: { op: '+', a: 2, b: 1 } }, 'en').text).toBe('Two and one makes three');
     expect(sayAnswer({ answer: 3, sum: { op: '-', a: 5, b: 2 } }, 'en').text).toBe('Five take away two leaves three');
   });
-  it('Malay has the right words, and no recording address until there are recordings', () => {
-    expect(sayFind(8, 'ms')).toEqual({ url: null, text: 'Cari lapan' });
+  it('Malay has the right words and its own recordings', () => {
+    expect(sayFind(8, 'ms')).toEqual({ url: '/media/audio/numbers-ms/find-8.wav', text: 'Cari lapan' });
     const ms = (sum?: NumberQuestion['sum']) => sayQuestion({ answer: 1, thing: pears, sum }, 'ms').text;
     expect([ms(), ms({ op: '+', a: 1, b: 1 }), ms({ op: '-', a: 2, b: 1 })]).toEqual(['Ada berapa biji pear?', 'Ada berapa biji pear semuanya?', 'Tinggal berapa biji pear?']);
     expect(sayAnswer({ answer: 3, sum: { op: '+', a: 2, b: 1 } }, 'ms').text).toBe('Dua tambah satu jadi tiga');
     expect(sayAnswer({ answer: 3, sum: { op: '-', a: 5, b: 2 } }, 'ms').text).toBe('Lima tolak dua, tinggal tiga');
-    expect(numberSoundUrls('ms', 5)).toEqual([]);
   });
 });
 

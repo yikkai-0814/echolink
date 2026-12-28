@@ -16,6 +16,7 @@
     "assets:symbols": "tsx scripts/fetch-symbols.ts",
     "assets:images": "tsx scripts/generate-placeholder-images.ts",
     "assets:audio": "powershell -ExecutionPolicy Bypass -File scripts/generate-placeholder-audio.ps1",
+    "assets:audio:ms": "powershell -ExecutionPolicy Bypass -File scripts/generate-malay-audio.ps1",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

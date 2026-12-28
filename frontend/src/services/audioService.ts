@@ -10,11 +10,12 @@
  * - say(): one "voice" channel. A new prompt stops the previous one, so
  *   sounds never pile up.
  * - Web Speech API (text-to-speech) is ONLY a fallback, for cards that have no
- *   recording (e.g. Bahasa Melayu until the clips are recorded).
+ *   recording (e.g. a teacher's new card), with the voice from speechVoice.ts.
  * - chime(): a soft two-note sine chime made in code. There is no buzzer or
  *   error sound anywhere in EchoLink.
  */
 import { perfLog } from './perfLog';
+import { chooseVoice } from './speechVoice';
 
 export interface Clip {
   url: string | null;
@@ -28,7 +29,6 @@ interface Decoded {
 }
 
 const SILENCE_THRESHOLD = 0.01;
-const SPEECH_LANG = { en: 'en-GB', ms: 'ms-MY' } as const;
 
 class AudioService {
   private ctx: AudioContext | null = null;
@@ -204,8 +204,8 @@ class AudioService {
     if (!('speechSynthesis' in window) || !text) return Promise.resolve();
     const synth = window.speechSynthesis;
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = SPEECH_LANG[lang];
-    const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang));
+    const { voice, speechLang } = chooseVoice(synth.getVoices(), lang);
+    utter.lang = speechLang;
     if (voice) utter.voice = voice;
     utter.rate = 0.9; // a little slower = calmer and clearer
     utter.volume = this.effectiveVolume();

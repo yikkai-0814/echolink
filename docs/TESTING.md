@@ -5,7 +5,7 @@ npm test             # backend + frontend (Vitest)
 npm run typecheck    # TypeScript, both workspaces
 ```
 
-437 tests: 242 backend (Vitest + Supertest against the real Express app) and 195 frontend (Vitest; IndexedDB tests use
+443 tests: 245 backend (Vitest + Supertest against the real Express app) and 198 frontend (Vitest; IndexedDB tests use
 fake-indexeddb). The backend tests use their own throwaway database (`backend/prisma/test.db`), rebuilt from the
 migrations on every run, and their own uploads folder (`backend/tests/.uploads/`). They never touch the development
 data.
@@ -28,6 +28,8 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
 - **`builtInPictures.test.ts`**: EchoLink's own pictures: the same one for a word in Learn, Talk, the content library, the
   board editor and reports; never in place of a teacher's photo; card ids and stored addresses unchanged;
   every old ARASAAC address returns the new picture and no ARASAAC file can be reached.
+- **`builtInAudio.test.ts`**: Malay recordings on a database seeded before they existed: every built-in word, question and
+  phrase has one; a recording in the database comes first; never for a teacher's own card.
 - **`mastery.test.ts`**: the Mastery Bridge through the API, replaying Section 5 steps 3–5. No suggestion while the
   session is running, exactly one (apple) when it ends, none twice on re-sync; another teacher can't see or approve it
   (404); approving puts apple on the board after the existing cards; deciding twice gets 409; "Not yet"
@@ -82,6 +84,7 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
 - **`features/learning/activities/numbers/numbers.test.tsx`**: Numbers levels 1 to 5: every number or a different sum each time, guessing by
   place or size stays below 80%, the right question and sum in English and Malay, dots after one wrong tap, glow after two, counting aloud, Malay words, and that every
   picture and recording exists.
+- **`services/speechVoice.test.ts`**: the device voice for a text without a recording: Malay, then Indonesian, then the normal voice.
 - **`services/serverReady.test.ts`**: what counts as "the server is waking up" (also a host that blocks us), waiting until it is
   ready, and asking less often after a minute.
 - **`components/wakingSteps.test.ts`**: the waiting page: when each flower opens, how high the sun is, when "Try again" shows.
