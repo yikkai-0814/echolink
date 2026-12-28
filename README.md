@@ -307,16 +307,81 @@ More detail:
 
 ## Quality attributes
 
-EchoLink is designed around **five quality attributes**. For each one the goal comes first, then where it is
-implemented and the evidence. Paths are relative to the repository root; test files are described in [docs/TESTING.md](docs/TESTING.md).
+EchoLink is designed around **five quality attributes**. Each is written as a testable **quality attribute scenario** with
+six parts, followed by the measured result. The table after them lists every mechanism, where it is in the code, and its
+evidence. Paths are relative to the repository root; test files are described in [docs/TESTING.md](docs/TESTING.md).
 
-| | Quality attribute | Goal | Main result |
-|---|---|---|---|
-| 1 | **Usability & low sensory load** | A child can use every screen alone, calmly and without failing | Every child target is at least 64 px, from a phone to a 4K smartboard |
-| 2 | **Performance** | A tap is answered in under 100 ms | Sound within 14 ms and screen within 29 ms over 77 taps (laptop browser, processor slowed four times) |
-| 3 | **Fault tolerance & availability** | Learning and talking go on without a connection, and no record is lost | Five sentences spoken offline all reached the server once |
-| 4 | **Security & privacy** | Each role reaches only its own data | A child account is refused (403) on every staff endpoint |
-| 5 | **Modifiability & extensibility** | New activities and content do not change the core | Numbers levels 3 to 5 were added without touching the engine |
+### Scenario 1: Usability and accessibility
+
+| Part | Description |
+|---|---|
+| **Source** | A child using the app without help. |
+| **Stimulus** | Taps a wrong picture twice in the same question. |
+| **Environment** | A Learn session in progress, on any screen from a 320-pixel phone to 4K. |
+| **Artifact** | The Learn screen and its hint rules. |
+| **Response** | First wrong tap: the question repeats. Second: the other cards fade and the right card glows. No failure message. |
+| **Response measure** | The right card is highlighted after at most 2 wrong taps, and every card is at least 64 × 64 pixels. |
+| **Architecture** | Errorless hint rules, kept separate from the screen. Each child’s profile sets volume, animations, language and number of pictures. |
+| **Evidence** | `errorless.test.ts`, and a run of the built app at 7 screen sizes on 29 December 2026. |
+| **Measured result** | The right card glowed after 2 wrong taps at all 7 sizes. The smallest card was 87 × 128 pixels. |
+
+### Scenario 2: Performance
+
+| Part | Description |
+|---|---|
+| **Source** | A child. |
+| **Stimulus** | Taps a picture card. |
+| **Environment** | A session is open and its media is loaded. Laptop browser, processor slowed four times. |
+| **Artifact** | The Learn and Talk screens and the audio player. |
+| **Response** | The app plays the sound and updates the screen. |
+| **Response measure** | Sound starts and the screen changes within 100 ms, for every tap. |
+| **Architecture** | A media preloader loads pictures and recordings before a session starts. Answers are saved in the background. |
+| **Evidence** | Timing log (`perfLog.ts`) of 77 taps, not on a real tablet. |
+| **Measured result** | At most 14 ms to sound and 29 ms to screen change. |
+
+### Scenario 3: Fault tolerance (offline use)
+
+| Part | Description |
+|---|---|
+| **Source** | The Wi-Fi network. |
+| **Stimulus** | The connection drops, then returns. |
+| **Environment** | Talk is open; the child has logged in online here before. |
+| **Artifact** | Local storage, the sync queue and the sync API. |
+| **Response** | The app keeps working, shows “Offline mode”, saves each sentence and sends it later. |
+| **Response measure** | No sentence lost, none stored twice, and all sent within 10 seconds of reconnecting. |
+| **Architecture** | A service worker stores the app on the device. A sync queue retries, and the server stores each record by its own ID. |
+| **Evidence** | Offline runs with five sentences each, plus `syncQueue.test.ts` and `sync.test.ts`. |
+| **Measured result** | 5 of 5 sentences stored once, in under 1 second (3 runs, app and server on one laptop). |
+
+### Scenario 4: Security
+
+| Part | Description |
+|---|---|
+| **Source** | A logged-in child, or a teacher of other students. |
+| **Stimulus** | Requests staff data, or a student who is not theirs. |
+| **Environment** | Normal operation, with a valid login. |
+| **Artifact** | The REST API. |
+| **Response** | The server refuses and returns no student data. |
+| **Response measure** | Every staff address answers a child with 403, and another teacher’s student is “not found” (404). |
+| **Architecture** | Authentication, then role-based access control (child, teacher, admin), then a check that the teacher owns the student. |
+| **Evidence** | `roleChecks.test.ts` calls every teacher and admin address with a child’s login. |
+| **Measured result** | 28 of 28 addresses refused the child (403). Another teacher’s student gave 404. |
+
+### Scenario 5: Modifiability and extensibility
+
+| Part | Description |
+|---|---|
+| **Source** | A developer. |
+| **Stimulus** | Adds three levels to the Numbers activity. |
+| **Environment** | Development time; levels 1 and 2 already work. |
+| **Artifact** | The activity plug-ins and the Learning Engine. |
+| **Response** | The levels are added in the Numbers plug-in and tested. |
+| **Response measure** | No file of the Learning Engine or of Picture Matching changes, and all automated tests pass. |
+| **Architecture** | Activities are plug-ins behind one interface. Cards and Talk categories are data, so teachers change them without code. |
+| **Evidence** | Commit b81658d (Numbers levels 3 to 5) and the automated tests. |
+| **Measured result** | 0 engine and 0 Picture Matching files changed. Three small edits were needed elsewhere. All 473 tests pass. |
+
+### Mechanisms, code and evidence
 
 | Quality attribute | Mechanism | Where (code) | Evidence |
 |---|---|---|---|
