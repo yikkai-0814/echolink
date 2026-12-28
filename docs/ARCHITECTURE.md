@@ -285,8 +285,8 @@ inside `.staff-theme`, so staff components change look without touching child sc
 
 - Sidebar navigation (an icon rail on a portrait tablet, a menu button and drawer on a phone); the top bar says when
   the screen last got data ("Live · 14:32") and when the browser is offline. It never claims "all tablets synced": the server cannot see records still waiting on a tablet.
-- Staff pages load as separate chunks, and the charts library is not precached, so a child's tablet never downloads
-  it.
+- Staff pages and the charts library load as separate chunks, so the child screens never run them. They are kept on the
+  device with the rest of the version: an open older version never asks the server for a file that a deploy has removed.
 - Contrast ratios of every colour are listed in the `theme.css` header; all pass WCAG AA.
 
 ## Screen sizes

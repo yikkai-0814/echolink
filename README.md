@@ -32,7 +32,7 @@
   <img alt="JWT (jsonwebtoken 9)" src="https://img.shields.io/badge/JWT-jsonwebtoken_9-D63AFF?logo=jsonwebtokens&logoColor=white">
   <img alt="Vitest 3" src="https://img.shields.io/badge/Vitest-3-6E9F18?logo=vitest&logoColor=white">
   <img alt="Supertest 7" src="https://img.shields.io/badge/Supertest-7-4B5563">
-  <img alt="472 tests passing" src="https://img.shields.io/badge/tests-472_passing-2E6B4A">
+  <img alt="473 tests passing" src="https://img.shields.io/badge/tests-473_passing-2E6B4A">
 </p>
 
 ## Contents
@@ -319,7 +319,7 @@ root; test files are described in [docs/TESTING.md](docs/TESTING.md).
 | | Every screen from a 320 px phone to a 4K smartboard and at 200% zoom: one fixed board arrangement per size, all child targets ≥ 64 px, staff tables as cards on phones | `frontend/src/app/childLayout.ts`, `features/aac/boardArrangement.ts`, `components/StaffLayout.tsx` | `boardArrangement.test.ts`; audit of 18 screens × 20 sizes in Chrome and WebKit: no sideways scroll, nothing cut off, no layout shift ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#screen-sizes)) |
 | **Performance (latency)** | Pictures and recordings preloaded and decoded before a session or board; Web Audio playback, TTS only as fallback | `frontend/src/services/audioService.ts`, `imagePreloader.ts`, `features/learning/LearningEngine.tsx` | Timing log (`perfLog.ts`): tap→audio 0.4–9.4 ms, tap→screen 8–15 ms (target < 100 ms) |
 | | Records saved without blocking the tap; media served from the device cache | `frontend/src/services/recordWriter.ts`, service worker in `frontend/vite.config.ts` | Offline runs in Chrome (recordings played offline) |
-| | Staff pages and charts in separate lazy chunks, not precached on tablets | `frontend/src/app/router.tsx`, `frontend/vite.config.ts` | Build output |
+| | Staff pages and charts in separate lazy chunks, never run on the child screens | `frontend/src/app/router.tsx`, `frontend/vite.config.ts` | Build output |
 | **Fault tolerance & availability** | Every record saved to IndexedDB at once; ordered, idempotent, retrying upload; nothing dropped on failure | `frontend/src/services/offlineStore.ts`, `syncManager.ts`, `recordWriter.ts` | `syncQueue.test.ts` (12 tests) |
 | | App + media cached by a service worker; bundle stored per child | `frontend/vite.config.ts`, `frontend/src/services/pwa.ts`, `childBundle.ts` | [docs/OFFLINE_AND_SYNC.md](docs/OFFLINE_AND_SYNC.md); offline demo |
 | | Server: upsert by tablet id, out-of-order records retried, server-side scoring | `backend/src/sync/syncService.ts` | `sync.test.ts`, `mastery.test.ts` |
@@ -352,7 +352,7 @@ npm run dev            # development: API on http://localhost:4000, app on http:
 | `npm run preview` | the demo: builds the PWA, app on http://localhost:4173 with offline mode |
 | `npm run preview:https` | a real tablet on the same Wi-Fi: `https://<laptop-LAN-IP>:4443`, see [docs/TABLET_SETUP.md](docs/TABLET_SETUP.md) |
 | `npm run db:reset` | wipe and re-seed the database, e.g. to repeat the demo |
-| `npm test` | all 472 tests (backend + frontend) |
+| `npm test` | all 473 tests (backend + frontend) |
 | `npm run typecheck` | TypeScript in both workspaces |
 
 Only one EchoLink API can use port 4000: stop `npm run dev` before `npm run preview`. More commands and team notes:

@@ -48,6 +48,25 @@ export function applyUpdateAtSafePoint() {
   if (updateWaiting && applyUpdate) void applyUpdate(true);
 }
 
+/** After an error: open the page again, in the newest version when there is one. */
+export async function reopenApp() {
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration();
+    await Promise.race([registration?.update(), new Promise((r) => setTimeout(r, 5000))]);
+    const waiting = registration?.waiting ?? registration?.installing;
+    if (waiting) {
+      const changed = new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }));
+      const ask = () => waiting.state === 'installed' && waiting.postMessage({ type: 'SKIP_WAITING' });
+      waiting.addEventListener('statechange', ask);
+      ask();
+      await Promise.race([changed, new Promise((r) => setTimeout(r, 15_000))]);
+    }
+  } catch {
+    // No service worker or no connection: a plain reload.
+  }
+  location.reload();
+}
+
 const warmed = new Set<string>();
 
 /** Resolves true once a service worker controls this page (false if there is none, e.g. `npm run dev`). */

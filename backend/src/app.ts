@@ -85,6 +85,11 @@ function serveFrontend(app: express.Express, dist: string) {
       },
     }),
   );
+  // A script of an older version is gone: say so, never answer with a web page.
+  app.use('/assets', (_req, res) => {
+    noCache(res);
+    res.status(404).end();
+  });
   app.use((req, res, next) => {
     if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/api/') || req.path.startsWith('/media/')) return next();
     noCache(res);

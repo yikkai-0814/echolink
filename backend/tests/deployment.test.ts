@@ -49,6 +49,12 @@ describe('one web service: API + built app on one origin', () => {
     expect(res.headers['cache-control']).toBe('no-cache');
   });
 
+  it('answers 404 for a script of an older version, not the web page', async () => {
+    const res = await request(app).get('/assets/charts-old999.js');
+    expect(res.status).toBe(404);
+    expect(res.headers['cache-control']).toBe('no-cache');
+  });
+
   it('caches hashed assets for a year', async () => {
     const res = await request(app).get('/assets/index-abc123.js');
     expect(res.headers['cache-control']).toContain('max-age=31536000');

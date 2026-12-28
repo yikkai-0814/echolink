@@ -24,6 +24,7 @@
  */
 import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
+import { ErrorPage } from './ErrorPage';
 import { RequireRole } from './RequireRole';
 import { ProfileProvider } from './ProfileProvider';
 import { ChildHome } from './ChildHome';
@@ -44,45 +45,50 @@ const AdminHome = lazy(() => import('../features/admin/AdminHome').then((m) => (
 const staff = (page: ReactNode) => <Suspense fallback={<div className="staff-theme min-h-full" />}>{page}</Suspense>;
 
 export const router = createBrowserRouter([
-  { path: '/', element: <PictureLogin /> },
-  { path: '/staff/login', element: <StaffLogin /> },
   {
-    path: '/child',
-    element: (
-      <RequireRole roles={['CHILD']}>
-        <ProfileProvider />
-      </RequireRole>
-    ),
+    errorElement: <ErrorPage />,
     children: [
-      { index: true, element: <ChildHome /> },
-      { path: 'learn', element: <UnitPicker /> },
-      { path: 'learn/:unitId', element: <LearningEngine /> },
-      { path: 'numbers', element: <NumbersSession /> },
-      { path: 'talk', element: <CommunicationBoard /> },
+      { path: '/', element: <PictureLogin /> },
+      { path: '/staff/login', element: <StaffLogin /> },
+      {
+        path: '/child',
+        element: (
+          <RequireRole roles={['CHILD']}>
+            <ProfileProvider />
+          </RequireRole>
+        ),
+        children: [
+          { index: true, element: <ChildHome /> },
+          { path: 'learn', element: <UnitPicker /> },
+          { path: 'learn/:unitId', element: <LearningEngine /> },
+          { path: 'numbers', element: <NumbersSession /> },
+          { path: 'talk', element: <CommunicationBoard /> },
+        ],
+      },
+      {
+        path: '/teacher',
+        element: (
+          <RequireRole roles={['TEACHER', 'ADMIN']}>
+            <Outlet />
+          </RequireRole>
+        ),
+        children: [
+          { index: true, element: staff(<TeacherDashboard />) },
+          { path: 'students', element: staff(<StudentsPage />) },
+          { path: 'students/:id', element: staff(<StudentPage />) },
+          { path: 'content', element: staff(<ContentBuilder />) },
+          { path: 'reports', element: staff(<ReportsPage />) },
+        ],
+      },
+      {
+        path: '/admin',
+        element: (
+          <RequireRole roles={['ADMIN']}>
+            {staff(<AdminHome />)}
+          </RequireRole>
+        ),
+      },
+      { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
-  {
-    path: '/teacher',
-    element: (
-      <RequireRole roles={['TEACHER', 'ADMIN']}>
-        <Outlet />
-      </RequireRole>
-    ),
-    children: [
-      { index: true, element: staff(<TeacherDashboard />) },
-      { path: 'students', element: staff(<StudentsPage />) },
-      { path: 'students/:id', element: staff(<StudentPage />) },
-      { path: 'content', element: staff(<ContentBuilder />) },
-      { path: 'reports', element: staff(<ReportsPage />) },
-    ],
-  },
-  {
-    path: '/admin',
-    element: (
-      <RequireRole roles={['ADMIN']}>
-        {staff(<AdminHome />)}
-      </RequireRole>
-    ),
-  },
-  { path: '*', element: <Navigate to="/" replace /> },
 ]);
