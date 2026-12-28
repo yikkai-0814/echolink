@@ -152,8 +152,8 @@ function Things({ thing, count, sum, stacked, tall, done, onCount }: ThingsProps
   const perRow = onTop ? 4 : adding ? count + sum.b : rows === 1 ? Math.max(count, 3) : count > ROW ? ROW : 3;
   // What the boxes' edges and the + need besides the pictures.
   const across = adding && !onTop ? '9.5rem' : '2.5rem';
-  const down = onTop ? '4.75rem' : '2rem';
-  const size = `min(9.25rem, calc((100cqw - ${across}) / ${perRow}), calc((${tall ? '52cqh' : '44cqh'} - ${down}) / ${rows} / 1.2))`;
+  const down = onTop ? '5rem' : '2rem';
+  const size = `min(9.25rem, calc((100cqw - ${across}) / ${perRow}), calc((${tall ? '52cqh' : '44cqh'} - ${down}) / ${rows}))`;
 
   const countOne = (i: number) => {
     if (done || counted[i]) return;
@@ -172,7 +172,7 @@ function Things({ thing, count, sum, stacked, tall, done, onCount }: ThingsProps
             </span>
           )}
           <div
-            className={`flex flex-wrap rounded-[2rem] bg-[#efe9fa] px-5 ${onTop ? 'pt-2 pb-1' : 'pt-5 pb-3'} ${count > ROW ? 'justify-start' : 'justify-center'}`}
+            className={`flex flex-wrap justify-center rounded-[2rem] bg-[#efe9fa] px-5 ${onTop ? 'py-2' : 'py-4'}`}
             style={{ maxWidth: `calc(${perRow} * ${size} + 2.5rem)` }}
           >
             {Array.from({ length: inGroup }, (_, k) => {
@@ -195,16 +195,17 @@ function Thing({ src, size, number, taken, onTap }: { src: string; size: string;
       {...tap}
       disabled={taken}
       aria-label={taken ? 'Taken away' : number ? String(number) : 'Count this one'}
-      className="relative flex flex-col items-center [container-type:inline-size]"
-      style={{ width: size, height: `calc(${size} * 1.2)` }}
+      className="relative grid place-items-center [container-type:inline-size]"
+      style={{ width: size, height: size }}
     >
       <img src={src} alt="" draggable={false} className="h-[84cqw] w-[84cqw] object-contain" style={{ opacity: taken ? 0.3 : 1, transition: 'opacity 600ms ease' }} />
-      <svg aria-hidden viewBox="0 0 84 84" className="absolute top-0 h-[84cqw] w-[84cqw]" style={{ opacity: taken ? 1 : 0, transition: 'opacity 600ms ease' }}>
+      <svg aria-hidden viewBox="0 0 84 84" className="absolute inset-[8cqw] h-[84cqw] w-[84cqw]" style={{ opacity: taken ? 1 : 0, transition: 'opacity 600ms ease' }}>
         <path d="M12 72 72 12" stroke="#6b6779" strokeWidth="6" strokeLinecap="round" />
       </svg>
+      {/* On the picture's corner, so the picture itself stays in the middle. */}
       <span
         aria-hidden
-        className="grid size-[31cqw] place-items-center rounded-full bg-[#6c58a3] text-[19cqw] leading-none font-extrabold text-white"
+        className="absolute right-[2cqw] bottom-[2cqw] grid size-[34cqw] place-items-center rounded-full bg-[#6c58a3] text-[21cqw] leading-none font-extrabold text-white"
         style={{ opacity: number ? 1 : 0 }}
       >
         {number}
