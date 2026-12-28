@@ -1,7 +1,7 @@
 /**
  * Teacher Dashboard, for the teacher's own students (an admin sees all; the
  * backend does the filtering):
- *   1. words waiting for approval, next to this week's first-try accuracy
+ *   1. words and levels waiting for approval, next to this week's first-try accuracy
  *      with its trend over 4 weeks
  *   2. sessions per day (this week), sentences spoken in Talk, recent activity
  * Everything refreshes every 15 s (useClassOverview, ApprovalQueue).

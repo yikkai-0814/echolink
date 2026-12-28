@@ -69,6 +69,19 @@ Tap **Numbers** on the home screen. Five questions, with the same stars, speaker
 Each child has one level for Learn and one for Numbers. The teacher sets them under **Students** → the child →
 *Progress*, with **+** and **−** next to each level.
 
+### Moving up a level
+
+The app suggests the next level when the child was right on the first tap at least 80% of the time (12 of 15) over the
+last 3 finished sessions at the current level. It never changes a level by itself:
+
+1. The dashboard's **Waiting for your approval** list shows, for example, *Siti is ready for Numbers Level 2* with
+   *"13 of 15 first try, last 3 sessions"*. The child's *Progress* page says so too.
+2. **Move up**: the child starts the new level from the next session.
+3. **Not yet**: the child stays. The level is suggested again after 3 new sessions, if the child is still ready.
+
+If newer sessions go less well before the teacher decides, the suggestion disappears. Setting a level with **+** or **−**
+also closes it. Level 2 is the highest level for now, so nothing is suggested above it.
+
 ### Learn levels
 
 - **Level 1**: two very different pictures, one from the child's unit and one from another unit (a banana and a glass of
@@ -124,7 +137,7 @@ Click **Students**, then **Adam**. His page has a profile header and three tabs:
 
 ## Teacher: dashboard, students, reports
 
-- **Dashboard**: the words waiting for your approval; this week's first-try accuracy with its trend over 4 weeks; sessions
+- **Dashboard**: the words and levels waiting for your approval; this week's first-try accuracy with its trend over 4 weeks; sessions
   per day and sentences in Talk this week; the most used words; recent activity. The charts have a "Show as table" view.
   Everything refreshes every 15 seconds.
 - **Students**: search by name or unit, and sort by any column (name, units, Learn and Numbers level, accuracy, last

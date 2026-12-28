@@ -1,8 +1,10 @@
 /**
  * The child's levels: one for Learn, one for Numbers. Only a teacher changes
- * them. + and − save at once (PUT /api/students/:id/levels).
+ * them. + and − save at once (PUT /api/students/:id/levels). When the app
+ * suggests the next level, a line here says so; it is decided on the dashboard.
  */
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, ApiError } from '../../services/apiClient';
 import { Notice, boxClass, buttonClass, headingClass } from '../../components/staffUi';
 import type { StudentDetail } from './studentTypes';
@@ -33,6 +35,7 @@ export function LevelSettings({ student, onSaved }: { student: StudentDetail; on
 
   const box = (area: Area, name: string, level: number) => {
     const top = LEVELS[area].length;
+    const ready = student.readyFor?.find((r) => r.area === area);
     const step = (by: number, sign: string, word: string) => (
       <button
         type="button"
@@ -63,6 +66,14 @@ export function LevelSettings({ student, onSaved }: { student: StudentDetail; on
             <span key={i} className={`h-2 flex-1 rounded-full ${i < level ? 'bg-calm-accent' : 'bg-track'}`} />
           ))}
         </div>
+        {ready && (
+          <p className="font-medium">
+            Ready for Level {ready.toLevel}.{' '}
+            <Link to="/teacher" className="font-semibold text-accent-strong hover:underline">
+              Decide on the dashboard
+            </Link>
+          </p>
+        )}
       </section>
     );
   };

@@ -13,12 +13,14 @@
  *   the target (an answer reached after a hint never counts), and stars are
  *   recomputed from the stored answers.
  * - When a learning session is finished, the Mastery Bridge checks the
- *   mastery rule for every card practised in it (masteryService.ts).
+ *   mastery rule for every card practised in it (masteryService.ts), and
+ *   whether the child is ready for the next level (levelService.ts).
  */
 import { prisma } from '../db';
 import { computeSessionStars } from '../services/starRules';
-import { isNumberAnswer } from '../services/levelRules';
+import { isNumberAnswer, type Area } from '../services/levelRules';
 import { evaluateMastery } from '../services/masteryService';
+import { evaluateLevel } from '../services/levelService';
 import type { SyncRecord } from './syncSchemas';
 
 export interface SyncResult {
@@ -50,13 +52,17 @@ export async function ingestRecords(studentId: string, records: SyncRecord[]): P
     }
   }
 
+  const finishedAreas = new Set<Area>();
   for (const sessionId of touchedSessions) {
-    const practised = await recomputeSession(sessionId);
+    const finished = await recomputeSession(sessionId);
     // Mastery Bridge: only finished sessions count, so a suggestion never
     // appears halfway through a session. Re-sending the same batch is safe:
     // evaluateMastery() skips cards that already have a suggestion.
-    if (practised) await evaluateMastery(studentId, practised);
+    // Numbers are not words, so they are never mastered.
+    if (finished?.area === 'learn') await evaluateMastery(studentId, finished.targetIds);
+    if (finished) finishedAreas.add(finished.area);
   }
+  for (const area of finishedAreas) await evaluateLevel(studentId, area);
   return result;
 }
 
@@ -140,10 +146,9 @@ async function storeAacEvent(studentId: string, record: Extract<SyncRecord, { ty
 
 /**
  * Re-derive a session's totals from its stored answers.
- * @returns the target card ids practised, if a Learn session is now complete
- *          (null otherwise: numbers are not words, so they are never mastered)
+ * @returns the area and what was asked, if the session is now complete (null otherwise)
  */
-async function recomputeSession(sessionId: string): Promise<string[] | null> {
+async function recomputeSession(sessionId: string): Promise<{ area: Area; targetIds: string[] } | null> {
   const session = await prisma.learningSession.findUnique({
     where: { id: sessionId },
     include: { attempts: { select: { firstTryCorrect: true, targetCardId: true } } },
@@ -167,5 +172,5 @@ async function recomputeSession(sessionId: string): Promise<string[] | null> {
       data: { consumedAt: new Date() },
     });
   }
-  return completed && session.area === 'learn' ? [...new Set(session.attempts.map((a) => a.targetCardId))] : null;
+  return completed ? { area: session.area as Area, targetIds: [...new Set(session.attempts.map((a) => a.targetCardId))] } : null;
 }

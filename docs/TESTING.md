@@ -32,6 +32,10 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
   session is running, exactly one (apple) when it ends, none twice on re-sync; another teacher can't see or approve it
   (404); approving puts apple on the board after the existing cards; deciding twice gets 409; "Not yet"
   re-suggests only after new practice; AAC sentences sync idempotently.
+- **`levelRule.test.ts`** and **`levels.test.ts`**: moving up a level. 12 of 15 is enough, 11 is not; exactly the last 3
+  sessions, all at the current level; nothing above the highest level; only suggested, never changed by itself; kept up to
+  date or withdrawn after newer sessions; "Move up" changes one level once; "Not yet" waits for 3 new sessions; another
+  teacher gets 404 and a child 403.
 - **`teacherTools.test.ts`**: settings reach the child's bundle; a partial change keeps the rest; volume never above
   the maximum; invalid values and unknown fields get 400; background pictures default on; unit assignment; board cards
   (added at the end, never moved, core cards refused, pending suggestion approved), removing them; the progress report
@@ -84,6 +88,7 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
   automatic or 2/3/4 pictures, no repeats in a row, scripted plan; at level 1, always tapping the fruit, or the same
   side, stays below 80%) and first-try scoring.
 - **`features/mastery/masteryText.test.ts`**: the wording of the approval suggestion.
+- **`features/mastery/ApprovalQueue.test.tsx`**: words and levels in one list, and that each button decides its own row.
 - **`features/progress/classOverview.test.ts`**: dashboard figures (week starts Monday, pooled accuracy, daily trend,
   sessions per day, activity feed) and the Students table search and sort.
 - **`features/progress/progress.test.ts`**: "no data" shows as "–", rounding, "needs practice first" order.

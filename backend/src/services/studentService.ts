@@ -28,7 +28,7 @@ export async function listStudents(caller: AuthUser) {
     include: {
       user: { select: { id: true, name: true, avatarUrl: true, avatarAnimal: true, active: true } },
       teacher: { select: { id: true, name: true } },
-      _count: { select: { suggestions: { where: { status: 'PENDING' } } } },
+      _count: { select: { suggestions: { where: { status: 'PENDING' } }, levelSuggestions: { where: { status: 'PENDING' } } } },
     },
     orderBy: { user: { name: 'asc' } },
   });
@@ -41,7 +41,8 @@ export async function listStudents(caller: AuthUser) {
     active: p.user.active,
     teacher: p.teacher,
     starTotal: stars[p.userId] ?? 0,
-    pendingSuggestions: p._count.suggestions,
+    /** Words and levels waiting for the teacher. */
+    pendingSuggestions: p._count.suggestions + p._count.levelSuggestions,
   }));
 }
 
@@ -52,11 +53,12 @@ export async function getStudent(studentId: string) {
       user: { select: { id: true, name: true, avatarUrl: true, avatarAnimal: true, active: true } },
       teacher: { select: { id: true, name: true } },
       assignments: { include: { unit: true } },
+      levelSuggestions: { where: { status: 'PENDING' }, select: { area: true, toLevel: true } },
     },
   });
   if (!p) throw new HttpError(404, 'Student not found');
   const stars = await starTotals([studentId]);
-  const { user, teacher, assignments, userId, teacherId: _t, ...settings } = p;
+  const { user, teacher, assignments, levelSuggestions, userId, teacherId: _t, ...settings } = p;
   return {
     id: userId,
     name: user.name,
@@ -67,6 +69,7 @@ export async function getStudent(studentId: string) {
     settings,
     units: assignments.map((a) => ({ id: a.unit.id, key: a.unit.key, nameEn: a.unit.nameEn, nameMs: a.unit.nameMs })),
     starTotal: stars[studentId] ?? 0,
+    readyFor: levelSuggestions,
   };
 }
 

@@ -1,7 +1,7 @@
 /**
  * Students: a searchable, sortable table of the teacher's students (an admin
  * sees all). Columns: name, units, Learn and Numbers level, first-try accuracy
- * (all time), last active, stars, words waiting for approval. A row opens the student's page.
+ * (all time), last active, stars, words and levels waiting for approval. A row opens the student's page.
  * Search / sort are pure functions in classOverview.ts (tested).
  */
 import { useState } from 'react';

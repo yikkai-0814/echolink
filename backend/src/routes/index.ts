@@ -14,6 +14,7 @@
  * | /sync         | CHILD (own data)  |
  * | /students     | TEACHER, ADMIN    |
  * | /mastery      | TEACHER, ADMIN    |
+ * | /levels       | TEACHER, ADMIN    |
  * | /content      | TEACHER, ADMIN    |
  * | /admin        | ADMIN             |
  */
@@ -26,6 +27,7 @@ import { meRoutes } from './meRoutes';
 import { studentRoutes } from './studentRoutes';
 import { adminRoutes } from './adminRoutes';
 import { masteryRoutes } from './masteryRoutes';
+import { levelRoutes } from './levelRoutes';
 import { contentRoutes } from './contentRoutes';
 import { syncRoutes } from '../sync/syncRoutes';
 import { prisma } from '../db';
@@ -51,6 +53,7 @@ apiRouter.use('/me', authenticate, requireRole('CHILD'), meRoutes);
 apiRouter.use('/sync', authenticate, requireRole('CHILD'), syncRoutes);
 apiRouter.use('/students', authenticate, requireRole('TEACHER', 'ADMIN'), studentRoutes);
 apiRouter.use('/mastery', authenticate, requireRole('TEACHER', 'ADMIN'), masteryRoutes);
+apiRouter.use('/levels', authenticate, requireRole('TEACHER', 'ADMIN'), levelRoutes);
 apiRouter.use('/content', authenticate, requireRole('TEACHER', 'ADMIN'), contentRoutes);
 apiRouter.use('/admin', authenticate, requireRole('ADMIN'), adminRoutes);
 
