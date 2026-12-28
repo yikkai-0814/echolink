@@ -106,7 +106,7 @@ export function StaffLayout({ title, subtitle, actions, children }: Props) {
             <LiveStatus />
           </div>
         </header>
-        <div className="flex w-full max-w-[90rem] flex-1 flex-col gap-4">{children}</div>
+        <div className="flex w-full flex-1 flex-col gap-4">{children}</div>
       </main>
 
       {menuOpen && (

@@ -247,6 +247,19 @@
 .table-wrap {
   container-type: inline-size;
 }
+/* The Students table has eight columns: closer together in a narrow box, so the last one is never cut off. */
+@container (max-width: 55rem) {
+  .stack-table.sortable > * > tr > :is(th, td) {
+    padding-inline: 0.4375rem;
+  }
+  .stack-table.sortable > * > tr > :first-child {
+    padding-left: 1rem;
+  }
+  /* Only the sorted column shows its arrow. Every heading can still be tapped. */
+  .stack-table.sortable > thead th:not([aria-sort='ascending'], [aria-sort='descending']) svg {
+    display: none;
+  }
+}
 @container (max-width: 43.99rem) {
   .stack-table {
     min-width: 0 !important;
