@@ -5,7 +5,7 @@ npm test             # backend + frontend (Vitest)
 npm run typecheck    # TypeScript, both workspaces
 ```
 
-443 tests: 245 backend (Vitest + Supertest against the real Express app) and 198 frontend (Vitest; IndexedDB tests use
+448 tests: 245 backend (Vitest + Supertest against the real Express app) and 203 frontend (Vitest; IndexedDB tests use
 fake-indexeddb). The backend tests use their own throwaway database (`backend/prisma/test.db`), rebuilt from the
 migrations on every run, and their own uploads folder (`backend/tests/.uploads/`). They never touch the development
 data.
@@ -84,6 +84,8 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
 - **`features/learning/activities/numbers/numbers.test.tsx`**: Numbers levels 1 to 5: every number or a different sum each time, guessing by
   place or size stays below 80%, the right question and sum in English and Malay, dots after one wrong tap, glow after two, counting aloud, Malay words, and that every
   picture and recording exists.
+- **`services/tabletChildren.test.ts`**: who can log in without a connection: each child who has used the tablet, never a
+  teacher or admin; a child who is no longer in the server's list is forgotten.
 - **`services/speechVoice.test.ts`**: the device voice for a text without a recording: Malay, then Indonesian, then the normal voice.
 - **`services/serverReady.test.ts`**: what counts as "the server is waking up" (also a host that blocks us), waiting until it is
   ready, and asking less often after a minute.

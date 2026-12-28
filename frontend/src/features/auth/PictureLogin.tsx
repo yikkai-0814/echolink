@@ -9,13 +9,18 @@
  * just above the middle of the screen, and appear together once the list has arrived, so
  * nothing jumps.
  *
+ * Without a connection the page shows the children who have used this tablet
+ * before (tabletChildren.ts), and they log in as usual. It keeps asking for the
+ * server, and the full list comes back by itself.
+ *
  * No star counts here: this screen is public, and stars are a personal reward,
  * not something to compare (Proposal Module 7).
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { api } from '../../services/apiClient';
-import { SLOW_MS, isConnectionProblem } from '../../services/serverReady';
+import { ApiError, api } from '../../services/apiClient';
+import { CHECK_EVERY_MS, SLOW_MS, isConnectionProblem, pause, waitForServer } from '../../services/serverReady';
+import { childrenOnTablet, keepOnly, type Avatar } from '../../services/tabletChildren';
 import { useCalmTap } from '../../components/useCalmTap';
 import { useAuth } from '../../app/AuthProvider';
 import { homeFor } from '../../app/RequireRole';
@@ -24,13 +29,6 @@ import { LockIcon } from '../../components/icons';
 import { MeadowScene } from '../../components/MeadowScene';
 import { WakingUp } from '../../components/WakingUp';
 import { applyUpdateAtSafePoint } from '../../services/pwa';
-
-interface Avatar {
-  id: string;
-  firstName: string;
-  avatarUrl: string | null;
-  avatarAnimal?: string | null;
-}
 
 function AvatarTile({ avatar, onChoose }: { avatar: Avatar; onChoose: (a: Avatar) => void }) {
   const tap = useCalmTap(() => onChoose(avatar));
@@ -47,17 +45,25 @@ function AvatarTile({ avatar, onChoose }: { avatar: Avatar; onChoose: (a: Avatar
 }
 
 export function PictureLogin() {
-  const { user, loginChild } = useAuth();
+  const { user, loginChild, loginChildOffline } = useAuth();
   const navigate = useNavigate();
   const [avatars, setAvatars] = useState<Avatar[] | null>(null);
   const [waking, setWaking] = useState(false);
+  const [offline, setOffline] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      setAvatars(await api.get<Avatar[]>('/auth/avatars'));
+      const list = await api.get<Avatar[]>('/auth/avatars');
+      keepOnly(list.map((a) => a.id));
+      setAvatars(list);
+      setOffline(false);
       setWaking(false);
-    } catch {
-      setWaking(true);
+    } catch (err) {
+      // An ApiError is an answer (the server is starting). Anything else: no connection.
+      const here = err instanceof ApiError ? [] : childrenOnTablet();
+      if (here.length > 0) setAvatars(here);
+      setOffline(here.length > 0);
+      setWaking(here.length === 0);
     }
   }, []);
 
@@ -65,6 +71,19 @@ export function PictureLogin() {
     applyUpdateAtSafePoint(); // nobody is mid-session here: safe moment for an app update
     void load();
   }, [load]);
+
+  // Offline: get the full list as soon as there is a connection.
+  useEffect(() => {
+    if (!offline) return;
+    const stop = new AbortController();
+    void (async () => {
+      while (await waitForServer(stop.signal)) {
+        await load(); // success ends this loop: `offline` becomes false
+        await pause(CHECK_EVERY_MS, stop.signal);
+      }
+    })();
+    return () => stop.abort();
+  }, [offline, load]);
 
   // No answer yet: the server is probably starting.
   useEffect(() => {
@@ -78,13 +97,15 @@ export function PictureLogin() {
   if (waking) return <WakingUp onReady={() => void load()} />;
 
   const choose = async (a: Avatar) => {
+    if (offline && loginChildOffline(a.id)) return navigate('/child');
     const slow = window.setTimeout(() => setWaking(true), SLOW_MS);
     try {
       await loginChild(a.id);
       navigate('/child');
     } catch (err) {
-      if (isConnectionProblem(err)) setWaking(true);
-      else void load(); // e.g. this child was just made inactive: show who is here now
+      if (!(err instanceof ApiError) && loginChildOffline(a.id)) navigate('/child');
+      else if (err instanceof ApiError && isConnectionProblem(err)) setWaking(true);
+      else void load(); // no connection, or this child was just made inactive: show who can log in now
     } finally {
       window.clearTimeout(slow);
     }
@@ -105,7 +126,12 @@ export function PictureLogin() {
       </main>
 
       {/* For adults, at the bottom. */}
-      <div className="flex w-full shrink-0 grow-[5] basis-[0px] items-end justify-end">
+      <div className="flex w-full shrink-0 grow-[5] basis-[0px] flex-wrap items-end justify-end gap-x-6">
+        {offline && (
+          <p role="status" className="mt-8 mr-auto max-w-[34rem] rounded-[1.25rem] bg-[#fffdf8] px-5 py-3 text-base leading-snug font-bold">
+            <strong className="font-extrabold">For the teacher:</strong> no internet. These children have used this tablet before and can go on. Their work is saved here and sent later.
+          </p>
+        )}
         <Link
           to="/staff/login"
           data-adult-link

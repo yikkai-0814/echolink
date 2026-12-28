@@ -191,7 +191,8 @@ npm run preview    # builds the app, then API on :4000 + built app (with service
 1. Open http://localhost:4173 and tap **Adam** while online. The service worker installs and downloads all of Adam's
    pictures and recordings in the background (a few seconds).
 2. Go offline: Chrome DevTools → *Network* → **Offline**, or Airplane Mode on a tablet.
-3. Reload: the app still opens, with Adam's board and units.
+3. Reload: the app still opens, with Adam's board and units. After **Hold to log out**, the login page shows the children
+   who have used this device, and they can log in.
 4. Talk → **I want** + **water** → **Speak**. The recording plays at once. On the home screen, the small line at
    the bottom left says *"Offline · 1 saved on this tablet, will upload later"*. Reloading or closing the tab loses
    nothing. A whole Learn session also works offline.

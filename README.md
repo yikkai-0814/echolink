@@ -32,7 +32,7 @@
   <img alt="JWT (jsonwebtoken 9)" src="https://img.shields.io/badge/JWT-jsonwebtoken_9-D63AFF?logo=jsonwebtokens&logoColor=white">
   <img alt="Vitest 3" src="https://img.shields.io/badge/Vitest-3-6E9F18?logo=vitest&logoColor=white">
   <img alt="Supertest 7" src="https://img.shields.io/badge/Supertest-7-4B5563">
-  <img alt="443 tests passing" src="https://img.shields.io/badge/tests-437_passing-2E6B4A">
+  <img alt="448 tests passing" src="https://img.shields.io/badge/tests-448_passing-2E6B4A">
 </p>
 
 ## Contents
@@ -143,11 +143,12 @@ from fresh demo data (see the tips below).
 
 **Trying offline mode on a phone or tablet:**
 
-1. Open the live site on the device **while it is online**, tap **Adam**, and open **Learn** and **Talk** once. The
-   app and all of Adam's pictures and recordings are now saved on the device. (Optional: *Add to Home Screen*, below.)
+1. Open the live site on the device **while it is online**, tap **Adam** and wait about a minute on the home page. The
+   app and all of Adam's pictures and recordings are now saved on the device. Do the same for every child who will use it. (Optional: *Add to Home Screen*, below.)
 2. Turn on **Airplane Mode**.
 3. On **Talk**, tap **I want** + **water** → **Speak**: the recording plays at once. Back on the home screen it says
-   *"Offline · 1 saved on this tablet"*. The app even starts again with no connection.
+   *"Offline · 1 saved on this tablet"*. The app even starts again with no connection, and
+   another child who has used this device can log in.
 4. Turn Airplane Mode off: within a few seconds the home screen says *"All saved"*, and the teacher's *Progress* tab
    for Adam shows *"I want water"* within 15 seconds.
 
@@ -349,7 +350,7 @@ npm run dev            # development: API on http://localhost:4000, app on http:
 | `npm run preview` | the demo: builds the PWA, app on http://localhost:4173 with offline mode |
 | `npm run preview:https` | a real tablet on the same Wi-Fi: `https://<laptop-LAN-IP>:4443`, see [docs/TABLET_SETUP.md](docs/TABLET_SETUP.md) |
 | `npm run db:reset` | wipe and re-seed the database, e.g. to repeat the demo |
-| `npm test` | all 443 tests (backend + frontend) |
+| `npm test` | all 448 tests (backend + frontend) |
 | `npm run typecheck` | TypeScript in both workspaces |
 
 Only one EchoLink API can use port 4000: stop `npm run dev` before `npm run preview`. More commands and team notes:
@@ -415,12 +416,10 @@ The full layout with every module is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE
 
 ## Known issues / TODO
 
-- [ ] **Bahasa Melayu recordings.** `backend/media/audio/ms-default/` has no recordings yet, so for a BM child (Siti)
-  the core row, board words and prompts are read by the browser's text-to-speech, usually with an English voice.
-  Record the clips listed in that folder's `README.txt` (at least the five core words, Siti's board words and the two
-  phrases), or record them in the app as the admin. How: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#bahasa-melayu-recordings).
-- [ ] **Picture login needs a connection.** A child who is already logged in keeps working offline, but switching to
-  another child needs the server once. For the offline demo, log Adam in while the Wi-Fi is on.
+- [ ] **Bahasa Melayu voice.** The recordings are made with a computer voice, like the English ones. Real recordings would
+  sound better: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#bahasa-melayu-recordings).
+- [ ] **Each child needs a connection the first time on a tablet.** After that they can log in, learn and talk there
+  without one. Teacher and admin pages always need a connection.
 - [ ] **Offline mode on a tablet over the laptop's Wi-Fi needs a trusted certificate** (mkcert, see
   [docs/TABLET_SETUP.md](docs/TABLET_SETUP.md)). The live demo is HTTPS and needs nothing; on the laptop,
   `npm run preview` has full offline mode with no setup.

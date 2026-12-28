@@ -6,6 +6,7 @@
  * It keeps asking the server by itself. After a long wait it says "Ready!" for
  * a moment, then calls `onReady`. After a minute the teacher is told to check
  * the Wi-Fi and gets "Try again", which asks at once.
+ * When the tablet itself has no connection, the teacher is told that instead.
  * No sound and no loops. With motion off the flowers are simply open, one more
  * at a time, and the sun changes place only together with them.
  */
@@ -55,6 +56,7 @@ export function WakingUp({ onReady }: { onReady(): void }) {
     return () => stop.abort();
   }, [round]);
 
+  const offline = navigator.onLine === false; // looked at again every second
   const slow = !isReady && showTryAgain(seconds, triedAt);
 
   return (
@@ -68,9 +70,9 @@ export function WakingUp({ onReady }: { onReady(): void }) {
       </div>
       <div className={`flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-[1.75rem] bg-[#fffdf8] px-6 py-3 text-center ${isReady ? 'invisible' : ''}`}>
         <p className="text-lg leading-snug font-bold stacked:text-base compact:text-base">
-          <strong className="font-extrabold">For the teacher:</strong> {slow ? 'this is slower than usual.' : 'EchoLink is starting.'}
+          <strong className="font-extrabold">For the teacher:</strong> {offline ? 'this tablet has no internet.' : slow ? 'this is slower than usual.' : 'EchoLink is starting.'}
           <br />
-          {slow ? 'Please check the Wi-Fi.' : 'This can take up to a minute.'}
+          {offline ? 'Each child needs Wi-Fi the first time on this tablet.' : slow ? 'Please check the Wi-Fi.' : 'This can take up to a minute.'}
         </p>
         {slow && (
           <CalmButton

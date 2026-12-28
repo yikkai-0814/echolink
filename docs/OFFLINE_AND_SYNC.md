@@ -50,7 +50,7 @@ The server side is `backend/src/sync/` (phase b), which is idempotent: each reco
    with its end time. The row keeps its place in the order and is queued again.
 5. **Each child's records go up with that child's own token.** The server takes the student id from the token, never
    from the record. A token is kept in IndexedDB while that child has queued records, so a shared classroom tablet
-   can upload Adam's sentences after Adam has logged out and Siti has logged in. The token is deleted once Adam's
+   can upload Adam's sentences after Adam has logged out and Siti has logged in. This upload copy is deleted once Adam's
    queue is empty.
 6. **A refused token (401: expired or deactivated) never deletes records.** They wait until the child logs in again.
 7. **No endless retries.** A record the server says is invalid (400) is found by re-sending one at a time and
@@ -71,6 +71,16 @@ The server side is `backend/src/sync/` (phase b), which is idempotent: each reco
 - `navigator.storage.persist()` asks the browser not to clear this storage when space runs low. Browsers decide;
   installed PWAs are usually granted it.
 
+## Logging in without a connection
+
+- When a child's bundle is stored, the tablet also keeps their picture and login (`tabletChildren.ts`, localStorage).
+  Without a connection the login page shows these children, and a tap on the picture logs in with the saved login.
+- The page keeps asking for the server. When it answers, the full list returns, and a child who is no longer in it
+  (inactive or removed) is forgotten on the tablet.
+- The saved login stays after logging out. A child's login has no password anyway, and it only reaches that child's own
+  data. Teacher and admin logins are never kept this way.
+- If nobody has used the tablet yet, the "Waking up" page tells the teacher that there is no internet.
+
 ## App updates
 
 A new version of the service worker waits (`registerType: 'prompt'`). It is applied only on the child home screen or
@@ -80,8 +90,8 @@ first visit.
 
 ## Limits (known, accepted for the prototype)
 
-- **Logging in needs a connection.** A child already logged in keeps working offline (the token is on the tablet).
-  Picture login for another child needs the server once.
+- **Each child needs a connection the first time on a tablet**, so their data can be downloaded. The login page shows only
+  the children who have used this tablet while it is offline.
 - **The service worker needs a trusted HTTPS certificate** on a tablet (or `http://localhost`). With the self-signed
   certificate of `npm run preview:https` the app works online and the microphone works, but Chrome will not install
   the service worker. Use mkcert (see the README).

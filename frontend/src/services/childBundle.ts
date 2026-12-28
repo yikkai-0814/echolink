@@ -9,6 +9,7 @@
 import { api } from './apiClient';
 import { authStorage } from './authStorage';
 import { loadBundle, saveBundle } from './offlineStore';
+import { rememberChild } from './tabletChildren';
 import { numberSoundUrls } from '../features/learning/activities/numbers/numberSounds';
 import { isConnectionProblem } from './serverReady';
 
@@ -91,10 +92,16 @@ export const STORED_AFTER_MS = 1500;
  * - a real answer like 401/403/404: an error, so old data is not used
  */
 export async function fetchChildBundle(onLate?: (b: ChildBundle) => void): Promise<ChildBundle> {
-  const studentId = authStorage.load()?.user.id;
+  const auth = authStorage.load();
+  const studentId = auth?.user.id;
   const stored = () => (studentId ? loadBundle(studentId).catch(() => null) : Promise.resolve(null));
   const fresh = api.get<ChildBundle>('/me/bundle').then(async (bundle) => {
-    if (studentId) await saveBundle(studentId, bundle).catch((e) => console.warn('[offline] bundle not stored', e));
+    if (auth && studentId) {
+      await saveBundle(studentId, bundle).then(
+        () => rememberChild(auth, bundle.student), // from now on this child can also log in offline
+        (e) => console.warn('[offline] bundle not stored', e),
+      );
+    }
     return bundle;
   });
   try {

@@ -5,10 +5,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { api, AUTH_EXPIRED_EVENT } from '../services/apiClient';
 import { authStorage, type SessionUser, type StoredAuth } from '../services/authStorage';
 import { rememberChildLogin } from '../services/syncManager';
+import { savedLogin } from '../services/tabletChildren';
 
 interface AuthContextValue {
   user: SessionUser | null;
   loginChild(studentId: string): Promise<SessionUser>;
+  /** Without a connection: a child who has used this tablet before. False if there is no saved login. */
+  loginChildOffline(studentId: string): boolean;
   loginStaff(email: string, password: string): Promise<SessionUser>;
   logout(): void;
 }
@@ -33,6 +36,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [finishLogin],
   );
 
+  const loginChildOffline = useCallback(
+    (studentId: string) => {
+      const saved = savedLogin(studentId);
+      if (saved) finishLogin(saved);
+      return saved !== null;
+    },
+    [finishLogin],
+  );
+
   const loginStaff = useCallback(
     async (email: string, password: string) => finishLogin(await api.post<StoredAuth>('/auth/login', { email, password })),
     [finishLogin],
@@ -52,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
   }, []);
 
-  const value = useMemo(() => ({ user, loginChild, loginStaff, logout }), [user, loginChild, loginStaff, logout]);
+  const value = useMemo(() => ({ user, loginChild, loginChildOffline, loginStaff, logout }), [user, loginChild, loginChildOffline, loginStaff, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
