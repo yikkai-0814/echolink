@@ -1,16 +1,22 @@
 /**
  * Numbers, one question.
  *
- *   level 1  hear "Find 3", choose the number
- *   level 2  hear "How many apples are there?", count the pictures, choose the
- *            number. Tapping a picture puts 1, 2, 3... under it and says that number. This
- *            only helps the child count; it is not an answer and is not saved.
+ *   levels 1, 3  hear "Find 3", choose the number
+ *   levels 2, 3  hear "How many apples are there?", count the pictures, choose
+ *                the number
+ *   level 4      two groups of pictures with + between them
+ *   level 5      one group; some pictures fade and get a line through them:
+ *                they are taken away. "How many apples are left?"
+ *
+ * Tapping a picture puts 1, 2, 3... under it and says that number. This only
+ * helps the child count; it is not an answer and is not saved. After the right
+ * answer at levels 4 and 5 the sum is written beside it: 2 + 1 = 3.
  *
  * Hints: after one wrong tap, dots appear under every number, to count. After
  * two, the right number glows. The dots have their space from the start, so
  * the cards never change size. The picture's name is only heard, never written.
  */
-import { useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useChildLayout } from '../../../../app/childLayout';
 import { useCalmTap } from '../../../../components/useCalmTap';
 import { audioService } from '../../../../services/audioService';
@@ -19,15 +25,21 @@ import type { QuestionProps } from '../../activityTypes';
 import { AnswerCard, faceClass, toCentre } from '../../AnswerCard';
 import { useErrorlessPrompt } from '../../useErrorlessPrompt';
 import { sayNumber } from './numberSounds';
-import type { NumberQuestion } from './planNumbers';
+import type { NumberQuestion, Sum } from './planNumbers';
 
 /** How a number is stored where Learn stores a card id. */
 export const numberId = (n: number) => `number:${n}`;
 
+/** Dots and pictures go in rows of five: 7 is 5 and 2. */
+const ROW = 5;
+
 export function Numbers(props: QuestionProps<NumberQuestion>) {
-  const { answer, choices, thing } = props.question;
+  const { answer, choices, thing, sum } = props.question;
   const { layout } = useChildLayout();
   const stacked = layout === 'stacked';
+  // More than five pictures take two rows, except on a landscape phone.
+  const tall = stacked || (answer > ROW && layout !== 'compact');
+  const twoRowsOfDots = Math.max(...choices) > ROW;
 
   // "Let's try again" is followed by the question, unless the child has
   // already started counting: then the question would talk over the numbers.
@@ -37,7 +49,7 @@ export function Numbers(props: QuestionProps<NumberQuestion>) {
 
   const gap = layout === 'wide' ? '1.75rem' : '0.875rem';
   // The cards' share of the height: all of it, or what the pictures leave.
-  const room = thing ? (stacked ? '38cqh' : '46cqh') : '100cqh';
+  const room = thing ? (tall ? '38cqh' : '46cqh') : '100cqh';
   const width = `min(${thing ? '13.75rem' : '17rem'}, calc((100cqw - 2 * ${gap}) / 3), calc((${room} - 1.75rem) / 0.8 / 1.1))`;
 
   return (
@@ -45,8 +57,10 @@ export function Numbers(props: QuestionProps<NumberQuestion>) {
       {thing && (
         <Things
           thing={thing.src}
-          count={answer}
+          count={sum ? sum.a : answer}
+          sum={sum}
           stacked={stacked}
+          tall={tall}
           done={state.phase === 'correct'}
           onCount={(n) => {
             countedSinceHint.current = true;
@@ -54,7 +68,7 @@ export function Numbers(props: QuestionProps<NumberQuestion>) {
           }}
         />
       )}
-      <div className="grid shrink-0 justify-center" style={{ gridTemplateColumns: `repeat(${choices.length}, ${width})`, gridAutoRows: `calc(${width} * 0.8)`, gap }}>
+      <div className="relative grid shrink-0 justify-center" style={{ gridTemplateColumns: `repeat(${choices.length}, ${width})`, gridAutoRows: `calc(${width} * 0.8)`, gap }}>
         {choices.map((n, i) => {
           const id = numberId(n);
           const correct = isCorrect(id);
@@ -76,11 +90,11 @@ export function Numbers(props: QuestionProps<NumberQuestion>) {
               <span className={faceClass(correct || cardState(id) === 'glow')}>
                 <span
                   className="text-[38cqw] leading-none font-extrabold"
-                  style={{ transform: dots ? undefined : 'translateY(6.5cqw)', transition: 'transform 300ms ease' }}
+                  style={{ transform: dots ? undefined : `translateY(${twoRowsOfDots ? 11 : 6.5}cqw)`, transition: 'transform 300ms ease' }}
                 >
                   {n}
                 </span>
-                <span aria-hidden data-dots={dots || undefined} className="mt-[4cqw] flex h-[8cqw] justify-center gap-[4cqw]" style={{ opacity: dots ? 1 : 0 }}>
+                <span aria-hidden data-dots={dots || undefined} className="mt-[4cqw] flex flex-wrap content-start justify-center gap-x-[4cqw] gap-y-[3cqw]" style={{ opacity: dots ? 1 : 0, width: '58cqw', height: twoRowsOfDots ? '19cqw' : '8cqw' }}>
                   {Array.from({ length: n }, (_, d) => (
                     <span key={d} className="size-[8cqw] rounded-full bg-[#6c58a3]" />
                   ))}
@@ -89,6 +103,15 @@ export function Numbers(props: QuestionProps<NumberQuestion>) {
             </AnswerCard>
           );
         })}
+        {/* The other two cards are gone, so the sum fits left of the right one. */}
+        {sum && (
+          <span
+            className="pointer-events-none absolute inset-y-0 left-0 flex items-center justify-end pr-[calc(1.1rem+0.05*var(--card))] font-extrabold whitespace-nowrap"
+            style={{ '--card': width, width: `calc(${width} + ${gap})`, fontSize: `calc(${width} * 0.24)`, opacity: state.phase === 'correct' ? 1 : 0, transition: 'opacity 450ms ease 500ms' } as CSSProperties}
+          >
+            {state.phase === 'correct' && `${sum.a} ${sum.op === '+' ? '+' : '−'} ${sum.b} =`}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -96,20 +119,41 @@ export function Numbers(props: QuestionProps<NumberQuestion>) {
 
 interface ThingsProps {
   thing: string;
+  /** In the (first) group. */
   count: number;
+  sum?: Sum;
   stacked: boolean;
+  /** The pictures get the larger share of the height. */
+  tall: boolean;
   /** Answered: no more counting. */
   done: boolean;
   onCount(n: number): void;
 }
 
-/** The pictures to count. One row, or two on a portrait phone when there are 4 or 5. */
-function Things({ thing, count, stacked, done, onCount }: ThingsProps) {
+/** How long all pictures stay whole before some are taken away. */
+const TAKE_AWAY_MS = 900;
+
+/** The pictures to count: one group, or two with + between them (one above the other on a portrait phone). */
+function Things({ thing, count, sum, stacked, tall, done, onCount }: ThingsProps) {
   /** Picture index -> the number it got, in the order the child tapped. */
   const [counted, setCounted] = useState<Record<number, number>>({});
-  const rows = stacked && count > 3 ? 2 : 1;
-  const perRow = rows === 2 ? 3 : Math.max(count, 3);
-  const size = `min(9.25rem, calc((100cqw - 2.5rem) / ${perRow}), calc((${stacked ? '52cqh' : '44cqh'} - 2rem) / ${rows} / 1.2))`;
+  const adding = sum?.op === '+';
+  const takenFrom = sum?.op === '-' ? count - sum.b : count;
+  // First the child sees all of them, then some go. With motion off they are gone from the start.
+  const [gone, setGone] = useState(!motionAllowed());
+  useEffect(() => {
+    const timer = window.setTimeout(() => setGone(true), TAKE_AWAY_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const groups = adding ? [count, sum.b] : [count];
+  const onTop = adding && stacked;
+  const rows = onTop || count > ROW ? (tall ? 2 : 1) : stacked && !adding && count > 3 ? 2 : 1;
+  const perRow = onTop ? 4 : adding ? count + sum.b : rows === 1 ? Math.max(count, 3) : count > ROW ? ROW : 3;
+  // What the boxes' edges and the + need besides the pictures.
+  const across = adding && !onTop ? '9.5rem' : '2.5rem';
+  const down = onTop ? '4.75rem' : '2rem';
+  const size = `min(9.25rem, calc((100cqw - ${across}) / ${perRow}), calc((${tall ? '52cqh' : '44cqh'} - ${down}) / ${rows} / 1.2))`;
 
   const countOne = (i: number) => {
     if (done || counted[i]) return;
@@ -119,25 +163,45 @@ function Things({ thing, count, stacked, done, onCount }: ThingsProps) {
   };
 
   return (
-    <div className="flex shrink-0 flex-wrap justify-center rounded-[2rem] bg-[#efe9fa] px-5 pt-5 pb-3" style={{ maxWidth: `calc(${perRow} * ${size} + 2.5rem)` }}>
-      {Array.from({ length: count }, (_, i) => (
-        <Thing key={i} src={thing} size={size} number={counted[i]} onTap={() => countOne(i)} />
+    <div className={`flex shrink-0 items-center justify-center ${onTop ? 'flex-col' : 'gap-[0.75rem]'}`}>
+      {groups.map((inGroup, g) => (
+        <Fragment key={g}>
+          {g > 0 && (
+            <span aria-hidden className={`grid place-items-center leading-none font-extrabold ${onTop ? 'h-8 text-[2rem]' : 'w-[3rem] text-[4rem]'}`}>
+              +
+            </span>
+          )}
+          <div
+            className={`flex flex-wrap rounded-[2rem] bg-[#efe9fa] px-5 ${onTop ? 'pt-2 pb-1' : 'pt-5 pb-3'} ${count > ROW ? 'justify-start' : 'justify-center'}`}
+            style={{ maxWidth: `calc(${perRow} * ${size} + 2.5rem)` }}
+          >
+            {Array.from({ length: inGroup }, (_, k) => {
+              const i = g === 0 ? k : count + k;
+              const taken = !adding && k >= takenFrom;
+              return <Thing key={i} src={thing} size={size} number={counted[i]} taken={taken && gone} onTap={() => !taken && countOne(i)} />;
+            })}
+          </div>
+        </Fragment>
       ))}
     </div>
   );
 }
 
-function Thing({ src, size, number, onTap }: { src: string; size: string; number?: number; onTap(): void }) {
+function Thing({ src, size, number, taken, onTap }: { src: string; size: string; number?: number; taken: boolean; onTap(): void }) {
   const tap = useCalmTap(onTap);
   return (
     <button
       type="button"
       {...tap}
-      aria-label={number ? String(number) : 'Count this one'}
-      className="flex flex-col items-center [container-type:inline-size]"
+      disabled={taken}
+      aria-label={taken ? 'Taken away' : number ? String(number) : 'Count this one'}
+      className="relative flex flex-col items-center [container-type:inline-size]"
       style={{ width: size, height: `calc(${size} * 1.2)` }}
     >
-      <img src={src} alt="" draggable={false} className="h-[84cqw] w-[84cqw] object-contain" />
+      <img src={src} alt="" draggable={false} className="h-[84cqw] w-[84cqw] object-contain" style={{ opacity: taken ? 0.3 : 1, transition: 'opacity 600ms ease' }} />
+      <svg aria-hidden viewBox="0 0 84 84" className="absolute top-0 h-[84cqw] w-[84cqw]" style={{ opacity: taken ? 1 : 0, transition: 'opacity 600ms ease' }}>
+        <path d="M12 72 72 12" stroke="#6b6779" strokeWidth="6" strokeLinecap="round" />
+      </svg>
       <span
         aria-hidden
         className="grid size-[31cqw] place-items-center rounded-full bg-[#6c58a3] text-[19cqw] leading-none font-extrabold text-white"

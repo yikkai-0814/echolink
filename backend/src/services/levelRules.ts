@@ -5,7 +5,7 @@
 export type Area = 'learn' | 'numbers';
 
 /** Highest level that is BUILT. Nothing above it is suggested or accepted. */
-export const MAX_LEVEL: Record<Area, number> = { learn: 2, numbers: 2 };
+export const MAX_LEVEL: Record<Area, number> = { learn: 2, numbers: 5 };
 
 /**
  * Word mastery uses answers from this Learn level up. At level 1 the two
@@ -15,5 +15,5 @@ export const MAX_LEVEL: Record<Area, number> = { learn: 2, numbers: 2 };
  */
 export const MASTERY_FROM_LEVEL = 2;
 
-/** Numbers levels 1 and 2 ask for 1 to 5. An answer is stored as "number:3" where Learn stores a card id. */
-export const isNumberAnswer = (id: string) => /^number:[1-5]$/.test(id);
+/** Numbers asks for 1 to 10. An answer is stored as "number:3" where Learn stores a card id. */
+export const isNumberAnswer = (id: string) => /^number:([1-9]|10)$/.test(id);

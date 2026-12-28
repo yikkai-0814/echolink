@@ -8,8 +8,8 @@ import type { QuestionProps } from '../../activityTypes';
 import { firstTryAccuracy } from '../../scoring';
 import numbers from './index';
 import { Numbers, numberId } from './Numbers';
-import { numberSoundUrls, sayFind, sayHowMany } from './numberSounds';
-import { planNumbers, type NumberQuestion } from './planNumbers';
+import { numberSoundUrls, sayAnswer, sayFind, sayQuestion } from './numberSounds';
+import { planNumbers, resultOf, type NumberQuestion } from './planNumbers';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const say = vi.hoisted(() => vi.fn(() => Promise.resolve()));
@@ -50,7 +50,34 @@ describe('planning Numbers', () => {
     }
   });
 
-  it.each([1, 2])('level %i: always the same place, the biggest or the smallest stays below 80%%', (level) => {
+  it('level 3: 6 to 10 once each, first two to find, then three to count', () => {
+    for (const qs of sessions(3)) {
+      expect(qs.map((q) => q.answer).sort((a, b) => a - b)).toEqual([6, 7, 8, 9, 10]);
+      expect(qs.map((q) => q.thing !== null)).toEqual([false, false, true, true, true]);
+      expect(qs.every((q) => q.choices.length === 3 && q.choices.includes(q.answer) && q.choices.every((n) => n >= 6 && n <= 10))).toBe(true);
+    }
+  });
+
+  it.each([
+    [4, '+', [2, 3, 4, 5]],
+    [5, '-', [1, 2, 3, 4]],
+  ])('level %i: five different sums with %s, every answer at least once, never the same answer twice in a row', (level, op, possible) => {
+    for (const qs of sessions(level)) {
+      expect(new Set(qs.map((q) => `${q.sum!.a}${q.sum!.op}${q.sum!.b}`)).size).toBe(5);
+      expect([...new Set(qs.map((q) => q.answer))].sort()).toEqual(possible);
+      qs.forEach((q, i) => {
+        expect(q.sum!.op).toBe(op);
+        expect(resultOf(q.sum!)).toBe(q.answer);
+        expect(Math.min(q.sum!.a, q.sum!.b)).toBeGreaterThanOrEqual(1);
+        expect(Math.max(q.sum!.a, q.answer)).toBeLessThanOrEqual(5);
+        expect(q.choices).toContain(q.answer);
+        expect(q.choices.every((n) => n >= 1 && n <= 5)).toBe(true);
+        if (i) expect(q.answer).not.toBe(qs[i - 1].answer);
+      });
+    }
+  });
+
+  it.each([1, 2, 3, 4, 5])('level %i: always the same place, the biggest or the smallest stays below 80%%', (level) => {
     for (const qs of sessions(level)) {
       for (const place of [0, 1, 2]) expect(score(qs, (c) => c[place])).toBeLessThan(0.8);
       expect(score(qs, (c) => Math.max(...c))).toBeLessThan(0.8);
@@ -63,20 +90,33 @@ describe('Numbers pictures and sounds', () => {
   it('every recording exists, and the pictures are built into the app (offline)', () => {
     expect(new Set(THINGS_TO_COUNT.map((t) => t.src)).size).toBe(5);
     for (const p of THINGS_TO_COUNT) expect(p.src).toMatch(/^data:image\/svg/);
-    for (const url of numberSoundUrls('en')) expect(existsSync(`../backend${url}`), url).toBe(true);
-  });
-  it('level 2 asks for the thing in the picture by name; level 1 says the number to find', () => {
-    for (const thing of THINGS_TO_COUNT) {
-      const q = { answer: 1, choices: [1, 2, 3], thing };
-      expect(numbers.promptFor(q, 'en')).toEqual({ url: `/media/audio/numbers-en/how-many-${thing.name}.wav`, text: `How many ${thing.name} are there?` });
-      expect(numberSoundUrls('en')).toContain(numbers.promptFor(q, 'en').url);
+    for (const level of [1, 2, 3, 4, 5]) {
+      const kept = numberSoundUrls('en', level);
+      for (const url of kept) expect(existsSync(`../backend${url}`), url).toBe(true);
+      // Everything a session can play is kept on the tablet for that level.
+      for (const q of sessions(level).flat()) for (const url of numbers.assetsFor(q, 'en').audio) expect(kept).toContain(url);
     }
-    expect(numbers.promptFor({ answer: 3, choices: [2, 3, 4], thing: null }, 'en').text).toBe('Find three');
+  });
+  const pears = THINGS_TO_COUNT.find((p) => p.name === 'pears')!;
+  it('the question names the thing, and never says the answer or the numbers in the sum', () => {
+    const text = (sum?: NumberQuestion['sum']) => sayQuestion({ answer: 1, thing: pears, sum }, 'en').text;
+    expect(text()).toBe('How many pears are there?');
+    expect(text({ op: '+', a: 2, b: 1 })).toBe('How many pears are there altogether?');
+    expect(text({ op: '-', a: 3, b: 2 })).toBe('How many pears are left?');
+    expect(sayQuestion({ answer: 8, thing: null }, 'en').text).toBe('Find eight');
+  });
+  it('after the right answer it says the number, or the whole sum', () => {
+    expect(sayAnswer({ answer: 10 }, 'en').text).toBe('ten');
+    expect(sayAnswer({ answer: 3, sum: { op: '+', a: 2, b: 1 } }, 'en').text).toBe('Two and one makes three');
+    expect(sayAnswer({ answer: 3, sum: { op: '-', a: 5, b: 2 } }, 'en').text).toBe('Five take away two leaves three');
   });
   it('Malay has the right words, and no recording address until there are recordings', () => {
-    expect(sayFind(3, 'ms')).toEqual({ url: null, text: 'Cari tiga' });
-    expect(sayHowMany('bananas', 'ms')).toEqual({ url: null, text: 'Ada berapa biji pisang?' });
-    expect(numberSoundUrls('ms')).toEqual([]);
+    expect(sayFind(8, 'ms')).toEqual({ url: null, text: 'Cari lapan' });
+    const ms = (sum?: NumberQuestion['sum']) => sayQuestion({ answer: 1, thing: pears, sum }, 'ms').text;
+    expect([ms(), ms({ op: '+', a: 1, b: 1 }), ms({ op: '-', a: 2, b: 1 })]).toEqual(['Ada berapa biji pear?', 'Ada berapa biji pear semuanya?', 'Tinggal berapa biji pear?']);
+    expect(sayAnswer({ answer: 3, sum: { op: '+', a: 2, b: 1 } }, 'ms').text).toBe('Dua tambah satu jadi tiga');
+    expect(sayAnswer({ answer: 3, sum: { op: '-', a: 5, b: 2 } }, 'ms').text).toBe('Lima tolak dua, tinggal tiga');
+    expect(numberSoundUrls('ms', 5)).toEqual([]);
   });
 });
 
@@ -91,8 +131,11 @@ describe('one Numbers question', () => {
     container = document.createElement('div');
     document.body.append(container);
     root = createRoot(container);
+    show({ answer: 3, choices: [2, 3, 4], thing: THINGS_TO_COUNT[0] });
+  });
+  const show = (question: NumberQuestion) => {
     const props = {
-      question: { answer: 3, choices: [2, 3, 4], thing: THINGS_TO_COUNT[0] },
+      question,
       settings: { language: 'en' },
       playPrompt,
       playPhrase: () => Promise.resolve(),
@@ -100,8 +143,8 @@ describe('one Numbers question', () => {
       onAnswered,
       onStar: () => {},
     } as unknown as QuestionProps<NumberQuestion>;
-    act(() => root.render(<Numbers {...props} />));
-  });
+    act(() => root.render(<Numbers key={JSON.stringify(question)} {...props} />));
+  };
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
@@ -129,6 +172,24 @@ describe('one Numbers question', () => {
     expect(container.querySelectorAll('button[aria-label="Count this one"]')).toHaveLength(1);
     expect(onAnswered).not.toHaveBeenCalled();
     expect(dots()).toBe(0);
+  });
+
+  it('adding: counts on across both groups, and writes the sum after the right answer only', async () => {
+    show({ answer: 3, choices: [2, 3, 4], thing: THINGS_TO_COUNT[0], sum: { op: '+', a: 2, b: 1 } });
+    for (let i = 0; i < 3; i++) await press(button('Count this one'));
+    expect(say.mock.calls.map((c) => (c as unknown as [{ text: string }])[0].text)).toEqual(['one', 'two', 'three']);
+    expect(container.textContent).not.toContain('=');
+    await press([...container.querySelectorAll('button[aria-label="3"]')].at(-1)!);
+    expect(container.textContent).toContain('2 + 1 =');
+  });
+
+  it('taking away: the ones taken away cannot be counted', () => {
+    vi.useFakeTimers();
+    show({ answer: 3, choices: [2, 3, 4], thing: THINGS_TO_COUNT[0], sum: { op: '-', a: 5, b: 2 } });
+    act(() => void vi.advanceTimersByTime(1000));
+    vi.useRealTimers();
+    expect(container.querySelectorAll('button[aria-label="Count this one"]')).toHaveLength(3);
+    expect(container.querySelectorAll('button[aria-label="Taken away"][disabled]')).toHaveLength(2);
   });
 
   it('has a name in the registry and its own area', () => {

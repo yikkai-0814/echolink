@@ -64,6 +64,10 @@ Tap **Numbers** on the home screen. Five questions, with the same stars, speaker
 - **Level 1**, know the numbers 1 to 5: *"Find three"*, then tap the number.
 - **Level 2**, count to 5: *"How many apples are there?"*. Tapping a picture counts it aloud (1, 2, 3...). This is only a help: it is not an
   answer and is not saved.
+- **Level 3**, the numbers 6 to 10: two questions like level 1, then three like level 2.
+- **Level 4**, adding with pictures, up to 5: two groups with **+** between them, *"How many apples are there altogether?"*.
+- **Level 5**, taking away with pictures: some fade and get a line through them, *"How many apples are left?"*.
+- At levels 4 and 5 the sum is shown and said after the right answer: *2 + 1 = 3*, *"Two and one makes three"*.
 - After one wrong tap, dots appear under the numbers. After two, the right number glows.
 
 Each child has one level for Learn and one for Numbers. The teacher sets them under **Students** → the child →
@@ -80,7 +84,7 @@ last 3 finished sessions at the current level. It never changes a level by itsel
 3. **Not yet**: the child stays. The level is suggested again after 3 new sessions, if the child is still ready.
 
 If newer sessions go less well before the teacher decides, the suggestion disappears. Setting a level with **+** or **−**
-also closes it. Level 2 is the highest level for now, so nothing is suggested above it.
+also closes it. The highest level is 2 in Learn and 5 in Numbers, so nothing is suggested above that.
 
 ### Learn levels
 

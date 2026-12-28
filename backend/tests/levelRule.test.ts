@@ -21,6 +21,6 @@ describe('ready for the next level', () => {
   });
   it('never suggests a level that is not built', () => {
     expect(readyToMoveUp(played([2, 5], [2, 5], [2, 5]), 'learn', 2)).toBeNull();
-    expect(readyToMoveUp(played([2, 5], [2, 5], [2, 5]), 'numbers', 2)).toBeNull();
+    expect(readyToMoveUp(played([5, 5], [5, 5], [5, 5]), 'numbers', 5)).toBeNull();
   });
 });

@@ -79,8 +79,8 @@ The same backend tests also run on **PostgreSQL**, the production database: `npm
 - **`features/learning/errorless.test.ts`**: the errorless protocol always ends in success.
 - **`features/learning/LearnCard.test.tsx`**: "Show the word". After: the word is nowhere on the page (text or accessible
   name) before the right answer, then only that word; Always; Never; long words fit the card.
-- **`features/learning/activities/numbers/numbers.test.tsx`**: Numbers levels 1 and 2: every number asked once, guessing by
-  place or size stays below 80%, dots after one wrong tap, glow after two, counting aloud, Malay words, and that every
+- **`features/learning/activities/numbers/numbers.test.tsx`**: Numbers levels 1 to 5: every number or a different sum each time, guessing by
+  place or size stays below 80%, the right question and sum in English and Malay, dots after one wrong tap, glow after two, counting aloud, Malay words, and that every
   picture and recording exists.
 - **`services/serverReady.test.ts`**: what counts as "the server is waking up", and waiting until it is ready.
 - **`components/wakingSteps.test.ts`**: the waiting page: when each flower opens, how high the sun is, when "Try again" shows.

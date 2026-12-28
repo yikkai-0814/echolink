@@ -68,9 +68,15 @@ foreach ($pack in $voice.packs) {
   if ($lang -eq 'en') {
     $numbers = Join-Path $root 'media/audio/numbers-en'
     New-Item -ItemType Directory -Force $numbers | Out-Null
-    foreach ($t in 'apples', 'balls', 'bananas', 'oranges', 'pears') { Save-Clip $numbers "how-many-$t" "How many $t are there?" }
-    $n = 0
-    foreach ($w in 'one', 'two', 'three', 'four', 'five') { $n++; Save-Clip $numbers "$n" $w; Save-Clip $numbers "find-$n" "Find $w" }
+    foreach ($t in 'apples', 'balls', 'bananas', 'oranges', 'pears') {
+      Save-Clip $numbers "how-many-$t" "How many $t are there?"
+      Save-Clip $numbers "altogether-$t" "How many $t are there altogether?"
+      Save-Clip $numbers "left-$t" "How many $t are left?"
+    }
+    $w = 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'
+    foreach ($n in 1..10) { Save-Clip $numbers "$n" $w[$n]; Save-Clip $numbers "find-$n" "Find $($w[$n])" }
+    foreach ($a in 1..4) { foreach ($b in 1..(5 - $a)) { Save-Clip $numbers "add-$a-$b" "$($w[$a]) and $($w[$b]) makes $($w[$a + $b])" } }
+    foreach ($a in 2..5) { foreach ($b in 1..($a - 1)) { Save-Clip $numbers "take-$a-$b" "$($w[$a]) take away $($w[$b]) leaves $($w[$a - $b])" } }
   }
   foreach ($p in $voice.phrases.PSObject.Properties) {
     Save-Clip $folder "phrase-$($p.Name)" $p.Value.$lang; $count++

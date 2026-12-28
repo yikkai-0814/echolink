@@ -111,8 +111,8 @@ describe('suggesting the next level', () => {
   });
 
   it('never above the highest level', async () => {
-    await prisma.studentProfile.update({ where: { userId: siti.id }, data: { numbersLevel: 2 } });
-    for (const m of [-50, -40, -30]) await play({ at: minutes(m), level: 2 });
+    await prisma.studentProfile.update({ where: { userId: siti.id }, data: { numbersLevel: 5 } });
+    for (const m of [-50, -40, -30]) await play({ at: minutes(m), level: 5 });
     expect(await list()).toEqual([]);
   });
 });

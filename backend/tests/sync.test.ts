@@ -103,11 +103,11 @@ describe('POST /api/sync', () => {
     expect(await prisma.masterySuggestion.count()).toBe(suggestions);
 
     // Not a number that is built, and a card is not a number (nor the other way round).
-    const bad = await sync(siti.token, [answer(s, 'number:6', 'number:6'), answer(s, card.water, card.water)]);
+    const bad = await sync(siti.token, [answer(s, 'number:11', 'number:11'), answer(s, card.water, card.water)]);
     expect(bad.body.rejected).toHaveLength(2);
     const learn = randomUUID();
     expect((await sync(siti.token, [sessionRecord(learn), answer(learn, 'number:3', 'number:3')])).body.rejected).toHaveLength(1);
-    expect((await sync(siti.token, [numbers(randomUUID(), { level: 3 })])).status).toBe(400);
+    expect((await sync(siti.token, [numbers(randomUUID(), { level: 6 })])).status).toBe(400);
   });
 
   it('is idempotent: sending the same batch twice stores everything once', async () => {

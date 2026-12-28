@@ -12,7 +12,7 @@ import type { StudentDetail } from './studentTypes';
 /** Levels that are built, with what the child does. Same limits as the server (levelRules.ts). */
 const LEVELS = {
   learn: ['Two very different pictures', 'Similar pictures'],
-  numbers: ['Know the numbers 1 to 5', 'Count to 5'],
+  numbers: ['Know the numbers 1 to 5', 'Count to 5', 'Numbers 6 to 10', 'Add with pictures, up to 5', 'Take away with pictures'],
 };
 type Area = keyof typeof LEVELS;
 

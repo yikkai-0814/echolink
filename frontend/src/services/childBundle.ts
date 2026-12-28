@@ -121,7 +121,7 @@ export function bundleMediaUrls(b: ChildBundle): string[] {
     b.student.avatarUrl,
     ...cards.flatMap((c) => [c.imageUrl, c.wordAudioUrl, c.promptAudioUrl]),
     ...Object.values(b.phrases).map((p) => p.audioUrl),
-    ...numberSoundUrls(b.settings.language),
+    ...numberSoundUrls(b.settings.language, b.settings.numbersLevel ?? 1),
   ];
   return [...new Set(urls.filter((u): u is string => !!u))];
 }
