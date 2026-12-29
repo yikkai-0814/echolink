@@ -57,7 +57,7 @@ flowchart LR
 |---|---|---|
 | Web server | Render free web service, Singapore: Express serves `/api`, `/media` and the built PWA (`SERVE_FRONTEND=true`) | Vite serves the app and proxies `/api` and `/media` to Express |
 | Database | Neon PostgreSQL 17, Singapore (`backend/prisma/postgres/schema.prisma`) | SQLite file (`backend/prisma/schema.prisma`) |
-| Uploaded files | Cloudinary (`STORAGE=cloudinary`) | `backend/media/uploads/` (`STORAGE=local`) |
+| Uploaded files | Cloudinary (`STORAGE=cloudinary`), or the `UploadedFile` table when Cloudinary refuses a file | `backend/media/uploads/` (`STORAGE=local`) |
 | Seeded pictures and audio | in the repository, served by Express | the same |
 
 - **Frontend:** React 18 + Vite + Tailwind CSS, delivered as a PWA. The browser only ever talks to one origin for the
@@ -89,7 +89,7 @@ backend/
                      levelRule (pure), levelService (Move up suggestions), levelRules (highest level built),
                      progressReport (pure dashboard rules), progressService, contentService, adminService,
                      studentService, bundleService, mediaStore (upload type check + saving), autoSeed,
-                     storage/ (MediaStorage interface: localStorage, cloudinaryStorage)
+                     storage/ (MediaStorage interface: localStorage, cloudinaryStorage, databaseStorage)
     sync/            POST /api/sync: sessions, answers and AAC sentences from the tablet
     models/          roles, request schemas (auth, student settings, content, admin)
   tests/             API and rule tests (Vitest + Supertest, own throwaway database)

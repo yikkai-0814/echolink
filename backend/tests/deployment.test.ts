@@ -9,12 +9,15 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app';
 import { config, productionProblems } from '../src/config';
 import { LocalStorage } from '../src/services/storage/localStorage';
 import { CloudinaryStorage, cloudinarySignature } from '../src/services/storage/cloudinaryStorage';
+import { DatabaseStorage, FallbackStorage } from '../src/services/storage/databaseStorage';
+import { setStorageForTests } from '../src/services/storage/mediaStorage';
+import { bearer, teacherToken } from './helpers';
 import { POSTGRES_SCHEMA, SQLITE_SCHEMA, toPostgresSchema } from '../scripts/postgres-schema';
 import { seedPasswords } from '../src/services/autoSeed';
 
@@ -206,6 +209,63 @@ describe('storage: Cloudinary (fake HTTP, no real calls)', () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     await expect(storage.save(Buffer.from('png'), 'abc', 'png', 'image')).rejects.toMatchObject({ status: 502 });
     err.mockRestore();
+  });
+});
+
+describe('storage: when Cloudinary refuses a file, the database keeps it', () => {
+  const refused = async () => new Response(JSON.stringify({ error: { message: 'Invalid Signature' } }), { status: 401 });
+  const cloudinary = new CloudinaryStorage({ cloudName: 'demo', apiKey: 'k', apiSecret: 'wrong', folder: 'echolink' }, refused as unknown as typeof fetch);
+  const png = Buffer.concat([Buffer.from([0x89]), Buffer.from('PNG\r\n\x1a\n'), Buffer.alloc(64, 7)]);
+  const webm = Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(64, 9)]);
+  const quiet = [vi.spyOn(console, 'error'), vi.spyOn(console, 'warn')];
+
+  beforeAll(() => {
+    quiet.forEach((s) => s.mockImplementation(() => {}));
+    setStorageForTests(new FallbackStorage(cloudinary, new DatabaseStorage()));
+  });
+  afterAll(() => {
+    setStorageForTests(null);
+    quiet.forEach((s) => s.mockRestore());
+  });
+
+  it('a new card is saved with its picture and recording, and both are served back', async () => {
+    const app = createApp();
+    const auth = bearer(await teacherToken());
+    const folderId = (await request(app).get('/api/content/library').set(auth)).body.folders[0].id;
+    const res = await request(app).post('/api/content/cards').set(auth).field('labelEn', 'Kept in database').field('folderId', folderId)
+      .attach('image', png, 'p.png').attach('wordAudio', webm, 'w.webm');
+    expect(res.status).toBe(201);
+    const url: string = res.body.imageUrl;
+    expect(url).toMatch(/^\/media\/uploads\/[0-9a-f-]{36}\.png$/);
+    const pic = await request(app).get(url);
+    expect(pic.status).toBe(200);
+    expect(pic.headers['content-type']).toBe('image/png');
+    expect(Buffer.compare(pic.body, png)).toBe(0);
+
+    const library = (await request(app).get('/api/content/library').set(auth)).body;
+    const clip = JSON.stringify(library).match(/\/media\/uploads\/[0-9a-f-]{36}\.webm/)![0];
+    const part = await request(app).get(clip).set('Range', 'bytes=0-3').buffer(true).parse((r, done) => {
+      const chunks: Buffer[] = [];
+      r.on('data', (c: Buffer) => chunks.push(c)).on('end', () => done(null, Buffer.concat(chunks)));
+    });
+    expect(part.status).toBe(206);
+    expect(Buffer.compare(part.body, webm.subarray(0, 4))).toBe(0);
+    expect((await request(app).delete(`/api/content/cards/${res.body.id}`).set(auth)).status).toBeLessThan(300);
+  });
+
+  it('removes its own files, and unknown names answer 404', async () => {
+    const store = new DatabaseStorage();
+    const url = await store.save(png, 'gone', 'png', 'image');
+    await store.remove(url);
+    const app = createApp();
+    expect((await request(app).get(url)).status).toBe(404);
+    expect((await request(app).get('/media/uploads/none.html')).status).toBe(404);
+  });
+
+  it('uses Cloudinary when Cloudinary works', async () => {
+    const ok = async () => new Response(JSON.stringify({ secure_url: 'https://res.cloudinary.com/demo/image/upload/v1/a.png' }));
+    const good = new CloudinaryStorage({ cloudName: 'demo', apiKey: 'k', apiSecret: 's', folder: 'echolink' }, ok as unknown as typeof fetch);
+    expect(await new FallbackStorage(good, new DatabaseStorage()).save(png, 'a', 'png', 'image')).toContain('res.cloudinary.com');
   });
 });
 

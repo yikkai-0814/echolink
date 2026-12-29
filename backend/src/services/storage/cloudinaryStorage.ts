@@ -63,7 +63,7 @@ export class CloudinaryStorage implements MediaStorage {
     const form = this.signedForm({ public_id: publicId, timestamp: Math.floor(this.now() / 1000) });
     form.append('file', new Blob([new Uint8Array(bytes)]), `${name}.${ext}`);
 
-    const res = await this.http(this.endpoint(type, 'upload'), { method: 'POST', body: form });
+    const res = await this.http(this.endpoint(type, 'upload'), { method: 'POST', body: form, signal: AbortSignal.timeout(20_000) });
     const body = (await res.json().catch(() => ({}))) as { secure_url?: string; error?: { message?: string } };
     if (!res.ok || !body.secure_url) {
       console.error('[storage] Cloudinary upload failed:', res.status, body.error?.message);

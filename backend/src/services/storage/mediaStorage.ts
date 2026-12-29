@@ -1,9 +1,10 @@
 /**
  * Where teacher uploads (photos, voice recordings, student pictures) are
- * kept. One small interface, two providers:
+ * kept. One small interface, three providers:
  *
  *   LocalStorage       backend/media/uploads/   development and tests
  *   CloudinaryStorage  Cloudinary               production (Render has no persistent disk)
+ *   DatabaseStorage    table UploadedFile       production, when Cloudinary refuses a file
  *
  * STORAGE=local|cloudinary picks one at start-up (getStorage). Nothing else in
  * the app knows which one is used: callers get a public URL back and store
@@ -17,6 +18,7 @@
  */
 import { config } from '../../config';
 import { CloudinaryStorage } from './cloudinaryStorage';
+import { DatabaseStorage, FallbackStorage } from './databaseStorage';
 import { LocalStorage } from './localStorage';
 
 export type StoredKind = 'image' | 'audio' | 'generated-svg';
@@ -33,7 +35,7 @@ export interface MediaStorage {
 let instance: MediaStorage | null = null;
 
 export function getStorage(): MediaStorage {
-  if (!instance) instance = config.storage === 'cloudinary' ? new CloudinaryStorage(config.cloudinary) : new LocalStorage(config.uploadsDir);
+  if (!instance) instance = config.storage === 'cloudinary' ? new FallbackStorage(new CloudinaryStorage(config.cloudinary), new DatabaseStorage()) : new LocalStorage(config.uploadsDir);
   return instance;
 }
 

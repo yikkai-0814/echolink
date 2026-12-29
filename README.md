@@ -32,7 +32,7 @@
   <img alt="JWT (jsonwebtoken 9)" src="https://img.shields.io/badge/JWT-jsonwebtoken_9-D63AFF?logo=jsonwebtokens&logoColor=white">
   <img alt="Vitest 3" src="https://img.shields.io/badge/Vitest-3-6E9F18?logo=vitest&logoColor=white">
   <img alt="Supertest 7" src="https://img.shields.io/badge/Supertest-7-4B5563">
-  <img alt="476 tests passing" src="https://img.shields.io/badge/tests-476_passing-2E6B4A">
+  <img alt="479 tests passing" src="https://img.shields.io/badge/tests-479_passing-2E6B4A">
 </p>
 
 ## Contents
@@ -268,7 +268,7 @@ and staff pages 1280 px wide.
 ## Architecture
 
 A React PWA talks to an Express REST API; Prisma stores everything in SQLite on a laptop and in PostgreSQL (Neon) in
-production, where uploaded pictures and recordings go to Cloudinary. On the
+production, where uploaded pictures and recordings go to Cloudinary (or into the database if Cloudinary refuses them). On the
 tablet, a service worker caches the app, pictures and recordings, and IndexedDB holds every record until the server
 has it.
 
@@ -379,7 +379,7 @@ evidence. Paths are relative to the repository root; test files are described in
 | **Response measure** | No file of the Learning Engine or of Picture Matching changes, and all automated tests pass. |
 | **Architecture** | Activities are plug-ins behind one interface. Cards and Talk categories are data, so teachers change them without code. |
 | **Evidence** | Commit b81658d (Numbers levels 3 to 5) and the automated tests. |
-| **Measured result** | 0 engine and 0 Picture Matching files changed. Three small edits were needed elsewhere. All 476 tests pass. |
+| **Measured result** | 0 engine and 0 Picture Matching files changed. Three small edits were needed elsewhere. All 479 tests pass. |
 
 ### Mechanisms, code and evidence
 
@@ -401,6 +401,7 @@ evidence. Paths are relative to the repository root; test files are described in
 | | Safe updates: each version is saved whole, charts included, and applied only at a safe moment; a tablet with an old version repairs itself; a calm error page instead of a blank one | `frontend/vite.config.ts`, `frontend/public/sw-rescue.js`, `frontend/src/services/pwa.ts`, `frontend/src/app/ErrorPage.tsx`, `backend/src/app.ts` | `deployment.test.ts` (missing files answer 404) |
 | | Server: upsert by tablet id, out-of-order records retried, server-side scoring | `backend/src/sync/syncService.ts` | `sync.test.ts`, `mastery.test.ts` |
 | | Production: a deploy goes live only after `/api/health` (incl. the database) answers; migrations run on start; unsafe settings stop the start | `render.yaml`, `backend/src/routes/index.ts`, `backend/src/config.ts` | `deployment.test.ts`; [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| | Uploads: when Cloudinary refuses a picture or recording, the database keeps it, so the card is still saved | `backend/src/services/storage/databaseStorage.ts` | `deployment.test.ts` |
 | **Security & privacy** | RBAC chain on every route: `authenticate → requireRole → ownsStudent` | `backend/src/routes/index.ts`, `backend/src/middleware/` | `roleChecks.test.ts` (child token 403 on every staff endpoint) |
 | | Teachers only see their own students (404, not 403) | `backend/src/middleware/ownsStudent.ts`, `services/studentService.ts`, `services/masteryService.ts` | `roleChecks.test.ts`, `mastery.test.ts` |
 | | bcrypt passwords; deactivated accounts locked out at once; zod on every body | `backend/src/services/authService.ts`, `middleware/authenticate.ts`, `models/*Schemas.ts` | `admin.test.ts`, `roleChecks.test.ts` |
@@ -410,7 +411,7 @@ evidence. Paths are relative to the repository root; test files are described in
 | **Modifiability & extensibility** | Activity plug-in interface: a new activity is a new folder; Numbers is the second one | `frontend/src/features/learning/activityTypes.ts`, `activityRegistry.ts`, `activities/pictureMatching/`, `activities/numbers/` | [docs/ADDING_AN_ACTIVITY.md](docs/ADDING_AN_ACTIVITY.md), `pictureMatching.test.ts`; Numbers levels 3 to 5 added without changing the engine (commit b81658d) |
 | | Cards, units, Talk categories, voice packs and accounts are data | `backend/prisma/seed-data/*.json`, `backend/media/audio/<pack>/`, `backend/prisma/schema.prisma` | No card in code |
 | | Teachers add, edit and delete cards, and add units, Talk categories and recordings at runtime | `backend/src/services/contentService.ts`, `frontend/src/features/content/` | `content.test.ts` |
-| | Seams for change: one record writer, one API client, one schema for SQLite and PostgreSQL, one storage interface (disk or Cloudinary) | `frontend/src/services/recordWriter.ts`, `apiClient.ts`, `backend/scripts/postgres-schema.ts`, `backend/src/services/storage/` | Offline storage added without touching the Learning Engine; the API tests can run on both databases (`npm run test:postgres -w backend`) |
+| | Seams for change: one record writer, one API client, one schema for SQLite and PostgreSQL, one storage interface (disk, Cloudinary or database) | `frontend/src/services/recordWriter.ts`, `apiClient.ts`, `backend/scripts/postgres-schema.ts`, `backend/src/services/storage/` | Offline storage added without touching the Learning Engine; the API tests can run on both databases (`npm run test:postgres -w backend`) |
 
 ## Getting started
 
@@ -429,7 +430,7 @@ npm run dev            # development: API on http://localhost:4000, app on http:
 | `npm run preview` | the demo: builds the PWA, app on http://localhost:4173 with offline mode |
 | `npm run preview:https` | a real tablet on the same Wi-Fi: `https://<laptop-LAN-IP>:4443`, see [docs/TABLET_SETUP.md](docs/TABLET_SETUP.md) |
 | `npm run db:reset` | wipe and re-seed the database, e.g. to repeat the demo |
-| `npm test` | all 476 tests (backend + frontend) |
+| `npm test` | all 479 tests (backend + frontend) |
 | `npm run typecheck` | TypeScript in both workspaces |
 
 Only one EchoLink API can use port 4000: stop `npm run dev` before `npm run preview`. More commands and team notes:
@@ -454,7 +455,7 @@ mode and the microphone work on a tablet without any certificate setup.
 |---|---|---|
 | Web service (Express + built PWA), Singapore | Render, free plan | [`render.yaml`](render.yaml) (Blueprint) |
 | Database | Neon PostgreSQL 17, Singapore | `DATABASE_URL`, `DIRECT_URL` |
-| Uploaded pictures and recordings | Cloudinary | `STORAGE=cloudinary`, `CLOUDINARY_*` |
+| Uploaded pictures and recordings | Cloudinary; Neon if Cloudinary refuses a file | `STORAGE=cloudinary`, `CLOUDINARY_*` |
 
 Every push to `main` builds (`npm run build:prod`), applies new database migrations and restarts. The first start
 on an empty database loads the demo data. Secrets are set in the Render dashboard only, never committed: the full list
@@ -477,7 +478,7 @@ echolink/
 │   │   ├── middleware/  authenticate, requireRole, ownsStudent, upload, errorHandler
 │   │   ├── controllers/ validate input (zod), call a service
 │   │   ├── services/    business rules: mastery, progress, content, admin, bundle, media,
-│   │   │                storage/ (local disk or Cloudinary)
+│   │   │                storage/ (local disk, Cloudinary or database)
 │   │   └── sync/        POST /api/sync: records from the tablet
 │   └── tests/           API and rule tests (own throwaway database)
 ├── frontend/

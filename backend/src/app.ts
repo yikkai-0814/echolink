@@ -20,6 +20,7 @@ import express, { type Response } from 'express';
 import cors from 'cors';
 import { config } from './config';
 import { pictureUrl } from './services/builtInPictures';
+import { serveDatabaseUpload } from './services/storage/databaseStorage';
 import { apiRouter } from './routes';
 import { errorHandler } from './middleware/errorHandler';
 
@@ -42,7 +43,8 @@ export function createApp({ serveFrontend: withFrontend = config.serveFrontend, 
   // Images and audio. Uploads have their own mount because tests keep them in
   // a separate folder; with STORAGE=cloudinary they live in Cloudinary instead.
   // Only files whose type was checked on upload (mediaStore.ts) end up there.
-  app.use('/media/uploads', express.static(config.uploadsDir, { fallthrough: false }));
+  app.use('/media/uploads', express.static(config.uploadsDir));
+  app.get('/media/uploads/:file', serveDatabaseUpload); // kept in the database when Cloudinary refused them
   // An old built-in picture address gives the new picture (builtInPictures.ts).
   app.get('/media/images/:file', (req, res, next) => {
     const old = `/media/images/${req.params.file}`;

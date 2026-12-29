@@ -478,7 +478,7 @@ Notes:
   level with at least 80% of the answers right on the first tap. `LevelService` stores a `LevelSuggestion`, and only a
   teacher or admin changes the level: by approving it, or directly with `StudentService.setLevel`. Levels that are not
   built yet are never suggested (`LevelRules.MAX_LEVEL`).
-- **Storage strategy**: `getStorage()` returns `LocalStorage` or `CloudinaryStorage` depending on `STORAGE`; nothing
+- **Storage strategy**: `getStorage()` returns `LocalStorage`, or `CloudinaryStorage` with `DatabaseStorage` as its fallback, depending on `STORAGE`; nothing
   else knows which one is used.
 
 ## 3. Frontend

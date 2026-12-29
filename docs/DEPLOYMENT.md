@@ -160,7 +160,7 @@ For example after a demo run, to start the next demo from the seeded state:
 3. In Render: **Manual Deploy → Restart service**. On start the server sees the empty database and loads the demo
    data again, with the teacher and admin passwords from `SEED_TEACHER_PASSWORD` and `SEED_ADMIN_PASSWORD` (it
    refuses to seed without them).
-4. Uploads are not part of the database: delete them in Cloudinary under **Media Library → Folders →
+4. Uploads in Cloudinary are not part of the database: delete them in Cloudinary under **Media Library → Folders →
    echolink/uploads**.
 
 ## Live passwords
@@ -218,5 +218,5 @@ switches the Prisma client to PostgreSQL for the run and back to SQLite at the e
 | Start fails: "Refusing to seed the production database with the public demo passwords" | The database is empty and `SEED_TEACHER_PASSWORD` / `SEED_ADMIN_PASSWORD` are missing or shorter than 12 characters: set them in Render. |
 | `/api/health` says `"database":"down"` | Check `DATABASE_URL` in Render. A Neon project that was idle needs a second to wake up; retry. |
 | Prisma error about `channel_binding` or `prepared statement` | Remove `&channel_binding=require` from the URLs, or add `&pgbouncer=true` to the pooled `DATABASE_URL`. |
-| Saving a card or recording fails with "The file could not be stored" | Cloudinary keys are wrong or the free quota is used up; the Render log has Cloudinary's message. |
+| The Render log says `[storage] kept in the database instead` | Cloudinary refused an upload (wrong keys or the free quota is used up; the line above it has Cloudinary's message). The card is still saved: its file is in the `UploadedFile` table in Neon. |
 | The tablet still shows an old version | The new version is applied at a safe moment (home screen, nothing playing). Reload once. |

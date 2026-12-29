@@ -88,6 +88,7 @@ export async function seedDatabase(
     prisma.audioClip.deleteMany(),
     prisma.voicePack.deleteMany(),
     prisma.card.deleteMany(),
+    prisma.uploadedFile.deleteMany(),
     prisma.unit.deleteMany(),
     prisma.boardFolder.deleteMany(),
     prisma.studentProfile.deleteMany(),

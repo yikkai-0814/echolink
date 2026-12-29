@@ -267,3 +267,10 @@ model LevelSuggestion {
   decidedBy   User?          @relation(fields: [decidedById], references: [id])
   decidedAt   DateTime?
 }
+
+// An uploaded picture or recording that Cloudinary did not accept (services/storage/databaseStorage.ts).
+model UploadedFile {
+  name      String   @id // "<uuid>.<ext>", chosen by the server
+  data      Bytes
+  createdAt DateTime @default(now())
+}
