@@ -32,7 +32,7 @@
   <img alt="JWT (jsonwebtoken 9)" src="https://img.shields.io/badge/JWT-jsonwebtoken_9-D63AFF?logo=jsonwebtokens&logoColor=white">
   <img alt="Vitest 3" src="https://img.shields.io/badge/Vitest-3-6E9F18?logo=vitest&logoColor=white">
   <img alt="Supertest 7" src="https://img.shields.io/badge/Supertest-7-4B5563">
-  <img alt="483 tests passing" src="https://img.shields.io/badge/tests-479_passing-2E6B4A">
+  <img alt="483 tests passing" src="https://img.shields.io/badge/tests-483_passing-2E6B4A">
 </p>
 
 ## Contents
