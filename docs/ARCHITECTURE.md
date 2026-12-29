@@ -153,6 +153,7 @@ ownsStudent   -> is this your student?    404 for another teacher's student (not
 | `POST /api/auth/child-login` | public | log in by tapping a picture |
 | `POST /api/auth/login` | public | staff email + password |
 | `GET /api/auth/me` | any logged-in role | who am I |
+| `POST /api/auth/password` | teacher, admin | change your own password (asks for the current one) |
 | `GET /api/me/bundle` | child (own data) | everything one tablet needs: settings, units, board, voice pack, star total |
 | `POST /api/sync` | child (own data) | queued sessions, answers and sentences from the tablet |
 | `GET /api/students`, `GET /api/students/:id` | teacher (own), admin | student list and profile |

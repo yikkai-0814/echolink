@@ -43,6 +43,15 @@ export async function loginStaff(email: string, password: string) {
   return { token: signToken(user), user: toAuthUser(user) };
 }
 
+/** Staff change their own password. The current one is asked again, so an unattended laptop is not enough. */
+export async function changeOwnPassword(userId: string, currentPassword: string, newPassword: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const ok = user?.passwordHash && (await bcrypt.compare(currentPassword, user.passwordHash));
+  // 400, not 401: the caller is logged in, only the typed password is wrong.
+  if (!ok) throw new HttpError(400, 'The current password is incorrect');
+  await prisma.user.update({ where: { id: userId }, data: { passwordHash: await bcrypt.hash(newPassword, 10) } });
+}
+
 export async function loginChild(studentId: string) {
   const user = await prisma.user.findUnique({ where: { id: studentId } });
   if (!user || user.role !== 'CHILD' || !user.active) throw new HttpError(401, 'Unknown student');

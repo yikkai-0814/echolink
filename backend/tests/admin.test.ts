@@ -147,6 +147,36 @@ describe('students', () => {
   });
 });
 
+describe('staff change their own password', () => {
+  const email = 'own.password@echolink.test';
+  const change = (token: string, currentPassword: string, newPassword: string) =>
+    request(app).post('/api/auth/password').set(bearer(token)).send({ currentPassword, newPassword });
+  const login = async (password: string) => (await request(app).post('/api/auth/login').send({ email, password })).status;
+
+  it('the new password works at once and the old one stops working', async () => {
+    await asAdmin.post('/api/admin/teachers', { name: 'Own Password', email, password: 'first-password' });
+    const token = (await request(app).post('/api/auth/login').send({ email, password: 'first-password' })).body.token;
+    expect((await change(token, 'first-password', 'second-password')).status).toBe(204);
+    expect(await login('second-password')).toBe(200);
+    expect(await login('first-password')).toBe(401);
+  });
+
+  it('needs the current password and at least 12 characters, and otherwise changes nothing', async () => {
+    const token = (await request(app).post('/api/auth/login').send({ email, password: 'second-password' })).body.token;
+    expect((await change(token, 'not-the-password', 'third-password')).status).toBe(400);
+    expect((await change(token, 'second-password', 'short')).status).toBe(400);
+    expect(await login('second-password')).toBe(200);
+  });
+
+  it('is refused without a login (401) and for a child (403)', async () => {
+    const body = { currentPassword: 'x', newPassword: 'long-enough-password' };
+    expect((await request(app).post('/api/auth/password').send(body)).status).toBe(401);
+    const adam = ((await request(app).get('/api/auth/avatars')).body as Array<{ id: string }>)[0];
+    const child = (await request(app).post('/api/auth/child-login').send({ studentId: adam.id })).body.token;
+    expect((await request(app).post('/api/auth/password').set(bearer(child)).send(body)).status).toBe(403);
+  });
+});
+
 describe('avatar animals (stay with the child)', () => {
   it('seeded children have the animal from the seed data, so it is the same after every reset', async () => {
     const avatars = (await request(app).get('/api/auth/avatars')).body as Array<{ firstName: string; avatarAnimal: string | null }>;

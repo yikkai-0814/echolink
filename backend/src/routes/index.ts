@@ -9,7 +9,7 @@
  * | Path prefix   | Roles allowed     |
  * |---------------|-------------------|
  * | /health       | public            |
- * | /auth         | public (+ /me)    |
+ * | /auth         | public (+ /me, and /password for staff) |
  * | /me           | CHILD (own data)  |
  * | /sync         | CHILD (own data)  |
  * | /students     | TEACHER, ADMIN    |
