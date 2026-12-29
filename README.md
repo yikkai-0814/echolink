@@ -64,11 +64,11 @@
 | Role | How to log in | Live site | Local (`npm run dev` / `preview`) |
 |---|---|---|---|
 | Child | tap **Adam** or **Siti** on the picture login screen | no password | no password |
-| Teacher | **Staff** (bottom right) → `teacher@echolink.test` | password from the team | `teacher123` |
-| Admin | **Staff** (bottom right) → `admin@echolink.test` | password from the team | `admin123` |
+| Teacher | **Staff** (bottom right) → `teacher@echolink.test` | in the group's report | `teacher123` |
+| Admin | **Staff** (bottom right) → `admin@echolink.test` | in the group's report | `admin123` |
 
-The live site is public, so its teacher and admin passwords are not written here. Lecturers and testers get them from
-the team. Changing them: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#live-passwords).
+This repository and the live site are public, so the live teacher and admin passwords are not written here. Lecturers
+find them in the group's report; testers get them from the team. Changing them: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#live-passwords).
 
 Adam is the child from Proposal Section 5 (low volume, Learn level 2 with 3 pictures, 2 × 2 board, names on, Fruit unit, two
 earlier Fruit sessions with "apple" right the first time). Siti uses Bahasa Melayu, a 2 × 3 board and animations off.
