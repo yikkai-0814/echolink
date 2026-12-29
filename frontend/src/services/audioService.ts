@@ -15,7 +15,7 @@
  *   error sound anywhere in EchoLink.
  */
 import { perfLog } from './perfLog';
-import { chooseVoice } from './speechVoice';
+import { chooseVoice, voicesListed } from './speechVoice';
 
 export interface Clip {
   url: string | null;
@@ -36,6 +36,8 @@ class AudioService {
   private volume = 0.5;
   private maxVolume = 0.8;
   private voice: { stop(): void } | null = null;
+  /** The browser's list of voices: asked for when the app starts, so it is there at the first tap. */
+  private voices = typeof window !== 'undefined' && 'speechSynthesis' in window ? voicesListed(window.speechSynthesis) : Promise.resolve();
 
   /** Must be called from inside a tap handler once (browser autoplay rules). */
   unlock() {
@@ -205,9 +207,15 @@ class AudioService {
     });
   }
 
-  private speak(text: string, lang: 'en' | 'ms'): Promise<void> {
-    if (!('speechSynthesis' in window) || !text) return Promise.resolve();
+  private async speak(text: string, lang: 'en' | 'ms'): Promise<void> {
+    if (!('speechSynthesis' in window) || !text) return;
     const synth = window.speechSynthesis;
+    // Only when needed: Safari wants speech to start inside the tap itself.
+    if (!synth.getVoices().length) {
+      const generation = this.generation;
+      await this.voices;
+      if (generation !== this.generation) return; // something else was said, or the page was left
+    }
     const utter = new SpeechSynthesisUtterance(text);
     const { voice, speechLang } = chooseVoice(synth.getVoices(), lang);
     utter.lang = speechLang;
